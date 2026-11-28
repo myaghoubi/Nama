@@ -1,1 +1,3 @@
-var __oxhzeJQz="hnPKkENtNWbuhra",__oxrs9mgS=["WVpgfkR1d1t+YA==","WEBkeEV2"],__oxin45Rb$c={};function __oxin45Rb(n){if(__oxin45Rb$c[n]!==void 0)return __oxin45Rb$c[n];for(var r=atob(__oxrs9mgS[n]),t=new Uint8Array(r.length),e=0;e<r.length;e++)t[e]=r.charCodeAt(e)^__oxhzeJQz.charCodeAt(e%__oxhzeJQz.length);return __oxin45Rb$c[n]=new TextDecoder().decode(t)}self.APP_VERSION=__oxin45Rb(1),self.APP_DATE=__oxin45Rb(0);
+// تنها منبع شمارهٔ نسخه؛ توسط index.html و sw.js خوانده می‌شود. با tools/bump.mjs تغییر دهید.
+self.APP_VERSION = '0.43.3';
+self.APP_DATE = '1405/09/07';
