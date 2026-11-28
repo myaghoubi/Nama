@@ -1,1 +1,1 @@
-self.APP_VERSION="0.42.0",self.APP_DATE="1405/09/07";
+self.APP_VERSION="0.43.0",self.APP_DATE="1405/09/07";
