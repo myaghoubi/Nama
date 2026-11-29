@@ -1,17 +1,18 @@
 {
-  "version": "0.51.0",
-  "precache": ["index.html","version.js","changelog.json","icons.js","pkg/edu.js","pkg/res.js","pkg/art.js","manifest.webmanifest","icon-192.png","icon-512.png","vendor/bpmn-js/bpmn-modeler.production.min.js","vendor/bpmn-js/bpmn-navigated-viewer.production.min.js","vendor/bpmn-js/assets/diagram-js.css","vendor/bpmn-js/assets/bpmn-js.css","vendor/bpmn-js/assets/bpmn-font/css/bpmn.css","vendor/bpmn-js/assets/bpmn-font/font/bpmn.woff2","vendor/bpmn-js/assets/bpmn-font/font/bpmn.woff","vendor/tabulator/tabulator.min.js","vendor/tabulator/tabulator.min.css","vendor/qrcode/qrcode.js","vendor/leaflet/leaflet.js","vendor/leaflet/leaflet.css","vendor/leaflet/images/marker-icon.png","vendor/leaflet/images/marker-icon-2x.png","vendor/leaflet/images/marker-shadow.png","vendor/leaflet/images/layers.png","vendor/leaflet/images/layers-2x.png","vendor/leaflet-draw/leaflet.draw.js","vendor/leaflet-draw/leaflet.draw.css","vendor/leaflet-draw/images/spritesheet.svg","vendor/leaflet-draw/images/spritesheet.png","vendor/leaflet-draw/images/spritesheet-2x.png"],
+  "version": "0.52.0",
+  "precache": ["index.html","version.js","changelog.json","icons.js","pkg/edu.js","pkg/res.js","pkg/res-data.js","pkg/art.js","manifest.webmanifest","icon-192.png","icon-512.png","vendor/bpmn-js/bpmn-modeler.production.min.js","vendor/bpmn-js/bpmn-navigated-viewer.production.min.js","vendor/bpmn-js/assets/diagram-js.css","vendor/bpmn-js/assets/bpmn-js.css","vendor/bpmn-js/assets/bpmn-font/css/bpmn.css","vendor/bpmn-js/assets/bpmn-font/font/bpmn.woff2","vendor/bpmn-js/assets/bpmn-font/font/bpmn.woff","vendor/tabulator/tabulator.min.js","vendor/tabulator/tabulator.min.css","vendor/qrcode/qrcode.js","vendor/leaflet/leaflet.js","vendor/leaflet/leaflet.css","vendor/leaflet/images/marker-icon.png","vendor/leaflet/images/marker-icon-2x.png","vendor/leaflet/images/marker-shadow.png","vendor/leaflet/images/layers.png","vendor/leaflet/images/layers-2x.png","vendor/leaflet-draw/leaflet.draw.js","vendor/leaflet-draw/leaflet.draw.css","vendor/leaflet-draw/images/spritesheet.svg","vendor/leaflet-draw/images/spritesheet.png","vendor/leaflet-draw/images/spritesheet-2x.png"],
   "files": {
-    "changelog.json": {"h":"fffcdaffea44871b","s":54702},
+    "changelog.json": {"h":"7f4ebd7410870cf3","s":56070},
     "icon-192.png": {"h":"ac91824750fbe274","s":591},
     "icon-512.png": {"h":"95214c98a8ebcdde","s":2548},
     "icons.js": {"h":"20f22988130bf273","s":10028},
-    "index.html": {"h":"3ae7d0e2199ac2d6","s":652241},
+    "index.html": {"h":"cf049797087f4b38","s":665301},
     "manifest.webmanifest": {"h":"761b203aa5f317d1","s":609},
     "pkg/art.js": {"h":"7f26711086530b07","s":9945},
     "pkg/edu.js": {"h":"6ccf3fc1d1c354d9","s":41185},
+    "pkg/res-data.js": {"h":"c374b85b542d5925","s":18784},
     "pkg/res.js": {"h":"859bc5b653297e43","s":34240},
-    "sw.js": {"h":"35d2946e58d39ec4","s":3343},
+    "sw.js": {"h":"afcf49f1e8c59ef6","s":3364},
     "vendor/bpmn-js/assets/bpmn-font/css/bpmn.css": {"h":"fc426b4a5586e4b9","s":9781},
     "vendor/bpmn-js/assets/bpmn-font/font/bpmn.woff": {"h":"47230fa23929798d","s":16160},
     "vendor/bpmn-js/assets/bpmn-font/font/bpmn.woff2": {"h":"3cb77a7fa2461bb2","s":13204},
@@ -34,6 +35,6 @@
     "vendor/qrcode/qrcode.js": {"h":"79ec86f82856005b","s":56694},
     "vendor/tabulator/tabulator.min.css": {"h":"a46d8051944c745c","s":28359},
     "vendor/tabulator/tabulator.min.js": {"h":"6625895a7769ed2c","s":442539},
-    "version.js": {"h":"2c16728c7537fcf5","s":202}
+    "version.js": {"h":"042c2181daa51b8c","s":202}
   }
 }
