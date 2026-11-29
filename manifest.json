@@ -1,12 +1,12 @@
 {
-  "version": "0.44.1",
+  "version": "0.45.0",
   "precache": ["index.html","version.js","changelog.json","icons.js","pkg/edu.js","pkg/res.js","pkg/art.js","manifest.webmanifest","icon-192.png","icon-512.png","vendor/bpmn-js/bpmn-modeler.production.min.js","vendor/bpmn-js/bpmn-navigated-viewer.production.min.js","vendor/bpmn-js/assets/diagram-js.css","vendor/bpmn-js/assets/bpmn-js.css","vendor/bpmn-js/assets/bpmn-font/css/bpmn.css","vendor/bpmn-js/assets/bpmn-font/font/bpmn.woff2","vendor/bpmn-js/assets/bpmn-font/font/bpmn.woff","vendor/tabulator/tabulator.min.js","vendor/tabulator/tabulator.min.css","vendor/qrcode/qrcode.js","vendor/leaflet/leaflet.js","vendor/leaflet/leaflet.css","vendor/leaflet/images/marker-icon.png","vendor/leaflet/images/marker-icon-2x.png","vendor/leaflet/images/marker-shadow.png","vendor/leaflet/images/layers.png","vendor/leaflet/images/layers-2x.png","vendor/leaflet-draw/leaflet.draw.js","vendor/leaflet-draw/leaflet.draw.css","vendor/leaflet-draw/images/spritesheet.svg","vendor/leaflet-draw/images/spritesheet.png","vendor/leaflet-draw/images/spritesheet-2x.png"],
   "files": {
-    "changelog.json": {"h":"c82b8ba77398347e","s":38413},
+    "changelog.json": {"h":"19025b4a02eab738","s":40001},
     "icon-192.png": {"h":"ac91824750fbe274","s":591},
     "icon-512.png": {"h":"95214c98a8ebcdde","s":2548},
     "icons.js": {"h":"1460c30a83e0e719","s":9810},
-    "index.html": {"h":"9785fa0a530323a5","s":528485},
+    "index.html": {"h":"ed227669ebb8ca31","s":536150},
     "manifest.webmanifest": {"h":"761b203aa5f317d1","s":609},
     "pkg/art.js": {"h":"7f26711086530b07","s":9945},
     "pkg/edu.js": {"h":"6ccf3fc1d1c354d9","s":41185},
@@ -34,6 +34,6 @@
     "vendor/qrcode/qrcode.js": {"h":"79ec86f82856005b","s":56694},
     "vendor/tabulator/tabulator.min.css": {"h":"a46d8051944c745c","s":28359},
     "vendor/tabulator/tabulator.min.js": {"h":"6625895a7769ed2c","s":442539},
-    "version.js": {"h":"e2b65a64f02940b7","s":202}
+    "version.js": {"h":"5040f09b7d48bb94","s":202}
   }
 }
