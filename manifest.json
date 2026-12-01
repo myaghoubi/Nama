@@ -1,13 +1,13 @@
 {
-  "version": "0.65.0",
+  "version": "0.66.0",
   "precache": ["index.html","version.js","changelog.json","icons.js","pkg/edu.js","pkg/res.js","pkg/res-data.js","pkg/art.js","i18n/en.js","manifest.webmanifest","icon-192.png","icon-512.png","vendor/bpmn-js/bpmn-modeler.production.min.js","vendor/bpmn-js/bpmn-navigated-viewer.production.min.js","vendor/bpmn-js/assets/diagram-js.css","vendor/bpmn-js/assets/bpmn-js.css","vendor/bpmn-js/assets/bpmn-font/css/bpmn.css","vendor/bpmn-js/assets/bpmn-font/font/bpmn.woff2","vendor/bpmn-js/assets/bpmn-font/font/bpmn.woff","vendor/tabulator/tabulator.min.js","vendor/tabulator/tabulator.min.css","vendor/qrcode/qrcode.js","vendor/leaflet/leaflet.js","vendor/leaflet/leaflet.css","vendor/leaflet/images/marker-icon.png","vendor/leaflet/images/marker-icon-2x.png","vendor/leaflet/images/marker-shadow.png","vendor/leaflet/images/layers.png","vendor/leaflet/images/layers-2x.png","vendor/leaflet-draw/leaflet.draw.js","vendor/leaflet-draw/leaflet.draw.css","vendor/leaflet-draw/images/spritesheet.svg","vendor/leaflet-draw/images/spritesheet.png","vendor/leaflet-draw/images/spritesheet-2x.png"],
   "files": {
-    "changelog.json": {"h":"4252be8095cb7bb5","s":78763},
-    "i18n/en.js": {"h":"1c2240b6a16dd7f3","s":244336},
+    "changelog.json": {"h":"5539ab3d229a8ccf","s":79407},
+    "i18n/en.js": {"h":"f9d69881e2e6d27f","s":244574},
     "icon-192.png": {"h":"ac91824750fbe274","s":591},
     "icon-512.png": {"h":"95214c98a8ebcdde","s":2548},
-    "icons.js": {"h":"ed86ba28f36a1224","s":15582},
-    "index.html": {"h":"051aab5515237f2a","s":1003886},
+    "icons.js": {"h":"c3544a5024711381","s":15630},
+    "index.html": {"h":"ff2f0f9c8943291c","s":1009763},
     "manifest.webmanifest": {"h":"761b203aa5f317d1","s":609},
     "pkg/art.js": {"h":"7f26711086530b07","s":9945},
     "pkg/edu.js": {"h":"9aba119ae13d99b3","s":53077},
@@ -36,6 +36,6 @@
     "vendor/qrcode/qrcode.js": {"h":"79ec86f82856005b","s":56694},
     "vendor/tabulator/tabulator.min.css": {"h":"a46d8051944c745c","s":28359},
     "vendor/tabulator/tabulator.min.js": {"h":"6625895a7769ed2c","s":442539},
-    "version.js": {"h":"ceaefaa85463e79f","s":202}
+    "version.js": {"h":"fe3d98d07ae51a6e","s":202}
   }
 }
