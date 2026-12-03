@@ -1,7 +1,15 @@
 {
-  "version": "0.84.1",
+  "version": "0.84.2",
   "date": "1405/09/12",
   "changelog": [
+    {
+      "version": "0.84.2",
+      "date": "1405/09/12",
+      "request": "هنوز مشکل حل نشده این رشته اتصال هست نگاه کن بعد عوضش میکنم postgresql://neondb_owner:[پنهان]@ep-quiet-math-bd3d6qst-pooler.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require",
+      "notes": [
+        "پیام خطای اتصال به پایگاه‌داده دقیق شد: مشخص می‌کند سرور از شبکهٔ شما در دسترس نیست (فیلتر/تحریم) یا سرور درخواست را نپذیرفته است"
+      ]
+    },
     {
       "version": "0.84.1",
       "date": "1405/09/12",
