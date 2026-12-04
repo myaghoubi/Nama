@@ -1,10 +1,10 @@
 {
-  "version": "1.01.0",
+  "version": "1.02.0",
   "precache": ["index.html","css/app.css","js/01-core.js","js/02-fields.js","js/03-shell.js","js/04-delete.js","js/05-history-skins.js","js/06-home-forms.js","js/07-reports.js","js/08-links-domains-users.js","js/09-process.js","js/10-engine-packages.js","js/11-cases.js","js/12-settings.js","js/13-designer.js","js/14-telegram.js","js/15-sync.js","js/16-orgdb.js","js/17-ai.js","js/18-sysmenu.js","js/18a-filters.js","js/18b-cards.js","js/19-orgs.js","version.js","changelog.json","icons.js","pkg/edu.js","pkg/res.js","pkg/res-data.js","pkg/art.js","i18n/en.js","manifest.webmanifest","icon-192.png","icon-512.png","vendor/bpmn-js/bpmn-modeler.production.min.js","vendor/bpmn-js/bpmn-navigated-viewer.production.min.js","vendor/bpmn-js/assets/diagram-js.css","vendor/bpmn-js/assets/bpmn-js.css","vendor/bpmn-js/assets/bpmn-font/css/bpmn.css","vendor/bpmn-js/assets/bpmn-font/font/bpmn.woff2","vendor/bpmn-js/assets/bpmn-font/font/bpmn.woff","vendor/tabulator/tabulator.min.js","vendor/tabulator/tabulator.min.css","vendor/chartjs/chart.umd.min.js","vendor/qrcode/qrcode.js","vendor/leaflet/leaflet.js","vendor/leaflet/leaflet.css","vendor/leaflet/images/marker-icon.png","vendor/leaflet/images/marker-icon-2x.png","vendor/leaflet/images/marker-shadow.png","vendor/leaflet/images/layers.png","vendor/leaflet/images/layers-2x.png","vendor/leaflet-draw/leaflet.draw.js","vendor/leaflet-draw/leaflet.draw.css","vendor/leaflet-draw/images/spritesheet.svg","vendor/leaflet-draw/images/spritesheet.png","vendor/leaflet-draw/images/spritesheet-2x.png"],
   "files": {
-    "changelog.json": {"h":"18d1bb28d3dc45d9","s":117570},
+    "changelog.json": {"h":"01cd8876bc272e69","s":118315},
     "css/app.css": {"h":"253d90041bd30d01","s":119266},
-    "i18n/en.js": {"h":"33cf082e817ba03e","s":330913},
+    "i18n/en.js": {"h":"f4b864fde6935b97","s":331299},
     "icon-192.png": {"h":"ac91824750fbe274","s":591},
     "icon-512.png": {"h":"95214c98a8ebcdde","s":2548},
     "icons.js": {"h":"98de5fedb089641d","s":20786},
@@ -13,7 +13,7 @@
     "js/02-fields.js": {"h":"dac66ac6bc2e5239","s":53708},
     "js/03-shell.js": {"h":"e7756f3e22a3c803","s":46333},
     "js/04-delete.js": {"h":"6fb0faf21dbced5d","s":43419},
-    "js/05-history-skins.js": {"h":"e9871c6e91ce9eca","s":40737},
+    "js/05-history-skins.js": {"h":"bdc77349f37d7b06","s":40712},
     "js/06-home-forms.js": {"h":"195e9048cde01d02","s":19612},
     "js/07-reports.js": {"h":"e7c48863d97e049d","s":102609},
     "js/08-links-domains-users.js": {"h":"aced6e511cc869e1","s":62061},
@@ -22,7 +22,7 @@
     "js/11-cases.js": {"h":"1480bad7ae28215c","s":31668},
     "js/12-settings.js": {"h":"aa7549f119b53a55","s":47613},
     "js/13-designer.js": {"h":"c013a0d036c571d8","s":62433},
-    "js/14-telegram.js": {"h":"9250ccfdd9cf32e2","s":47043},
+    "js/14-telegram.js": {"h":"07d263a6652340b0","s":47049},
     "js/15-sync.js": {"h":"70979c0386e6df09","s":61204},
     "js/16-orgdb.js": {"h":"64cc789cfa13ae1d","s":79695},
     "js/17-ai.js": {"h":"8368ae8e2a37e138","s":89644},
@@ -59,6 +59,6 @@
     "vendor/qrcode/qrcode.js": {"h":"79ec86f82856005b","s":56694},
     "vendor/tabulator/tabulator.min.css": {"h":"a46d8051944c745c","s":28359},
     "vendor/tabulator/tabulator.min.js": {"h":"6625895a7769ed2c","s":442539},
-    "version.js": {"h":"d61d876ab1be1bed","s":202}
+    "version.js": {"h":"58862785d9ee2913","s":202}
   }
 }
