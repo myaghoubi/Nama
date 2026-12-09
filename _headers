@@ -6,6 +6,9 @@
   Cache-Control: no-cache
 /changelog.json
   Cache-Control: no-cache
+/changelog.txt
+  Cache-Control: no-cache
+  Content-Type: text/plain; charset=utf-8
 /index.html
   Cache-Control: no-cache
 /manifest.webmanifest
