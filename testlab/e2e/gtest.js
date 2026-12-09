@@ -24,7 +24,7 @@ const FAKE=`window.google={accounts:{id:{initialize(c){window.__gcb=c.callback;w
  await pg.evaluate(()=>{clearSession();location.hash='#/';});await pg.reload();await pg.waitForTimeout(500);
  ok(await pg.locator('.login').count()===1&&await pg.locator('.g-wrap').count()===0,'login page without google when not configured');
  // 2) admin configures via UI
- await pg.evaluate(id=>{setSession(id,false);location.hash='#/users';},admId);await pg.reload();await pg.waitForTimeout(600);
+ await pg.evaluate(id=>{setSession(id,false);location.hash='#/users/login';},admId);await pg.reload();await pg.waitForTimeout(600);
  ok(await pg.locator('text='+(LANG==='fa'?'ورود و ثبت‌نام با گوگل':'Sign in & sign up with Google')).count()>=1,'settings card shown');
  await pg.click('button:has-text("'+(LANG==='fa'?'تنظیم ورود با گوگل':'Set up Google sign-in')+'")');await pg.waitForTimeout(300);
  const dlg=pg.locator('dialog[open], .dialog').last();
@@ -55,7 +55,7 @@ const FAKE=`window.google={accounts:{id:{initialize(c){window.__gcb=c.callback;w
  await pg.screenshot({path:`${process.env.SHOTS||require('os').tmpdir()}/g_login_${LANG}.png`});
  r=await login(jwt(P()));ok(!r.user,'pending user cannot log in: '+r.msg);
  // admin approves in UI
- await pg.evaluate(id=>{setSession(id,false);location.hash='#/users';},admId);await pg.reload();await pg.waitForTimeout(600);
+ await pg.evaluate(id=>{setSession(id,false);location.hash='#/users/login';},admId);await pg.reload();await pg.waitForTimeout(600);
  ok(await pg.locator('.g-prow').count()===1,'pending list shown');await pg.screenshot({path:`${process.env.SHOTS||require('os').tmpdir()}/g_users_${LANG}.png`,fullPage:true});
  await pg.click('.g-prow button.primary');await pg.waitForTimeout(400);
  nu=await pg.evaluate(()=>DB.get('users',[]).find(u=>u.googleSub==='g1'));ok(nu.active===true&&!nu.gPending,'approved');

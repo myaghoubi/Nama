@@ -34,6 +34,6 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  await pg.evaluate(()=>clearSession());await pg.goto('about:blank');await pg.goto(base+'/#error=access_denied&error_description=denied');await pg.waitForFunction(()=>KV_READY);await pg.waitForTimeout(800);
  ok(await pg.evaluate(()=>location.hash==='#/'&&!currentUser()),'OAuth error handled');
  // ۶) تنظیمات: انتخاب روش
- await pg.evaluate(()=>{const u=DB.get('users',[]).find(x=>x.id==='adm');setSession(u.id,false);location.hash='#/users';});await pg.reload();await pg.waitForFunction(()=>KV_READY);await pg.waitForTimeout(800);
+ await pg.evaluate(()=>{const u=DB.get('users',[]).find(x=>x.id==='adm');setSession(u.id,false);location.hash='#/users/login';});await pg.reload();await pg.waitForFunction(()=>KV_READY);await pg.waitForTimeout(800);
  ok(await pg.locator('text='+(LANG==='fa'?'روشن است':'On')).count()>=1,'settings card shows enabled');
  console.log('errs',errs);ok(!errs.length,'no page errors');await b.close();app.close();})();
