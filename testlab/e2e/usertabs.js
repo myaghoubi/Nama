@@ -45,6 +45,23 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
    await pg.click('.ua-item:has-text("فنی")');await pg.fill('.ua-qu','علی');await pg.waitForTimeout(150);await pg.click('.ua-user input');await pg.waitForTimeout(200);
    ok(await pg.evaluate(()=>{const u=DB.get('users',[]).find(u=>u.id==='ua1');return userUnits(u).length===1&&/فنی/.test(unitLabel(userUnits(u)[0]));}),'checking a user assigns the org position');}
  else ok(/ساختار سازمانی تعریف نشده/.test(await pg.textContent('#app')),'no org structure ⇒ guidance shown');
+ // نمایش درختی / لیستی جایگاه‌ها (1.36.0)
+ await pg.evaluate(()=>{const ds=DB.get('domains',[]);ds.push({id:'dorg2',name:'گروه‌های آزمون',parent:'dorg',items:[{key:'g1',value:'گروه نرم‌افزار',parents:['u2']},{key:'g2',value:'گروه شبکه',parents:['u2']},{key:'g3',value:'حسابداری',parents:['u1']}]});DB.set('domains',ds);
+   for(let i=4;i<=12;i++)ds.find(d=>d.id==='dorg').items.push({key:'x'+i,value:'واحد '+i});DB.set('domains',ds);location.hash='#/users/uroles';});
+ await pg.waitForTimeout(300);await pg.evaluate(()=>{location.hash='#/users/uunits';});await pg.waitForTimeout(500);
+ ok(await pg.locator('.ua-view').textContent()==='نمایش درختی'&&await pg.locator('.ua-l .ua-q').count()===1,'list view by default; «tree view» button; search shown for more than 10 positions');
+ await pg.click('.ua-view');await pg.waitForTimeout(200);
+ const tr=await pg.evaluate(()=>[...document.querySelectorAll('.ua-tree .ua-row')].map(r=>[parseInt(r.style.paddingInlineStart||'0'),r.querySelector('.ua-item span').firstChild.textContent]));console.log(JSON.stringify(tr.slice(0,8)));
+ const ix=n=>tr.findIndex(x=>x[1]===n);
+ ok(await pg.locator('.ua-view').textContent()==='نمایش لیستی'&&tr.length===15&&tr[ix('فنی')][0]===0&&tr[ix('گروه نرم‌افزار')][0]===18&&ix('گروه نرم‌افزار')===ix('فنی')+1&&tr[ix('حسابداری')][0]===18&&ix('حسابداری')===ix('مالی')+1,'tree view nests positions under their parent values');
+ await pg.click('.ua-row:has(.ua-item:has-text("فنی")) .ua-tg');await pg.waitForTimeout(150);
+ ok(await pg.locator('.ua-tree .ua-row').count()===13,'collapsing a node hides its children');
+ await pg.fill('.ua-l .ua-q','شبکه');await pg.waitForTimeout(150);
+ ok(await pg.locator('.ua-tree .ua-row').count()===2,'tree search keeps matching items with their ancestors');
+ await pg.click('.ua-item:has-text("گروه شبکه")');await pg.waitForTimeout(150);ok(/فنی ‹ گروه شبکه|گروه شبکه ‹ فنی/.test(await pg.textContent('.ua-head')),'selecting a tree node shows its full path');
+ await pg.screenshot({path:SHOTS+'/usertabs_tree.png'});
+ await pg.fill('.ua-l .ua-q','');await pg.click('.ua-view');await pg.waitForTimeout(150);
+ ok(await pg.locator('.ua-tree').count()===0&&await pg.locator('.ua-item').count()===15,'switching back to list view');
  // ویرایش کاربر نقش و جایگاه را پاک نمی‌کند
  await pg.evaluate(()=>{location.hash='#/users';});await pg.waitForTimeout(600);
  await pg.evaluate(()=>{const u=DB.get('users',[]).find(x=>x.id==='ua3');});
