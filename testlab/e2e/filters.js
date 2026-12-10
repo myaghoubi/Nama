@@ -36,8 +36,15 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  const mm=pg.locator('.flt-prev .flt-minmax input');await mm.nth(0).fill('200');await mm.nth(1).fill('400');
  ok(/۳ از ۵/.test(await count()),'number min/max narrows the preview count');
  // چندانتخابی: فنی
- await pg.locator('.flt-prev .flt-multi label:has-text("فنی") input').check();ok(/۲ از ۵/.test(await count()),'multi-select option narrows further');
+ await pg.locator('.flt-prev .flt-multi label:has-text("فنی")').click();ok(/۲ از ۵/.test(await count()),'multi-select option narrows further');
  await pg.locator('.flt-prev .flt-bool button:has-text("بله")').click();ok(/۱ از ۵/.test(await count()),'boolean yes/no');
+ { // 1.44.0: چک‌باکس ⇐ دکمهٔ روشن/خاموش (گوشهٔ ۸px)، رادیویی ⇐ دکمهٔ کاملاً گرد
+   const st=await pg.evaluate(()=>{const t=document.querySelector('.flt-prev .flt-multi .flt-tog'),p=document.querySelector('.flt-prev .flt-bool .flt-pill');
+     return {tog:!!t&&getComputedStyle(t).borderRadius,on:document.querySelector('.flt-prev .flt-tog.on')?.textContent,pill:!!p&&getComputedStyle(p).borderRadius,pon:document.querySelector('.flt-prev .flt-bool .flt-pill.on')?.textContent,cb:document.querySelectorAll('.flt-prev input[type=checkbox]').length&&getComputedStyle(document.querySelector('.flt-prev .flt-tog input')).opacity};});
+   console.log(JSON.stringify(st));
+   ok(st.tog==='8px'&&/فنی/.test(st.on||'')&&st.cb==='0','checkboxes shown as on/off toggle buttons');
+   ok(/999px|9\.?\d*e\+?\d+px/.test(st.pill)&&st.pon==='بله','radio choices shown as fully rounded buttons');
+ }
  await pg.click('.flt-prev button:has-text("پاک کردن مقادیر")');ok(/۵ از ۵/.test(await count()),'reset clears all values');
  // نوار دو دستگیره
  await pg.locator('.flt-item').nth(0).locator('.flt-row select').selectOption('slider');await pg.waitForTimeout(100);
