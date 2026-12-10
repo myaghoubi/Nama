@@ -39,6 +39,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  // کاربر
  await pg.evaluate(()=>{setSession('uk');buildDrawer();});await pg.evaluate(()=>{location.hash='#/forms';});await pg.waitForTimeout(400);
  ok(await pg.evaluate(()=>{const a=document.querySelector('.dr-foot a.dr-me');return !!a&&a.getAttribute('href')==='#/profile'&&/کیانا/.test(a.textContent);}),'user name at the bottom of the main menu links to the profile page');
+ ok(await pg.evaluate(()=>{const b=document.querySelector('.dr-foot .dr-out');return !!b&&!b.textContent.trim()&&b.getAttribute('aria-label')==='خروج'&&!!b.querySelector('svg,i,[data-lucide]');}),'logout button is icon-only (label kept for screen readers)');
  await pg.evaluate(()=>document.querySelector('.dr-foot a.dr-me').click());await pg.waitForTimeout(600);
  let P=await pg.evaluate(()=>({h:location.hash,tabs:[...document.querySelectorAll('.pf-tabs .fl-tab')].map(x=>x.textContent),txt:document.querySelector('.pf-info-tab')?.textContent||'',logins:document.querySelectorAll('.pf-logins tr').length}));
  ok(P.h==='#/profile'&&P.tabs.length===3&&P.tabs[0]==='اطلاعات کاربری','profile page with a user-info tab and one tab per profile form');
