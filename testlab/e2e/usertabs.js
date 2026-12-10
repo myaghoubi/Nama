@@ -15,7 +15,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  console.log('org units',orgOk);
  await pg.evaluate(()=>{location.hash='#/users';});await pg.waitForTimeout(700);
  const tabs=await pg.$$eval('.us-tabs .fl-tab',a=>a.map(x=>x.textContent.trim()));console.log(tabs.join(' | '));
- ok(tabs.length===6&&/^کاربران$/.test(tabs[0])&&tabs[2]==='نقش کاربر'&&tabs[3]==='جایگاه سازمانی کاربر'&&tabs[4]==='تنظیمات ورود به سیستم'&&/مشترکین پیام‌رسان/.test(tabs[5]),'six tabs at the top of the page (not buttons)');
+ ok(tabs.length===8&&/^کاربران$/.test(tabs[0])&&tabs[2]==='پروفایل نقش'&&tabs[3]==='نقش کاربر'&&tabs[4]==='جایگاه سازمانی کاربر'&&tabs[5]==='پروفایل کاربر'&&tabs[6]==='تنظیمات ورود به سیستم'&&/مشترکین پیام‌رسان/.test(tabs[7]),'eight tabs at the top of the page (not buttons; role/user profile tabs from 1.51.0)');
  ok(await pg.locator('.us-tabs .fl-tab.on').textContent()==='کاربران'&&!(await pg.locator('.us-tabs .btn').count()),'active tab marked, styled like form-designer tabs');
  ok(!/فعال‌سازی ورود به سیستم|ورود و ثبت‌نام با گوگل|مشترک یک/.test(await pg.textContent('#app')),'users tab no longer shows login cards or subscribers');
  // فرم کاربر بدون نقش و جایگاه
