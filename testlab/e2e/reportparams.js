@@ -1,4 +1,4 @@
-// فرم پارامتر گزارش (1.42.0): ساخت از کادر فیلترها با فرم‌ساز، فرم پنهان، فیلتر از پارامتر، نوار پارامتر بالای عنوان گزارش
+// فیلتر پارامترهای گزارش (1.43.0؛ جایگزین فرم پارامتر 1.42.0): ساخت از کادر فیلترها به‌صورت فیلتر اطلاعاتی، فیلتر از پارامتر، پنل بالای عنوان گزارش
 const http=require('http'),fs=require('fs'),path=require('path'),{chromium}=require('playwright');
 const ROOT=process.env.ROOT||path.resolve(__dirname,'../..'),SHOTS=process.env.SHOTS||require('os').tmpdir();
 const app=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';fs.readFile(path.join(ROOT,p),(e,b)=>{if(e){r.writeHead(404);r.end();}else{r.writeHead(200,{'content-type':{'.js':'text/javascript','.html':'text/html','.css':'text/css','.xml':'application/xml'}[path.extname(p)]||'application/octet-stream'});r.end(b);}});});
@@ -7,54 +7,60 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(String(e)));pg.on('dialog',d=>d.accept());
  await pg.goto(`http://localhost:${app.address().port}/`);await pg.evaluate(()=>{localStorage.setItem('fb.sample','1');DB.set('auth',{on:false});});await pg.reload();await pg.waitForTimeout(500);
  await pg.evaluate(()=>{const F={id:'sl',title:'فروش آزمون',fields:[{id:'rg',label:'منطقه',type:'select',options:['شمال','جنوب']},{id:'am',label:'مبلغ',type:'number'}]};
-   DB.set('forms',[...DB.get('forms',[]),F]);const recs=Store.records;recs.sl=[['شمال',10],['شمال',50],['جنوب',20],['جنوب',70],['جنوب',90]].map(([a,b],i)=>({id:'s'+i,createdAt:Date.now()-i*1000,data:{rg:a,am:b}}));Store.records=recs;
-   DB.set('reports',[...DB.get('reports',[]),{id:'rp1',title:'فروش منطقه',v:2,base:'sl',joins:[],filters:[],comb:'and',dims:[],measures:[{agg:'count'}],cols:[],chart:'kpi'}]);});
- await pg.evaluate(()=>{location.hash='#/report/rp1';});await pg.waitForTimeout(800);
- ok(await pg.locator('.rb-pform button:has-text("ایجاد فرم پارامتر")').count()===1,'filters box has «create parameter form»');
- await pg.click('.rb-pform button:has-text("ایجاد فرم پارامتر")');await pg.waitForSelector('main button:has-text("افزودن فیلد")');
- ok(await pg.evaluate(()=>location.hash)==='#/builder/new'&&await pg.inputValue('input[placeholder="مثلاً: ثبت مشتری"]')==='پارامترهای «فروش منطقه»'&&!(await pg.locator('text=در ربات تلگرام قابل پر کردن باشد').count()),'form builder opens for the parameter form (no Telegram options)');
- const addF=async(lab,type)=>{await pg.click('main button:has-text("افزودن فیلد")');await pg.waitForSelector('dialog[open]');await pg.fill('dialog[open] label.row:has-text("عنوان فیلد") input',lab);
-   await pg.selectOption('dialog[open] label.row:has-text("نوع فیلد") select',type);await pg.waitForTimeout(150);await pg.click('dialog[open] .dlg-foot .btn.primary');await pg.waitForTimeout(250);};
- await addF('منطقهٔ گزارش','text');await addF('حداقل مبلغ','number');
- await pg.click('main .fd-save .btn.primary, main button:has-text("ذخیره و استفاده")');await pg.waitForFunction(()=>location.hash==='#/report/rp1');await pg.waitForTimeout(600);
- const pf=await pg.evaluate(()=>{const f=Store.forms.find(x=>x.paramOf==='rp1');return f&&{id:f.id,hidden:f.hidden,n:f.fields.length};});
- ok(pf&&pf.hidden&&pf.n===2&&/منطقهٔ گزارش/.test(await pg.textContent('.rb-pform')),'back in the report builder; hidden parameter form attached');
- // فیلترها از پارامتر
- const addFlt=async(col,op,par)=>{await pg.click(".rb-cfg button:text-is(\"فیلتر\")");await pg.waitForTimeout(150);const ln=pg.locator('.rb-line:has(.rb-psrc)').last();
-   await ln.locator('select').nth(0).selectOption(col);await pg.waitForTimeout(150);const ln2=pg.locator('.rb-line:has(.rb-psrc)').last();await ln2.locator('select').nth(1).selectOption(op);await pg.waitForTimeout(100);
-   await pg.locator('.rb-line:has(.rb-psrc)').last().locator('.rb-psrc').selectOption({label:par});await pg.waitForTimeout(150);};
- await addFlt('t0.rg','=','پارامتر «منطقهٔ گزارش»');await addFlt('t0.am','>=','پارامتر «حداقل مبلغ»');
- ok(await pg.locator('.rb-line:has(.rb-psrc) input[type=text]').count()===0,'filter value comes from the parameter (no constant input)');
- await pg.waitForTimeout(400);
- ok(await pg.locator('.rb-prev .rb-params').count()===1&&await pg.evaluate(()=>{const p=document.querySelector('.rb-prev .rb-params'),t=document.querySelector('.rb-prev h3');return !!(p.compareDocumentPosition(t)&Node.DOCUMENT_POSITION_FOLLOWING);}),'preview shows the parameter form above the title');
- await pg.click('main button:has-text("ذخیرهٔ گزارش")');await pg.waitForTimeout(500);
- const saved=await pg.evaluate(()=>{const r=DB.get('reports',[]).find(x=>x.id==='rp1');return {pform:r.pform,pars:(r.filters||[]).map(f=>f.par||'')};});
- ok(saved.pform===pf.id&&saved.pars.every(Boolean),'report saved with parameter filters');
- // پنهان بودن فرم
- await pg.evaluate(()=>{location.hash='#/forms';});await pg.waitForTimeout(600);
- ok(!/پارامترهای «فروش منطقه»/.test(await pg.textContent('#app')),'parameter form is not listed in forms');
- await pg.evaluate(id=>{location.hash='#/builder/'+id;},pf.id);await pg.waitForTimeout(500);
- ok(/فقط|از صفحهٔ ویرایش همان گزارش/.test(await pg.textContent('#app'))&&!(await pg.locator('main button:has-text("افزودن فیلد")').count()),'direct editing is refused; it is edited only from the report');
- // نمایش: نوار پارامتر بالای عنوان؛ تغییر پارامتر گزارش را تغییر می‌دهد
+   DB.set('forms',[...DB.get('forms',[]),F]);const recs=Store.records;recs.sl=[['شمال',10],['شمال',50],['جنوب',20],['جنوب',70],['جنوب',90]].map(([a,b],i)=>({id:'s'+i,createdAt:Date.now()-i*1000,data:{rg:a,am:b}}));Store.records=recs;});
+ // گزارش تازه (هنوز ذخیره نشده) و ساخت فیلتر پارامترها از کادر فیلترها
+ await pg.evaluate(()=>{location.hash='#/report/new';});await pg.waitForTimeout(800);
+ await pg.selectOption('.rb-cfg label.row:has-text("فرم پایه") select','sl');await pg.waitForTimeout(300);
+ await pg.click('.rb-cfg .rb-charts label:has-text("عدد شاخص") input, .rb-cfg input[name=rbch] >> nth=0').catch(()=>{});
+ await pg.evaluate(()=>{const i=[...document.querySelectorAll('.rb-cfg input[name=rbch]')].find(x=>/شاخص/.test(x.parentElement.textContent));if(i)i.click();});
+ await pg.fill('.rb-cfg label.row:has-text("عنوان") input','فروش منطقه').catch(()=>{});
+ ok(await pg.locator('.rb-pform button:has-text("ایجاد فیلتر پارامترها")').count()===1&&!(await pg.locator('text=ایجاد فرم پارامتر').count()),'filters box has «create parameter filter» (no parameter form)');
+ const rid=await pg.evaluate(()=>{return null;});
+ await pg.click('.rb-pform button:has-text("ایجاد فیلتر پارامترها")');await pg.waitForFunction(()=>location.hash==='#/filters/new');await pg.waitForTimeout(500);
+ ok(await pg.locator('.flt-cfg select').nth(0).isDisabled()&&await pg.locator('.flt-cfg select').nth(1).isDisabled()&&/پارامترهای «/.test(await pg.inputValue('.flt-cfg input >> nth=0')),'info-filter editor opens with this (unsaved) report as fixed source');
+ const add=async k=>{await pg.selectOption('.flt-cfg .card:has-text("فیلدهای فیلتر") > select',k);await pg.waitForTimeout(200);};
+ await add('t0.rg');await add('t0.am');
+ await pg.click('.flt-cfg button:has-text("ذخیره و استفاده")');await pg.waitForFunction(()=>location.hash==='#/report/new');await pg.waitForTimeout(700);
+ const flt=await pg.evaluate(()=>{const f=DB.get('filters',[]).find(x=>x.src&&x.src.type==='report');return f&&{id:f.id,rid:f.src.id,items:f.items.map(i=>i.key+':'+i.ctl)};});
+ console.log(JSON.stringify(flt));
+ ok(flt&&flt.items.join()==='t0.rg:multi,t0.am:minmax'&&/فیلتر پارامترها/.test(await pg.textContent('.rb-pform')),'back in the report; the info filter is attached as its parameters');
+ // فیلتر گزارش از پارامتر «مبلغ — کمترین»
+ await pg.click('.rb-cfg button:text-is("فیلتر")');await pg.waitForTimeout(200);
+ const ln=()=>pg.locator('.rb-line:has(.rb-psrc)').last();
+ await ln().locator('select').nth(0).selectOption('t0.am');await pg.waitForTimeout(200);await ln().locator('select').nth(1).selectOption('>=');await pg.waitForTimeout(150);
+ const popts=await ln().locator('.rb-psrc option').allTextContents();console.log(popts.join(' | '));
+ ok(popts.includes('مقدار ثابت')&&popts.some(t=>/مبلغ.*کمترین/.test(t))&&popts.some(t=>/منطقه/.test(t)),'filter value can come from a parameter (range parts too)');
+ await ln().locator('.rb-psrc').selectOption('t0.am|min');await pg.waitForTimeout(300);
+ ok(!(await ln().locator('input[type=text]').count()),'no constant value input when a parameter is used');
+ ok(await pg.locator('.rb-prev .rb-params').count()===1&&await pg.evaluate(()=>{const p=document.querySelector('.rb-prev .rb-params'),t=document.querySelector('.rb-prev h3');return !!(p.compareDocumentPosition(t)&Node.DOCUMENT_POSITION_FOLLOWING);}),'preview: parameter panel above the title');
+ await pg.click('main button:has-text("ذخیرهٔ گزارش")');await pg.waitForTimeout(600);
+ const rep=await pg.evaluate(id=>{const r=DB.get('reports',[]).find(x=>x.pfilter===id);return r&&{id:r.id,title:r.title,par:(r.filters||[]).map(f=>f.par||'')};},flt.id);
+ ok(rep&&rep.id===flt.rid&&rep.par.join()==='t0.am|min','report saved with its parameter filter and parameter-based filter');
+ // در «فیلترهای اطلاعاتی»
+ await pg.evaluate(()=>{location.hash='#/filters';});await pg.waitForTimeout(600);
+ ok(/فیلتر پارامترهای گزارش/.test(await pg.textContent('#app'))&&/گزارش «/.test(await pg.textContent('#app')),'the parameter filter is listed in information filters');
+ await pg.evaluate(id=>{location.hash='#/filters/'+id;},flt.id);await pg.waitForTimeout(600);
+ ok(await pg.locator('.flt-cfg select').nth(1).isDisabled()&&await pg.locator('.flt-item').count()===2,'and editable there (source locked)');
+ // نمایش و اثر پارامترها
  await pg.evaluate(()=>{location.hash='#/reports';});await pg.waitForTimeout(900);
- const card=pg.locator('.card[data-rid=rp1]');
+ const card=pg.locator(`.card[data-rid="${rep.id}"]`);
  const kpi=async()=>(await card.locator('.viz-kpi b').first().textContent()).trim();
- ok(await card.locator('.rb-params').count()===1&&await card.evaluate(c=>{const p=c.querySelector('.rb-params'),t=c.querySelector('.card-top h2');return !!(p.compareDocumentPosition(t)&Node.DOCUMENT_POSITION_FOLLOWING);}),'report card: parameter form above the title');
- ok(await kpi()==='۵','empty parameters ⇒ no filtering (5 rows)');
- await card.locator('.rb-params input').nth(0).fill('جنوب');await pg.waitForTimeout(600);ok(await kpi()==='۳','parameter «region = south» ⇒ 3 rows');
- await card.locator('.rb-params input').nth(1).fill('80');await pg.waitForTimeout(600);ok(await kpi()==='۱','second parameter (amount ≥ 80) ⇒ 1 row');
+ ok(await card.locator('.rb-params .flt-panel').count()===1&&await card.evaluate(c=>{const p=c.querySelector('.rb-params'),t=c.querySelector('.card-top h2');return !!(p.compareDocumentPosition(t)&Node.DOCUMENT_POSITION_FOLLOWING);}),'report card: parameter panel above the title');
+ ok(await kpi()==='۵','empty parameters ⇒ 5 rows');
+ await card.locator('.rb-params .flt-multi label:has-text("جنوب")').click();await pg.waitForTimeout(600);ok(await kpi()==='۳','region parameter (applied directly to its column) ⇒ 3 rows');
+ await card.locator('.rb-params .flt-mm input').nth(0).fill('80');await pg.waitForTimeout(600);ok(await kpi()==='۱','amount-min parameter used by the report filter ⇒ 1 row');
  await pg.screenshot({path:SHOTS+'/reportparams.png'});
- await pg.evaluate(()=>{location.hash='#/rview/rp1';});await pg.waitForTimeout(700);
- ok(await pg.locator('#app .rb-params').count()===1&&(await pg.locator('#app .viz-kpi b').first().textContent()).trim()==='۱','report view page keeps the parameter values');
- await pg.click('#app .rb-params button:has-text("پاک کردن پارامترها")');await pg.waitForTimeout(600);
+ await pg.evaluate(id=>{location.hash='#/rview/'+id;},rep.id);await pg.waitForTimeout(700);
+ ok(await pg.locator('#app .rb-params').count()===1&&(await pg.locator('#app .viz-kpi b').first().textContent()).trim()==='۱','report view keeps the parameter values');
+ await pg.click('#app .rb-params button:has-text("پاک کردن پارامترها")');await pg.waitForTimeout(700);
  ok((await pg.locator('#app .viz-kpi b').first().textContent()).trim()==='۵','«clear parameters» resets the report');
- // ویرایش فرم پارامتر از گزارش و حذف همراه گزارش
- await pg.evaluate(()=>{location.hash='#/report/rp1';});await pg.waitForTimeout(700);
- await pg.click('.rb-pform button:has-text("ویرایش فرم پارامتر")');await pg.waitForSelector('main button:has-text("افزودن فیلد")');
- ok(await pg.evaluate(id=>location.hash==='#/builder/'+id,pf.id),'«edit parameter form» opens it in the form builder');
+ // ویرایش از گزارش
+ await pg.evaluate(id=>{location.hash='#/report/'+id;},rep.id);await pg.waitForTimeout(700);
+ await pg.click('.rb-pform button:has-text("ویرایش فیلتر پارامترها")');await pg.waitForTimeout(500);
+ ok(await pg.evaluate(id=>location.hash==='#/filters/'+id,flt.id),'«edit parameter filter» opens it in the filter editor');
  await pg.evaluate(()=>actCancel(false));await pg.waitForTimeout(600);
- await pg.evaluate(()=>{const r=DB.get('reports',[]).find(x=>x.id==='rp1');delDialog;}); 
+ // حذف گزارش ⇒ فیلتر پارامترهایش هم
  await pg.evaluate(()=>{location.hash='#/reports';});await pg.waitForTimeout(700);
- await pg.click('.card[data-rid=rp1] .rb-del');await pg.waitForSelector('dialog[open]');await pg.click('dialog[open] .dlg-foot .btn.danger, dialog[open] button:has-text("حذف")');await pg.waitForTimeout(600);
- ok(await pg.evaluate(id=>!DB.get('reports',[]).some(r=>r.id==='rp1')&&!Store.forms.some(f=>f.id===id),pf.id),'deleting the report also deletes its parameter form');
+ await pg.click(`.card[data-rid="${rep.id}"] .rb-del`);await pg.waitForSelector('dialog[open]');await pg.click('dialog[open] .dlg-foot .btn.danger, dialog[open] button:has-text("حذف")');await pg.waitForTimeout(600);
+ ok(await pg.evaluate(([r,f])=>!DB.get('reports',[]).some(x=>x.id===r)&&!DB.get('filters',[]).some(x=>x.id===f),[rep.id,flt.id]),'deleting the report also deletes its parameter filter');
  console.log('errs',errs);ok(!errs.length,'no page errors');await b.close();app.close();})();
