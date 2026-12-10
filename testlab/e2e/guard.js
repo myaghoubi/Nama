@@ -17,7 +17,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  ok(C&&/tel:09111777081/.test(C.telHref||''),'phone is a tel: link');
  // یکپارچگی: برنامه دستکاری تشخیص داده نشده (source: خاموش؛ dist: هش‌ها می‌خوانند)
  ok(await pg.evaluate(()=>!self.__TAMPER&&licState()!=='tamper'),'integrity OK: not flagged as tampered');
- // ۱۲ کلیک پیاپی روی شماره ⇒ پنجرهٔ دامنهٔ مجاز سرور
+ // ۱۲ کلیک پیاپی روی ایکون تلفن ⇒ پنجرهٔ دامنهٔ مجاز سرور
  await pg.evaluate(()=>{const t=document.querySelector('.gc-tel');for(let i=0;i<12;i++)t.dispatchEvent(new MouseEvent('click',{bubbles:true}));});
  await pg.waitForTimeout(400);
  const dlg=await pg.evaluate(()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();return d?{t:d.textContent,inp:!!d.querySelector('input'),allow:!!d.querySelector('.gc-allow')}:null;});

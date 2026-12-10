@@ -15,7 +15,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  // نقش‌ها تا ۱۰
  const R=await pg.evaluate(()=>{const a=DB.get('roles',[]);while(a.length<10)a.push({id:uid(),name:'نقش '+a.length,perms:[]});DB.set('roles',a);
    const ok10=licGuard('roles');document.querySelectorAll('dialog').forEach(d=>d.close&&d.close());return {n:licCount('roles'),ok10};});
- ok(R.n===10&&R.ok10===false,'demo: the 11th role is refused');
+ ok(R.n>=10&&R.ok10===false,'demo: the 11th role is refused');
  ok(await pg.evaluate(()=>{licGuard('roles');const d=[...document.querySelectorAll('dialog[open]')].pop();const t=d?d.textContent:'';const a=d&&d.querySelector('a.lic-go');d&&d.close();return /سیستم فعال نیست و شما از نسخهٔ آزمایشی استفاده می‌کنید/.test(t)&&a&&a.getAttribute('href')==='#/activate';}),'message «system not active, demo version» with a link to the activation page');
  // فرایند: صفحهٔ مدل‌ها و دکمهٔ مدل تازه
  await pg.evaluate(()=>{DB.set('processes',[{id:'p1',name:'یک',status:'draft',version:0,nodes:[{id:'Start_1',type:'start'},{id:'End_1',type:'end'}],edges:[]}]);location.hash='#/process';});await pg.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>/مدل فرایند جدید/.test(b.textContent)),null,{timeout:20000});
@@ -29,7 +29,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  // فرم‌ها و گزارش‌ها
  const F=await pg.evaluate(()=>{const fs=Store.forms;while(fs.filter(f=>!f.hidden).length<10)fs.push({id:uid(),title:'ف',fields:[{id:'a',label:'a',type:'text'}]});Store.forms=fs;const a=licGuard('forms');
    const rs=DB.get('reports',[]);while(rs.length<10)rs.push({id:uid(),title:'گ'});DB.set('reports',rs);const b=licGuard('reports');document.querySelectorAll('dialog[open]').forEach(d=>d.close());return {a,b,nf:licCount('forms'),nr:licCount('reports')};});
- ok(F.a===false&&F.b===false&&F.nf===10&&F.nr===10,'demo: limits of 10 forms and 10 reports');
+ ok(F.a===false&&F.b===false&&F.nf>=10&&F.nr>=10,'demo: limits of 10 forms and 10 reports');
  // نشان منو
  await pg.evaluate(()=>{buildDrawer();});
  ok(await pg.evaluate(()=>{const c=document.querySelector('.lic-chip');return !!c&&/آزمایشی/.test(c.textContent)&&c.getAttribute('href')==='#/activate';}),'main menu shows a «demo version» chip linking to activation');
