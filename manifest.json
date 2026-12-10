@@ -1,10 +1,10 @@
 {
-  "version": "1.53.0",
+  "version": "1.54.0",
   "precache": ["index.html","css/app.css","js/01-core.js","js/02-fields.js","js/03-shell.js","js/04-delete.js","js/05-history-skins.js","js/05a-actstack.js","js/05b-loginskins.js","js/05c-palette.js","js/05d-selsearch.js","js/06-home-forms.js","js/07-reports.js","js/08-links-domains-users.js","js/09-process.js","js/10-engine-packages.js","js/11-cases.js","js/12-settings.js","js/13-designer.js","js/14-telegram.js","js/15-sync.js","js/16-orgdb.js","js/17-ai.js","js/18-sysmenu.js","js/18a-filters.js","js/18b-cards.js","js/19-orgs.js","js/20-testlab.js","js/21-ml.js","js/22-access.js","js/23-botdesk.js","js/24-profile.js","js/25-license.js","version.js","changelog.json","icons.js","pkg/edu.js","pkg/res.js","pkg/res-data.js","pkg/art.js","i18n/en.js","manifest.webmanifest","icon-192.png","icon-512.png","vendor/bpmn-js/bpmn-modeler.production.min.js","vendor/bpmn-js/bpmn-navigated-viewer.production.min.js","vendor/bpmn-js/assets/diagram-js.css","vendor/bpmn-js/assets/bpmn-js.css","vendor/bpmn-js/assets/bpmn-font/css/bpmn.css","vendor/bpmn-js/assets/bpmn-font/font/bpmn.woff2","vendor/bpmn-js/assets/bpmn-font/font/bpmn.woff","vendor/tabulator/tabulator.min.js","vendor/tabulator/tabulator.min.css","vendor/chartjs/chart.umd.min.js","vendor/qrcode/qrcode.js","vendor/leaflet/leaflet.js","vendor/leaflet/leaflet.css","vendor/leaflet/images/marker-icon.png","vendor/leaflet/images/marker-icon-2x.png","vendor/leaflet/images/marker-shadow.png","vendor/leaflet/images/layers.png","vendor/leaflet/images/layers-2x.png","vendor/leaflet-draw/leaflet.draw.js","vendor/leaflet-draw/leaflet.draw.css","vendor/leaflet-draw/images/spritesheet.svg","vendor/leaflet-draw/images/spritesheet.png","vendor/leaflet-draw/images/spritesheet-2x.png"],
   "files": {
-    "changelog.json": {"h":"4adf4c7a015f0d6d","s":19344},
-    "css/app.css": {"h":"6d717867192b90a0","s":154384},
-    "i18n/en.js": {"h":"52da6f123ac0b38c","s":484350},
+    "changelog.json": {"h":"513b1d20c20935b5","s":18767},
+    "css/app.css": {"h":"22930fad04874420","s":154386},
+    "i18n/en.js": {"h":"e699637b0e310db9","s":484370},
     "icon-192.png": {"h":"ac91824750fbe274","s":591},
     "icon-512.png": {"h":"95214c98a8ebcdde","s":2548},
     "icons.js": {"h":"b18c1e587935ba2f","s":21343},
@@ -20,12 +20,12 @@
     "js/05d-selsearch.js": {"h":"33308a866c562806","s":7016},
     "js/06-home-forms.js": {"h":"0800001eb0df251d","s":19869},
     "js/07-reports.js": {"h":"0ff68c7576422ce5","s":112297},
-    "js/08-links-domains-users.js": {"h":"30396c78e34c0949","s":60790},
+    "js/08-links-domains-users.js": {"h":"c04f2fa3bcf4c4a1","s":60794},
     "js/09-process.js": {"h":"0d30dbe26d39b7b4","s":138950},
-    "js/10-engine-packages.js": {"h":"844cd1bd92ac4318","s":199701},
+    "js/10-engine-packages.js": {"h":"819b7e4d719ec04a","s":199705},
     "js/11-cases.js": {"h":"a041d581483c2988","s":69923},
     "js/12-settings.js": {"h":"15e2214b887a5b41","s":50739},
-    "js/13-designer.js": {"h":"88c8b6c02fac8ec8","s":66952},
+    "js/13-designer.js": {"h":"f750d1c0540f90c0","s":66954},
     "js/14-telegram.js": {"h":"1c0abc3179fce7c9","s":58676},
     "js/15-sync.js": {"h":"04add49b8b9c2089","s":64533},
     "js/16-orgdb.js": {"h":"64cc789cfa13ae1d","s":79695},
@@ -39,7 +39,7 @@
     "js/22-access.js": {"h":"44a040dc83036a79","s":30834},
     "js/23-botdesk.js": {"h":"923bd0f3cbb9b1a8","s":26499},
     "js/24-profile.js": {"h":"b63df35a1fc6a170","s":21355},
-    "js/25-license.js": {"h":"403ee9ff62d6c21e","s":12955},
+    "js/25-license.js": {"h":"07be73f942c166e5","s":12985},
     "manifest.webmanifest": {"h":"761b203aa5f317d1","s":609},
     "pkg/art.js": {"h":"7f26711086530b07","s":9945},
     "pkg/edu.js": {"h":"9aba119ae13d99b3","s":53077},
@@ -69,6 +69,6 @@
     "vendor/qrcode/qrcode.js": {"h":"79ec86f82856005b","s":56694},
     "vendor/tabulator/tabulator.min.css": {"h":"a46d8051944c745c","s":28359},
     "vendor/tabulator/tabulator.min.js": {"h":"6625895a7769ed2c","s":442539},
-    "version.js": {"h":"127cedccd66d93d8","s":202}
+    "version.js": {"h":"2143a48b18615826","s":202}
   }
 }
