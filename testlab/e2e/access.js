@@ -26,7 +26,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  await pg.fill('.acc-q','اپرا');await pg.waitForTimeout(150);ok(await pg.locator('.acc-items .ua-item').count()===1,'role search filters the list');
  await pg.click('.acc-items .ua-item');await pg.waitForTimeout(500);
  const tabs=await pg.$$eval('.acc-tabs .fl-tab',a=>a.map(x=>x.textContent));console.log(tabs.join(' | '));
- ok(tabs.join('|')==='منوی اصلی|سیستم‌های اطلاعاتی|منوی سیستم‌های اطلاعاتی|فرم‌ها|فیلدها|رکوردها|گزارش‌ها|طراحی|هوش مصنوعی'&&!(await pg.locator('dialog[open]').count()),'editor is inside the page with the nine tabs (no dialog)');
+ ok(tabs.join('|')==='منوی اصلی|سیستم‌های اطلاعاتی|منوی سیستم‌های اطلاعاتی|فرم‌ها|فیلدها|رکوردها|گزارش‌ها|طراحی|اطلاعات پرونده|هوش مصنوعی'&&!(await pg.locator('dialog[open]').count()),'editor is inside the page with the ten tabs (no dialog)');
  ok(await pg.evaluate(()=>location.hash)==='#/racl/ro','selected role in the address');
  // فرم‌ها: جستجو و سطح فقط خواندنی؛ فرم انبار «ویرایش و حذف»
  await pg.click('.acc-tabs .fl-tab[data-tab=forms]');await pg.waitForTimeout(200);
