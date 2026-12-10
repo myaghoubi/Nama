@@ -28,9 +28,9 @@ const PNG=Buffer.from('89504e470d0a1a0a0000000d494844520000000100000001080600000
  await pg.evaluate(()=>{const v=Store.records.fA[1];document.querySelector('#app').replaceChildren(h('div',{class:'card rec-view'},valueNode({type:'file',id:'doc'},v.data.doc)));});
  await pg.waitForSelector('.rec-view .fsy-get');await pg.waitForTimeout(150);
  const btns=await pg.evaluate(()=>[...document.querySelectorAll('.fsy-get')].map(b=>b.textContent.trim()+'|'+b.closest('.fitem').textContent));console.log(JSON.stringify(btns));
- ok(btns.length===2&&btns.every(x=>/^همگام‌سازی/.test(x)&&/روی سرور؛ برای دیدن همگام‌سازی کنید/.test(x)),'viewing a record shows a «همگام‌سازی» button for each file not on this device');
- await pg.click('.fsy-get');await pg.waitForFunction(()=>!document.querySelector('.fsy-get'),null,{timeout:15000}).catch(()=>{});await pg.waitForFunction(()=>document.querySelectorAll('.rec-view a[download]').length===2,null,{timeout:10000}).catch(()=>{});
- ok(S.down.sort().join()==='other1,other2'&&await pg.evaluate(()=>document.querySelectorAll('.rec-view a[download]').length===2),'clicking it downloads just that record\'s files and shows them');
+ ok(btns.length===2&&btns.every(x=>/^همگام‌سازی/.test(x)&&/روی سرور؛ برای دریافت همگام‌سازی کنید/.test(x)),'viewing a record shows a «همگام‌سازی» button for each file not on this device');
+ await pg.click('.fsy-get');await pg.waitForFunction(()=>!document.querySelector('.fsy-get'),null,{timeout:15000}).catch(()=>{});await pg.waitForFunction(()=>document.querySelectorAll('.rec-view .facts a[download]').length===2,null,{timeout:10000}).catch(()=>{});
+ ok(S.down.sort().join()==='other1,other2'&&await pg.evaluate(()=>document.querySelectorAll('.rec-view .facts a[download]').length===2),'clicking it downloads just that record\'s files and shows them');
  ok(!S.down.includes('other3'),'files of other records are not downloaded');
  // گزینهٔ دریافت خودکار
  await pg.evaluate(()=>{location.hash='#/sync';route();});await pg.waitForSelector('text=دریافت خودکار فایل‌ها و تصاویر رکوردها');
