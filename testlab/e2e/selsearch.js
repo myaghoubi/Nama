@@ -56,6 +56,16 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  await pg.keyboard.press('Escape');
  await pg.evaluate(()=>selqSet(0));await pg.click('#tsm2');await pg.waitForTimeout(150);
  ok(await pg.locator('.selq-pop').count()===0,'threshold 0 turns it off');
+ // جستجوی عنوان در صفحهٔ مدل‌های فرایند (1.47.0)
+ await pg.evaluate(()=>{setSysFilter('');const m=(id,name)=>({id,name,status:'draft',version:0,trigger:'دستی',nodes:[{id:'Start_1',type:'start',label:''},{id:'End_1',type:'end',label:''}],edges:[]});
+   DB.set('processes',[...DB.get('processes',[]),m('zp1','فرایند خرید آزمون'),m('zp2','فرایند مرخصي آزمون')]);location.hash='#/process';});await pg.waitForTimeout(800);
+ ok(await pg.locator('.bar-srch .bar-search').count()===1,'process models page has the title search box in the top bar');
+ await pg.fill('.bar-search','مرخصی آزمون');await pg.waitForTimeout(200);
+ const vis=await pg.$$eval('[data-srch]',L=>L.filter(x=>x.offsetParent!==null).map(x=>x.getAttribute('data-srch')));
+ ok(vis.length===1&&/مرخص/.test(vis[0]),'typing shows only the matching process model '+JSON.stringify(vis));
+ await pg.fill('.bar-search','ناموجود');await pg.waitForTimeout(200);
+ ok(await pg.locator('.srch-empty').isVisible(),'no match ⇒ «not found» message');
+ await pg.fill('.bar-search','');
  ok(!errs.length,'no page errors '+errs.join(' | '));
  await b.close();app.close();
 })();
