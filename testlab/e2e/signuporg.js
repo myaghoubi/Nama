@@ -1,0 +1,53 @@
+// ثبت‌نام نقش‌محور در حالت سازمانی (پایگاه‌دادهٔ سازمان با درایور SQL) — شاخهٔ orgSignupInsert/fb_signup و ورود خودکار (1.70.0)
+const http=require('http'),fs=require('fs'),path=require('path'),{chromium}=require('playwright');
+const ROOT=process.env.ROOT||path.resolve(__dirname,'../..'),SHOTS=process.env.SHOTS||require('os').tmpdir();
+const app=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';fs.readFile(path.join(ROOT,p),(e,b)=>{if(e){r.writeHead(404);r.end();}else{r.writeHead(200,{'content-type':{'.js':'text/javascript','.html':'text/html','.css':'text/css','.xml':'application/xml'}[path.extname(p)]||'application/octet-stream'});r.end(b);}});});
+const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
+(async()=>{await new Promise(r=>app.listen(0,r));const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1300,height:950}});
+ const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(String(e)));pg.on('dialog',d=>d.accept());
+ await pg.goto(`http://localhost:${app.address().port}/`);await pg.waitForFunction(()=>typeof DB!=='undefined'&&typeof signupDialog!=='undefined'&&typeof rmSet!=='undefined');
+ // شبیه‌سازی حالت سازمانیِ SQL: درایور neon (نه orgrpc) + نقش‌های مجاز به ثبت‌نام؛ تابع سرور و ورود راه‌دور با stub
+ await pg.evaluate(()=>{
+   rmSet({id:'org1',desc:{k:'neon'},session:{uid:'a',exp:Date.now()+36e5},admin:true});
+   DB.set('roles',[{id:'r_app',name:'متقاضی',signup:'active'},{id:'r_mem',name:'عضو',signup:'pending'},{id:'r_x',name:'بایگانی'}]);
+   window.__ins=[];
+   window.orgSignupInsert=async(rn,p)=>{window.__ins.push({rn,user:JSON.parse(JSON.stringify(p))});return {rows:[]};};
+   window.rmLogin=async(un)=>({id:'srv_'+un,name:'کاربر سرور',username:un,roles:['متقاضی']});
+ });
+ ok(await pg.evaluate(()=>signupOrgOn()===true),'signupOrgOn(): true for a SQL org database (rmOn, driver ≠ orgrpc)');
+ ok(await pg.evaluate(()=>{const s=signupRoles().map(r=>r.name).sort();return s.length===2&&s.includes('متقاضی')&&s.includes('عضو');}),'signupRoles(): allowed roles resolved from synced roles in org mode');
+
+ // صفحهٔ ورود در حالت سازمانی هم باید دکمه‌های ثبت‌نام را نشان دهد
+ await pg.evaluate(()=>{clearSession();viewLogin();});await pg.waitForTimeout(200);
+ const btns=await pg.evaluate(()=>[...document.querySelectorAll('.login .card button')].map(b=>b.textContent.trim()).filter(t=>/ثبت‌نام در نقش/.test(t)));
+ ok(btns.length===2,'org mode: login page shows a signup button per allowed role: '+JSON.stringify(btns));
+
+ // ثبت‌نام نوع «فعال»: کاربر روی سرور ساخته می‌شود (orgSignupInsert) و ورود خودکار انجام می‌شود
+ await pg.evaluate(()=>{window.__ins=[];window.__done=null;signupDialog(DB.get('roles',[]).find(r=>r.id==='r_app'),(u)=>{window.__done=u&&u.id;});});
+ await pg.waitForSelector('dialog[open] .dlg-foot .btn.primary');
+ await pg.evaluate(()=>{const d=document.querySelector('dialog[open]'),ins=[...d.querySelectorAll('input')];ins[0].value='علی';ins[1].value='ali';ins[3].value='secret123';ins[4].value='secret123';});
+ await pg.click('dialog[open] .dlg-foot .btn.primary');await pg.waitForTimeout(250);
+ const act=await pg.evaluate(()=>({n:window.__ins.length,rn:window.__ins[0]&&window.__ins[0].rn,un:window.__ins[0]&&window.__ins[0].user.username,hash:!!(window.__ins[0]&&window.__ins[0].user.hash),done:window.__done,localN:DB.get('users',[]).filter(u=>u.username==='ali').length}));
+ ok(act.n===1&&act.rn==='متقاضی'&&act.un==='ali'&&act.hash,'active org signup calls fb_signup with role, username and password hash');
+ ok(act.done==='srv_ali','active org signup auto-logs in via the server (rmLogin)');
+ ok(act.localN===0,'active org signup does NOT create a local user row (server is the source of truth)');
+
+ // ثبت‌نام نوع «غیرفعال»: ساخته می‌شود ولی ورود خودکار نمی‌شود
+ await pg.evaluate(()=>{document.querySelectorAll('dialog').forEach(d=>{try{d.close();}catch{}});window.__ins=[];window.__done2='NO';signupDialog(DB.get('roles',[]).find(r=>r.id==='r_mem'),()=>{window.__done2='YES';});});
+ await pg.waitForSelector('dialog[open] .dlg-foot .btn.primary');
+ await pg.evaluate(()=>{const d=document.querySelector('dialog[open]'),ins=[...d.querySelectorAll('input')];ins[0].value='رضا';ins[1].value='reza';ins[3].value='secret123';ins[4].value='secret123';});
+ await pg.click('dialog[open] .dlg-foot .btn.primary');await pg.waitForTimeout(250);
+ const pend=await pg.evaluate(()=>({n:window.__ins.length,rn:window.__ins[0]&&window.__ins[0].rn,done:window.__done2}));
+ ok(pend.n===1&&pend.rn==='عضو'&&pend.done==='NO','pending org signup creates the account server-side but does NOT auto-login');
+
+ // خطای سرور (نام کاربری تکراری) پیام فارسی نشان دهد و دیالوگ باز بماند
+ await pg.evaluate(()=>{document.querySelectorAll('dialog').forEach(d=>{try{d.close();}catch{}});window.orgSignupInsert=async()=>{throw new Error('username_taken');};signupDialog(DB.get('roles',[]).find(r=>r.id==='r_app'),()=>{});});
+ await pg.waitForSelector('dialog[open] .dlg-foot .btn.primary');
+ await pg.evaluate(()=>{const d=document.querySelector('dialog[open]'),ins=[...d.querySelectorAll('input')];ins[0].value='x';ins[1].value='ali';ins[3].value='secret123';ins[4].value='secret123';});
+ await pg.click('dialog[open] .dlg-foot .btn.primary');await pg.waitForTimeout(200);
+ ok(await pg.evaluate(()=>{const d=document.querySelector('dialog[open]');return !!d&&/تکراری|قبلاً استفاده/.test((d.querySelector('.su-msg')||{}).textContent||'');}),'server duplicate error shows a Persian message and keeps the dialog open');
+ await pg.evaluate(()=>document.querySelectorAll('dialog').forEach(d=>{try{d.close();}catch{}}));
+
+ ok(errs.length===0,'no page errors'+(errs.length?': '+errs.slice(0,3).join(' | '):''));
+ await b.close();app.close();
+})();
