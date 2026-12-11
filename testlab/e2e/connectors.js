@@ -106,6 +106,20 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  // اعتبارسنجی: نود gmail بدون اعتبارنامه رد می‌شود (auth فقط bearer، بدون none)
  ok(await pg.evaluate(()=>connValidate({label:'g',conn:{c:'gmail',op:'send',cred:'',in:{to:'a@b.com',text:'x'}}}).some(e=>/اعتبارنامه/.test(e))),'validate: gmail node without credential is rejected');
 
+ // ۱۳) رگرسیون دیالوگ اجرای آزمایشی: connRun باید نود {conn:obj} بگیرد، نه خود پیکربندی (باگ «کانکتور undefined»)
+ const dlg=await pg.evaluate(async()=>{
+   document.querySelectorAll('dialog.dlg').forEach(d=>d.remove());
+   connTestDialog({c:'internal',op:'set',in:{set:'وضعیت = ثبت'}});
+   await new Promise(r=>setTimeout(r,80));
+   const run=[...document.querySelectorAll('.dlg-foot button')].find(b=>/اجرا/.test(b.textContent));
+   if(!run)return {noBtn:true};
+   run.click();
+   await new Promise(r=>setTimeout(r,300));
+   const txt=(document.querySelector('.conn-test-out')||{}).textContent||'';
+   return {undef:/کانکتور/.test(txt)&&/undefined|ناشناخته/.test(txt),result:/ثبت/.test(txt)};
+ });
+ ok(dlg&&!dlg.noBtn&&!dlg.undef&&dlg.result,'test-run dialog: runs connRun with a proper node (no "connector undefined"), shows local result');
+
  await pg.screenshot({path:path.join(SHOTS,'connectors.png')}).catch(()=>{});
  ok(errs.length===0,'no page errors'+(errs.length?': '+errs.slice(0,3).join(' | '):''));
  await b.close();app.close();

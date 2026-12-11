@@ -24,8 +24,10 @@ const FAKE=`window.google={accounts:{id:{initialize(c){window.__gcb=c.callback;w
  await pg.evaluate(()=>{clearSession();location.hash='#/';});await pg.reload();await pg.waitForTimeout(500);
  ok(await pg.locator('.login').count()===1&&await pg.locator('.g-wrap').count()===0,'login page without google when not configured');
  // 2) admin configures via UI
- await pg.evaluate(id=>{setSession(id,false);location.hash='#/users/login';},admId);await pg.reload();await pg.waitForTimeout(600);
- ok(await pg.locator('text='+(LANG==='fa'?'ورود و ثبت‌نام با گوگل':'Sign in & sign up with Google')).count()>=1,'settings card shown');
+ await pg.evaluate(id=>{setSession(id,false);location.hash='#/users/login';},admId);await pg.reload();
+ const gCardSel='text='+(LANG==='fa'?'ورود و ثبت‌نام با گوگل':'Sign in & sign up with Google');
+ await pg.locator(gCardSel).first().waitFor({timeout:6000}).catch(()=>{});
+ ok(await pg.locator(gCardSel).count()>=1,'settings card shown');
  await pg.click('button:has-text("'+(LANG==='fa'?'تنظیم ورود با گوگل':'Set up Google sign-in')+'")');await pg.waitForTimeout(300);
  const dlg=pg.locator('dialog[open], .dialog').last();
  await dlg.locator('input[type=text]').first().fill('bad-id');

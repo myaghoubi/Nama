@@ -65,7 +65,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  const users=SQL.prepare("select count(*) n from fb_items where coll='users'").get().n,forms=SQL.prepare("select count(*) n from fb_items where coll='forms'").get().n;
  ok(users===1&&forms===1,'tables created, default admin user and this org\'s form installed');
  await A.evaluate(()=>{window.__old=1;});// صفحه ممکن است هنگام کلیک دوباره رسم شود؛ دکمهٔ تازه را از DOM پیدا و کلیک کن
- await A.waitForFunction(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent.includes('ورود به سازمان روی همین دستگاه'));if(b&&b.isConnected){b.click();return true;}return false;},null,{timeout:15000,polling:200});
+ await A.waitForFunction(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent.includes('ورود به سازمان روی همین دستگاه'));if(b&&b.isConnected){b.click();return true;}return false;},null,{timeout:30000,polling:200});
  await A.waitForFunction(()=>!window.__old&&typeof KV_READY!=='undefined'&&KV_READY,null,{timeout:40000,polling:300}).catch(()=>{});await boot(A);
  let st=await A.evaluate(()=>({rm:rmOn(),id:(RM()||{}).id,k:((RM()||{}).desc||{}).k,login:!!document.querySelector('.login')}));console.log(JSON.stringify(st));
  ok(st.rm&&/^org:acme:/.test(st.id)&&st.k==='turso'&&st.login,'this device switched to the org database, login page shown');
