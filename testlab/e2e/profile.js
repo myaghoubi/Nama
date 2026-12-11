@@ -27,6 +27,10 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
    const fid='pfb';Store.forms=[...Store.forms,{id:fid,title:'پروفایل بیمه',fields:[{id:'c',label:'شماره بیمه',type:'text'}],hidden:true,profileOf:'rb'}];DB.set('roles',DB.get('roles',[]).map(x=>x.id==='rb'?{...x,profile:fid}:x));});
  await pg.evaluate(()=>{location.hash='#/users/rprof';});await pg.waitForTimeout(600);
  ok(await pg.locator('.rp-edit').count()===1&&await pg.locator('.rp-prev input').count()===2,'role with a form: preview and «edit form» button');
+ // تنظیم ثبت‌نام نقش (1.68.0): کارت «ثبت‌نام این نقش» و ذخیره در role.signup
+ ok(await pg.locator('.rp-r .card select').count()>=1,'role profile pane shows the signup setting');
+ await pg.evaluate(()=>roleSignupSet('rk','active'));
+ ok(await pg.evaluate(()=>signupRoles().some(r=>r.id==='rk')),'setting a role to «مجاز» lists it in signupRoles()');
  // پروفایل کاربر (مدیر)
  await pg.evaluate(()=>{location.hash='#/users/uprof';});await pg.waitForTimeout(600);
  await pg.fill('.up-q','kiana');await pg.waitForTimeout(150);await pg.click('.up-item');await pg.waitForTimeout(300);

@@ -1,8 +1,8 @@
 {
-  "version": "1.67.0",
+  "version": "1.68.0",
   "precache": ["index.html","css/app.css","js/01-core.js","js/02-fields.js","js/03-shell.js","js/04-delete.js","js/05-history-skins.js","js/05a-actstack.js","js/05b-loginskins.js","js/05c-palette.js","js/05d-selsearch.js","js/06-home-forms.js","js/07-reports.js","js/08-links-domains-users.js","js/09-process.js","js/10-engine-packages.js","js/11-cases.js","js/12-settings.js","js/13-designer.js","js/14-telegram.js","js/15-sync.js","js/16-orgdb.js","js/17-ai.js","js/18-sysmenu.js","js/18a-filters.js","js/18b-cards.js","js/19-orgs.js","js/20-testlab.js","js/21-ml.js","js/22-access.js","js/23-botdesk.js","js/24-profile.js","js/25-license.js","js/ig.js","js/26-guard.js","js/27-connectors.js","version.js","changelog.json","icons.js","pkg/edu.js","pkg/edu-basic.js","pkg/edu-mid.js","pkg/edu-adv.js","pkg/res.js","pkg/res-data.js","pkg/art.js","i18n/en.js","manifest.webmanifest","icon-192.png","icon-512.png","vendor/bpmn-js/bpmn-modeler.production.min.js","vendor/bpmn-js/bpmn-navigated-viewer.production.min.js","vendor/bpmn-js/assets/diagram-js.css","vendor/bpmn-js/assets/bpmn-js.css","vendor/bpmn-js/assets/bpmn-font/css/bpmn.css","vendor/bpmn-js/assets/bpmn-font/font/bpmn.woff2","vendor/bpmn-js/assets/bpmn-font/font/bpmn.woff","vendor/tabulator/tabulator.min.js","vendor/tabulator/tabulator.min.css","vendor/chartjs/chart.umd.min.js","vendor/qrcode/qrcode.js","vendor/leaflet/leaflet.js","vendor/leaflet/leaflet.css","vendor/leaflet/images/marker-icon.png","vendor/leaflet/images/marker-icon-2x.png","vendor/leaflet/images/marker-shadow.png","vendor/leaflet/images/layers.png","vendor/leaflet/images/layers-2x.png","vendor/leaflet-draw/leaflet.draw.js","vendor/leaflet-draw/leaflet.draw.css","vendor/leaflet-draw/images/spritesheet.svg","vendor/leaflet-draw/images/spritesheet.png","vendor/leaflet-draw/images/spritesheet-2x.png"],
   "files": {
-    "changelog.json": {"h":"5b224d83fbbb125d","s":16736},
+    "changelog.json": {"h":"7095f774ab4ef9e9","s":17225},
     "css/app.css": {"h":"cea5ff9604a8f414","s":155878},
     "i18n/en.js": {"h":"a860a4fd7cb8523d","s":496479},
     "icon-192.png": {"h":"ac91824750fbe274","s":591},
@@ -11,7 +11,7 @@
     "index.html": {"h":"2724beab76990a29","s":9244},
     "js/01-core.js": {"h":"ebe1b560a073d9a0","s":40138},
     "js/02-fields.js": {"h":"50479d36ec6ce481","s":58314},
-    "js/03-shell.js": {"h":"3e276e8d48bdcc22","s":55936},
+    "js/03-shell.js": {"h":"598e15a571153f28","s":56391},
     "js/04-delete.js": {"h":"fcd25b5b71ecae9c","s":44024},
     "js/05-history-skins.js": {"h":"abad2a042e79ad8c","s":43786},
     "js/05a-actstack.js": {"h":"abe86dac53b52cb9","s":7361},
@@ -20,7 +20,7 @@
     "js/05d-selsearch.js": {"h":"50498e006753a0eb","s":5607},
     "js/06-home-forms.js": {"h":"0800001eb0df251d","s":19869},
     "js/07-reports.js": {"h":"0ff68c7576422ce5","s":112297},
-    "js/08-links-domains-users.js": {"h":"c04f2fa3bcf4c4a1","s":60794},
+    "js/08-links-domains-users.js": {"h":"f30a10c63acaef72","s":64989},
     "js/09-process.js": {"h":"891979d0ee316a44","s":141426},
     "js/10-engine-packages.js": {"h":"6d408b8f53c0e69a","s":228778},
     "js/11-cases.js": {"h":"a041d581483c2988","s":69923},
@@ -38,7 +38,7 @@
     "js/21-ml.js": {"h":"9728a22be13d0827","s":26472},
     "js/22-access.js": {"h":"44a040dc83036a79","s":30834},
     "js/23-botdesk.js": {"h":"923bd0f3cbb9b1a8","s":26499},
-    "js/24-profile.js": {"h":"b63df35a1fc6a170","s":21355},
+    "js/24-profile.js": {"h":"f70f965b2f30942d","s":26472},
     "js/25-license.js": {"h":"24af3ef06ecbcb75","s":14249},
     "js/26-guard.js": {"h":"e4e524c11d105c0c","s":7247},
     "js/27-connectors.js": {"h":"ba799c9744648f2f","s":48619},
@@ -75,6 +75,6 @@
     "vendor/qrcode/qrcode.js": {"h":"79ec86f82856005b","s":56694},
     "vendor/tabulator/tabulator.min.css": {"h":"a46d8051944c745c","s":28359},
     "vendor/tabulator/tabulator.min.js": {"h":"6625895a7769ed2c","s":442539},
-    "version.js": {"h":"694613ff67c5c422","s":202}
+    "version.js": {"h":"a9f532e61947f6f3","s":202}
   }
 }
