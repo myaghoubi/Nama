@@ -14,6 +14,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  await go('#/filters');let B=await bar();
  ok(B&&B.fix.some(t=>/فیلتر تازه/.test(t))&&!(await pg.evaluate(()=>/فیلتر تازه/.test(document.querySelector('.bar').textContent))),'«فیلتر تازه» moved from the top bar to the bottom bar');
  await go('#/forms');B=await bar();ok(B&&B.fix.some(t=>/فرم جدید/.test(t))&&!(await pg.evaluate(()=>document.querySelector('.fab'))),'floating «فرم جدید» button sits on the bottom bar');
+ ok(B&&B.fix.some(t=>/حذف جمعی/.test(t))&&!(await pg.evaluate(()=>[...document.querySelectorAll('main .btn.danger')].some(b=>/حذف جمعی/.test(b.textContent)))),'forms: bulk-delete button moved to the bottom bar (not inline in the page)');
  await go('#/records/fE');B=await bar();ok(B&&B.fix.some(t=>/رکورد جدید/.test(t))&&B.fix.some(t=>/حذف جمعی/.test(t))&&!B.px.length,'records: new record and bulk delete on the bar; per-record buttons are not mirrored');
  // فرم بلند: دکمه‌های ثبت روی نوار
  await go('#/fill/fE');B=await bar();

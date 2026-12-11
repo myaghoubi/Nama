@@ -42,20 +42,19 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  ok(await pg.locator('.selq-pop').count()===0&&await pg.evaluate(()=>document.getElementById('tbig').value==='v3'&&window.__ch===2),'Escape closes without changing the value');
  await pg.click('#tbig');await pg.waitForTimeout(150);await pg.mouse.click(5,900);await pg.waitForTimeout(100);
  ok(await pg.locator('.selq-pop').count()===0,'clicking outside closes the list');
+ // از 1.67.0 همیشه روشن: حتی یک select با ۵ گزینه هم کادر جستجو می‌گیرد (بدون آستانه)
  await pg.focus('#tsmall');await pg.keyboard.press('Enter');await pg.waitForTimeout(150);
- ok(await pg.locator('.selq-pop').count()===0,'a select with 10 or fewer options keeps the native list');
- // تنظیم آستانه در «ظاهر و زبان»
+ ok(await pg.locator('.selq-pop').count()===1,'always-on: even a 5-option select opens the searchable list');
+ await pg.keyboard.press('Escape');await pg.waitForTimeout(100);
+ // پارامتر آستانه از «ظاهر و زبان» حذف شده و عنوان صفحه «ظاهر و زبان» است
  await pg.evaluate(()=>{location.hash='#/settings';});await pg.waitForTimeout(600);
- ok(await pg.locator('input.selq-cfg').inputValue()==='10','«appearance & language» shows the threshold, default 10');
- await pg.fill('input.selq-cfg','3');await pg.locator('input.selq-cfg').dispatchEvent('change');await pg.waitForTimeout(150);
- ok(await pg.evaluate(()=>selqMin()===3&&localStorage.getItem('fb.selq')==='3'),'threshold is saved');
- await pg.evaluate(()=>{location.hash='#/forms';});await pg.waitForTimeout(500);
- await pg.evaluate(()=>{const m=document.querySelector('#app main');m.prepend(h('select',{id:'tsm2'},...Array.from({length:5},(_,i)=>h('option',{value:'s'+i},'کوچک '+i))));});
+ ok(await pg.locator('input.selq-cfg').count()===0,'the dropdown-threshold parameter is gone from the settings page');
+ ok(/ظاهر و زبان/.test(await pg.locator('.bar h1').first().innerText().catch(()=>'')),'settings page title is «ظاهر و زبان»');
+ // یک select دوگزینه‌ای در همین صفحه هم باید کادر جستجو بگیرد (همیشه روشن)
+ await pg.evaluate(()=>{const m=document.querySelector('#app main');m.prepend(h('select',{id:'tsm2'},h('option',{value:'a'},'گزینه الف'),h('option',{value:'b'},'گزینه ب')));});
  await pg.click('#tsm2');await pg.waitForTimeout(150);
- ok(await pg.locator('.selq-pop').count()===1,'with threshold 3 a 5-option select gets the search box');
+ ok(await pg.locator('.selq-pop').count()===1,'always-on applies everywhere, including a 2-option select');
  await pg.keyboard.press('Escape');
- await pg.evaluate(()=>selqSet(0));await pg.click('#tsm2');await pg.waitForTimeout(150);
- ok(await pg.locator('.selq-pop').count()===0,'threshold 0 turns it off');
  // جستجوی عنوان در صفحهٔ مدل‌های فرایند (1.47.0)
  await pg.evaluate(()=>{setSysFilter('');const m=(id,name)=>({id,name,status:'draft',version:0,trigger:'دستی',nodes:[{id:'Start_1',type:'start',label:''},{id:'End_1',type:'end',label:''}],edges:[]});
    DB.set('processes',[...DB.get('processes',[]),m('zp1','فرایند خرید آزمون'),m('zp2','فرایند مرخصي آزمون')]);location.hash='#/process';});await pg.waitForTimeout(800);

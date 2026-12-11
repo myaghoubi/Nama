@@ -14,7 +14,8 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  // دامنهٔ هم‌نام
  await pg.evaluate(()=>{DB.set('syscustom',[{id:'s1',name:'سیستم الف'},{id:'s2',name:'سیستم ب'}]);sysLoadCustom();});
  await pg.evaluate(()=>{location.hash='#/domains';});await pg.waitForTimeout(200);
- const mk=async(name,sysName)=>{await pg.evaluate(()=>{document.querySelector('.fbar .btn, .fab').click();});await pg.waitForSelector('dialog[open]');
+ // از 1.67.0 دکمهٔ «حذف جمعی» هم روی نوار پایین است؛ باید مشخصاً دکمهٔ ایجاد (primary) زده شود نه danger
+ const mk=async(name,sysName)=>{await pg.evaluate(()=>{(document.querySelector('.fbar .btn.primary, .fab')||document.querySelector('.fbar .btn')).click();});await pg.waitForSelector('dialog[open]');
    await pg.fill('dialog[open] input[type=text] >> nth=0',name);
    if(sysName)await pg.selectOption('dialog[open] select >> nth=0',{label:sysName}).catch(async()=>{const o=await pg.evaluate(()=>[...document.querySelector('dialog[open] select').options].map(x=>x.textContent));console.log('opts',o);});
    await pg.click('dialog[open] .dlg-foot .btn.primary');await pg.waitForTimeout(300);
