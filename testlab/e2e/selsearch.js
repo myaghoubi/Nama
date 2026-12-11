@@ -54,7 +54,16 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  await pg.evaluate(()=>{const m=document.querySelector('#app main');m.prepend(h('select',{id:'tsm2'},h('option',{value:'a'},'گزینه الف'),h('option',{value:'b'},'گزینه ب')));});
  await pg.click('#tsm2');await pg.waitForTimeout(150);
  ok(await pg.locator('.selq-pop').count()===1,'always-on applies everywhere, including a 2-option select');
- await pg.keyboard.press('Escape');
+ // (1.69.0) باز بودن فهرست با رویداد resize که فقط ارتفاع را عوض می‌کند (مثل باز شدن کیبورد موبایل) بسته نشود
+ await pg.evaluate(()=>window.dispatchEvent(new Event('resize')));await pg.waitForTimeout(100);
+ ok(await pg.locator('.selq-pop').count()===1,'a height-only resize (mobile keyboard) does NOT close the list');
+ await pg.keyboard.press('Escape');await pg.waitForTimeout(100);
+ // (1.69.0) فهرست داخل دیالوگ مودال باید داخل همان دیالوگ (لایهٔ بالا) باز شود، نه زیر آن
+ await pg.evaluate(()=>{window.__dlg=openDialog(h('div',{},h('select',{id:'tdlg'},...Array.from({length:4},(_,i)=>h('option',{value:'d'+i},'مورد '+i)))),{title:'آزمون دیالوگ'});});
+ await pg.waitForSelector('dialog[open] #tdlg');
+ await pg.click('dialog[open] #tdlg');await pg.waitForTimeout(150);
+ ok(await pg.evaluate(()=>{const pop=document.querySelector('.selq-pop');return !!pop&&!!(pop.closest('dialog[open]'));}),'inside a modal dialog the searchable list renders within the dialog (top layer), not underneath');
+ await pg.evaluate(()=>{if(typeof selqClose==='function')selqClose(false);window.__dlg&&window.__dlg.close();});await pg.waitForTimeout(100);
  // جستجوی عنوان در صفحهٔ مدل‌های فرایند (1.47.0)
  await pg.evaluate(()=>{setSysFilter('');const m=(id,name)=>({id,name,status:'draft',version:0,trigger:'دستی',nodes:[{id:'Start_1',type:'start',label:''},{id:'End_1',type:'end',label:''}],edges:[]});
    DB.set('processes',[...DB.get('processes',[]),m('zp1','فرایند خرید آزمون'),m('zp2','فرایند مرخصي آزمون')]);location.hash='#/process';});await pg.waitForTimeout(800);
