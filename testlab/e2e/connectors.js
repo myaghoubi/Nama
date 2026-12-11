@@ -120,6 +120,56 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  });
  ok(dlg&&!dlg.noBtn&&!dlg.undef&&dlg.result,'test-run dialog: runs connRun with a proper node (no "connector undefined"), shows local result');
 
+ // ۱۴) کانکتور هوش مصنوعی (1.65.0): کاتالوگ + پوشش آیکون همهٔ کانکتورها
+ ok(await pg.evaluate(()=>CONNECTORS.some(c=>c.id==='ai')&&connById('ai').net===true&&connById('ai').icon==='sparkles'),'catalog has ai connector (network, sparkles icon)');
+ ok(await pg.evaluate(()=>CONNECTORS.every(c=>CONN_ICON_D[c.icon])),'every connector icon is registered in CONN_ICON_D (corner icon)');
+ ok(await pg.evaluate(()=>!!CONN_AUTH.ai),'CONN_AUTH has ai credential kind');
+ // ساخت درخواست سازگار با OpenAI (فقط متن)
+ const ao=await pg.evaluate(()=>{const op=connOp('ai','chat');const cred={kind:'ai',data:{base:'https://api.openai.com/v1',key:'KK'}};
+   const V=connResolveInputs(op,{fmt:'سازگار با OpenAI',model:'gpt-4o-mini',system:'نقش تو',text:'سلام {نام}',maxtok:'512'},{'نام':'مهدی'});
+   const r=op.req(V,cred);return {url:r.url,auth:r.headers.Authorization,model:r.body.model,mt:r.body.max_tokens,sys:r.body.messages[0].content,usr:r.body.messages[1].content};});
+ ok(/\/chat\/completions$/.test(ao.url)&&ao.auth==='Bearer KK'&&ao.model==='gpt-4o-mini'&&ao.mt===512,'ai openai: /chat/completions, bearer key, model, max_tokens');
+ ok(ao.sys==='نقش تو'&&ao.usr==='سلام مهدی','ai openai: system message + templated user text');
+ // ساخت درخواست Anthropic (فقط متن)
+ const aa=await pg.evaluate(()=>{const op=connOp('ai','chat');const cred={kind:'ai',data:{base:'https://api.anthropic.com',key:'AK'}};
+   const V=connResolveInputs(op,{fmt:'Anthropic (Claude)',model:'claude-x',system:'نقش',text:'پرسش'},{});
+   const r=op.req(V,cred);return {url:r.url,xk:r.headers['x-api-key'],ver:!!r.headers['anthropic-version'],sys:r.body.system,role:r.body.messages[0].role,content:r.body.messages[0].content};});
+ ok(/\/v1\/messages$/.test(aa.url)&&aa.xk==='AK'&&aa.ver&&aa.sys==='نقش'&&aa.role==='user'&&aa.content==='پرسش','ai anthropic: /v1/messages, x-api-key, system, user message');
+ // ورودی تصویر: بدنهٔ چندوجهی برای هر دو قالب
+ const aimg=await pg.evaluate(()=>{const op=connOp('ai','chat');const img={mime:'image/png',dataurl:'data:image/png;base64,AAAA',b64:'AAAA'};
+   const Vo={fmt:'سازگار با OpenAI',model:'m',_text:'چیست؟',_img:[img],maxtok:'256'};const ro=op.req(Vo,{kind:'ai',data:{key:'K'}});
+   const Va={fmt:'Anthropic (Claude)',model:'m',_text:'چیست؟',_img:[img]};const ra=op.req(Va,{kind:'ai',data:{key:'K'}});
+   const oc=ro.body.messages[ro.body.messages.length-1].content,ac=ra.body.messages[0].content;
+   return {oimg:oc.some(x=>x.type==='image_url'&&/base64,AAAA/.test(x.image_url.url)),otext:oc.some(x=>x.type==='text'),
+           aimg:ac.some(x=>x.type==='image'&&x.source.type==='base64'&&x.source.data==='AAAA'&&x.source.media_type==='image/png'),atext:ac.some(x=>x.type==='text')};});
+ ok(aimg.oimg&&aimg.otext,'ai openai: image sent as image_url data-url alongside text');
+ ok(aimg.aimg&&aimg.atext,'ai anthropic: image sent as base64 image block alongside text');
+ // نگاشت پاسخ برای هر دو قالب (یک تعریف out، هر کدام موجود باشد برنده است)
+ const amap=await pg.evaluate(()=>{const op=connOp('ai','chat');
+   const o1=connMapOut(op,{},{choices:[{message:{content:'پاسخ-اوپن'}}]});
+   const o2=connMapOut(op,{},{content:[{type:'text',text:'پاسخ-انت'}]});
+   return {a:o1['پاسخ'],b:o2['پاسخ']};});
+ ok(amap.a==='پاسخ-اوپن'&&amap.b==='پاسخ-انت','ai out map: openai (choices.0.message.content) and anthropic (content.0.text) both map to «پاسخ»');
+ // connLoadImages: چارهٔ آخر بندانگشتی وقتی blob در FS نیست
+ const aload=await pg.evaluate(async()=>{const r=await connLoadImages([{id:'nope_'+Date.now(),type:'image/png',name:'x.png',th:'data:image/png;base64,QQ=='}],8);
+   return {n:r.length,durl:(r[0]||{}).dataurl,b64:(r[0]||{}).b64};});
+ ok(aload.n===1&&/^data:image\/png;base64,/.test(aload.durl)&&aload.b64==='QQ==','connLoadImages: falls back to stored thumbnail when blob is absent');
+
+ // ۱۵) آیکون گوشهٔ نود «وظیفهٔ سرویس» با نوع کانکتور عوض می‌شود (رندر طراح)
+ await pg.evaluate(()=>{localStorage.setItem('fb.sample','1');DB.set('auth',{on:false});});await pg.reload();await pg.waitForTimeout(400);
+ await pg.evaluate(()=>{installSample();const all=DB.get('processes',[]);const x=all.find(y=>y.id==='smp_purchase')||all[0];x.status='draft';DB.set('processes',all);window.__pid=x.id;location.hash='#/process/'+x.id;});await pg.waitForTimeout(2600);
+ const svcId=await pg.evaluate(()=>{const bp=window.__bpEd,ef=bp.get('elementFactory'),md=bp.get('modeling'),root=bp.get('canvas').getRootElement();
+   const e=md.createShape(ef.createShape({type:'bpmn:ServiceTask'}),{x:760,y:640},root);return e.id;});
+ await pg.waitForTimeout(300);
+ const aiIcon=await pg.evaluate(id=>{const bp=window.__bpEd,md=bp.get('modeling'),el=bp.get('elementRegistry').get(id);
+   md.updateProperties(el,{'fb:conn':JSON.stringify({c:'ai',op:'chat',in:{}}),'fb:url':'conn:ai/chat'});
+   const g=document.querySelector(`[data-element-id="${id}"] .djs-visual`);return [...g.querySelectorAll('path')].map(p=>p.getAttribute('d')).join('|');},svcId);
+ ok(/M20 3v4/.test(aiIcon),'service-task corner icon = ai (sparkles) after choosing the ai connector');
+ const baleIcon=await pg.evaluate(id=>{const bp=window.__bpEd,md=bp.get('modeling'),el=bp.get('elementRegistry').get(id);
+   md.updateProperties(el,{'fb:conn':JSON.stringify({c:'bale',op:'send',in:{}}),'fb:url':'conn:bale/send'});
+   const g=document.querySelector(`[data-element-id="${id}"] .djs-visual`);return [...g.querySelectorAll('path')].map(p=>p.getAttribute('d')).join('|');},svcId);
+ ok(/21.854/.test(baleIcon)&&!/M20 3v4/.test(baleIcon),'corner icon changes to bale (send) when the connector type changes');
+
  await pg.screenshot({path:path.join(SHOTS,'connectors.png')}).catch(()=>{});
  ok(errs.length===0,'no page errors'+(errs.length?': '+errs.slice(0,3).join(' | '):''));
  await b.close();app.close();
