@@ -85,6 +85,27 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  const trq=await pg.evaluate(async()=>{connCredSave({id:'c3',name:'b',conn:'bale',kind:'token',data:{token:'TOK:EN'}});const trace={};try{await connRun({label:'t',conn:{c:'bale',op:'send',cred:'c3',in:{chat:'{id}',text:'hi {nm}'}}},{id:'55',nm:'X'},{id:'t',vars:{},history:[]},trace);}catch(e){}return trace.request?{m:trace.request.method,url:trace.request.url,body:trace.request.body}:null;});
  ok(trq&&trq.m==='POST'&&/\/botTOK:EN\/sendMessage/.test(trq.url)&&/"chat_id":"55"/.test(trq.body)&&/hi X/.test(trq.body),'connRun trace: request (method/url/body) is built before the network call');
 
+ // ۱۲) کانکتورهای تازه (1.59.0): Gmail، Moodle، وب‌سرویس چندمنظوره
+ ok(await pg.evaluate(()=>['gmail','moodle','ws'].every(x=>CONNECTORS.some(c=>c.id===x))),'catalog has gmail, moodle, ws');
+ // Gmail ارسال: raw به‌صورت base64url و شامل گیرنده/موضوع/متن
+ const gm=await pg.evaluate(()=>{const op=connOp('gmail','send');const V=connResolveInputs(op,{to:'a@b.com',subject:'سلام {x}',text:'متن {y}'},{x:'۱',y:'ز'});const r=op.req(V,{kind:'bearer',data:{token:'TKN'}});
+   const raw=r.body.raw;const mime=decodeURIComponent(escape(atob(raw.replace(/-/g,'+').replace(/_/g,'/'))));return {url:r.url,auth:r.headers.Authorization,b64url:!/[+/=]/.test(raw),hasTo:/To: a@b\.com/.test(mime),hasText:/متن/.test(mime)};});
+ ok(gm.url.endsWith('/messages/send')&&gm.auth==='Bearer TKN','gmail send: endpoint + bearer auth header');
+ ok(gm.b64url&&gm.hasTo&&gm.hasText,'gmail send: body.raw is base64url MIME with recipient and body');
+ ok(await pg.evaluate(()=>{const op=connOp('gmail','list');const r=op.req({max:'5',q:'is:unread'},{kind:'bearer',data:{token:'T'}});return /maxResults=5/.test(r.url)&&/q=is%3Aunread/.test(r.url);}),'gmail list: maxResults and url-encoded q');
+ // Moodle: بدنهٔ فرم شامل توکن، تابع و پارامتر
+ const mo=await pg.evaluate(()=>{const op=connOp('moodle','call');const V=connResolveInputs(op,{fn:'core_user_get_users_by_field',params:'field = email\nvalues[0] = {ایمیل}'},{'ایمیل':'u@x.com'});
+   const r=op.req(V,{kind:'moodle',data:{base:'https://lms.example.com/',token:'MTOK'}});return {url:r.url,ct:r.headers['content-type'],body:r.body};});
+ ok(mo.url==='https://lms.example.com/webservice/rest/server.php'&&/x-www-form-urlencoded/.test(mo.ct),'moodle: REST endpoint + form content-type (trailing slash trimmed)');
+ ok(/wstoken=MTOK/.test(mo.body)&&/wsfunction=core_user_get_users_by_field/.test(mo.body)&&/moodlewsrestformat=json/.test(mo.body)&&/field=email/.test(mo.body)&&/values%5B0%5D=u%40x\.com/.test(mo.body),'moodle: form body has token, wsfunction, format and bracketed array param');
+ // وب‌سرویس: JSON-WSP و SOAP
+ const jw=await pg.evaluate(()=>{const op=connOp('ws','jsonwsp');const V=connResolveInputs(op,{url:'https://s/x',mname:'getItem',args:'id = {n}'},{n:7});const r=op.req(V,{});const b=r.body;return {t:b.type,m:b.methodname,id:b.args.id};});
+ ok(jw.t==='jsonwsp/request'&&jw.m==='getItem'&&Number(jw.id)===14/2,'ws jsonwsp: builds {type,methodname,args} (arg computed from {n})');
+ const so=await pg.evaluate(()=>{const op=connOp('ws','soap');const V=connResolveInputs(op,{url:'https://s/x',action:'urn:svc#M',xml:'<e>{v}</e>'},{v:'VAL'});const r=op.req(V,{});return {ct:r.headers['content-type'],act:r.headers.SOAPAction,body:r.body};});
+ ok(/text\/xml/.test(so.ct)&&so.act==='"urn:svc#M"'&&so.body==='<e>VAL</e>','ws soap: text/xml content-type, quoted SOAPAction, templated XML body');
+ // اعتبارسنجی: نود gmail بدون اعتبارنامه رد می‌شود (auth فقط bearer، بدون none)
+ ok(await pg.evaluate(()=>connValidate({label:'g',conn:{c:'gmail',op:'send',cred:'',in:{to:'a@b.com',text:'x'}}}).some(e=>/اعتبارنامه/.test(e))),'validate: gmail node without credential is rejected');
+
  await pg.screenshot({path:path.join(SHOTS,'connectors.png')}).catch(()=>{});
  ok(errs.length===0,'no page errors'+(errs.length?': '+errs.slice(0,3).join(' | '):''));
  await b.close();app.close();
