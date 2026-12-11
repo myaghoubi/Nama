@@ -34,16 +34,17 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  // ۶) راهنمای فرایندها: سه بسته + درس‌های مقدماتی (۸) و متوسط (۱۲)
  await pg.evaluate(()=>location.hash='#/wiki');await pg.waitForTimeout(500);
  const wiki=await pg.evaluate(()=>{const t=document.body.innerText;return {basic:/بستهٔ مقدماتی/.test(t),mid:/بستهٔ متوسط/.test(t),adv:/بستهٔ پیشرفته/.test(t),lessons:document.querySelectorAll('.wiki-lesson').length,midLesson:/وظیفهٔ خودکار و مسیر شرطی/.test(t)};});
- ok(wiki.basic&&wiki.mid&&wiki.adv&&wiki.lessons===25&&wiki.midLesson,"wiki groups 3 packages and lists basic (8) + mid (12) + adv (5) lessons");
+ ok(wiki.basic&&wiki.mid&&wiki.adv&&wiki.lessons===26&&wiki.midLesson,"wiki groups 3 packages and lists basic (8) + mid (12) + adv (6) lessons");
 
  // ۷) بستهٔ پیشرفته: نصب، HTTP معتبر، نودهای نیازمند اعتبارنامه (قالب)، و فرایند استاد فقط خطای اعتبارنامه دارد (بدون خطای ساختاری)
  const adv=await pg.evaluate(async()=>{const sy=INFO_SYSTEMS.find(x=>x.id==='edu_adv');const r=await installSystem(sy);
    const ps=DB.get('processes',[]).filter(p=>p.sys==='edu_adv');
    const httpErr=validateModel(ps.find(p=>p.id==='eda_http')).errors.length;
-   const needCred=['eda_notify','eda_email','eda_moodle'].every(id=>validateModel(ps.find(p=>p.id===id)).errors.some(e=>/اعتبارنامه/.test(e)));
+   const needCred=['eda_notify','eda_email','eda_moodle','eda_ai_doc'].every(id=>validateModel(ps.find(p=>p.id===id)).errors.some(e=>/اعتبارنامه/.test(e)));
    const tNonCred=validateModel(ps.find(p=>p.id==='eda_moodle_teacher')).errors.filter(e=>!/اعتبارنامه/.test(e));
-   return {rp:r.processes,count:ps.length,httpErr,needCred,tNonCred};});
- ok(adv.count===5&&adv.httpErr===0&&adv.needCred&&adv.tNonCred.length===0,'edu_adv installs 5 processes; HTTP valid; connector nodes flag only missing credential; teacher process has no structural error'+(adv.tNonCred&&adv.tNonCred.length?': '+adv.tNonCred.join(' ; '):''));
+   const aiNonCred=validateModel(ps.find(p=>p.id==='eda_ai_doc')).errors.filter(e=>!/اعتبارنامه/.test(e));
+   return {rp:r.processes,count:ps.length,httpErr,needCred,tNonCred,aiNonCred};});
+ ok(adv.count===6&&adv.httpErr===0&&adv.needCred&&adv.tNonCred.length===0&&adv.aiNonCred.length===0,'edu_adv installs 6 processes; HTTP valid; connector+ai nodes flag only missing credential; teacher/ai processes have no structural error'+(adv.tNonCred&&adv.tNonCred.length?': '+adv.tNonCred.join(' ; '):'')+(adv.aiNonCred&&adv.aiNonCred.length?' | ai: '+adv.aiNonCred.join(' ; '):''));
  const rows=await pg.evaluate(async()=>{const form=Store.forms.find(f=>f.title==='دانشجویان درس');
    const n={label:'ثبت',conn:{c:'internal',op:'rows',in:{from:'لیست',form:'دانشجویان درس',map:'نام = fullname\nایمیل = email\nشناسه = id'}}};
    const res=await connRun(n,{'لیست':[{fullname:'علی',email:'a@x',id:11},{fullname:'رضا',email:'r@x',id:12}]},{id:'t',vars:{},history:[]});
