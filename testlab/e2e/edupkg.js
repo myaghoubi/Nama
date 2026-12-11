@@ -9,7 +9,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
 
  // ۱) ثبت سه سیستم آموزشی
  const sys=await pg.evaluate(()=>['edu_basic','edu_mid','edu_adv'].map(id=>{const s=INFO_SYSTEMS.find(x=>x.id===id);return s?{ready:!!s.ready,edu:s.edu}:null;}));
- ok(sys.every(Boolean)&&sys[0].ready===true&&sys[1].ready===true&&sys[2].ready===false&&sys[0].edu==='basic','three edu systems registered (basic+mid ready, adv coming soon)');
+ ok(sys.every(Boolean)&&sys[0].ready===true&&sys[1].ready===true&&sys[2].ready===true&&sys[0].edu==='basic','three edu systems registered and ready (basic/mid/adv)');
 
  // ۲) بستهٔ مقدماتی ۸ درس را با فرم/نقش می‌سازد
  const pk=await pg.evaluate(async()=>{const sy=INFO_SYSTEMS.find(x=>x.id==='edu_basic');await loadScript(sy.pkg,sy.glob);const p=window[sy.glob]();return {procs:p.processes.length,allHave:p.processes.every(x=>x.process&&x.process.id&&Array.isArray(x.forms)),roles:p.roles.length,ids:p.processes.map(x=>x.process.id)};});
@@ -34,7 +34,25 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  // ۶) راهنمای فرایندها: سه بسته + درس‌های مقدماتی (۸) و متوسط (۱۲)
  await pg.evaluate(()=>location.hash='#/wiki');await pg.waitForTimeout(500);
  const wiki=await pg.evaluate(()=>{const t=document.body.innerText;return {basic:/بستهٔ مقدماتی/.test(t),mid:/بستهٔ متوسط/.test(t),adv:/بستهٔ پیشرفته/.test(t),lessons:document.querySelectorAll('.wiki-lesson').length,midLesson:/وظیفهٔ خودکار و مسیر شرطی/.test(t)};});
- ok(wiki.basic&&wiki.mid&&wiki.adv&&wiki.lessons===20&&wiki.midLesson,'wiki groups 3 packages and lists basic (8) + mid (12) lessons');
+ ok(wiki.basic&&wiki.mid&&wiki.adv&&wiki.lessons===24&&wiki.midLesson,"wiki groups 3 packages and lists basic (8) + mid (12) + adv (4) lessons");
+
+ // ۷) بستهٔ پیشرفته: نصب، HTTP معتبر، سه نود نیازمند اعتبارنامه (قالب)، و اقدام «ثبت در فرم»
+ const adv=await pg.evaluate(async()=>{const sy=INFO_SYSTEMS.find(x=>x.id==='edu_adv');const r=await installSystem(sy);
+   const ps=DB.get('processes',[]).filter(p=>p.sys==='edu_adv');
+   const httpErr=validateModel(ps.find(p=>p.id==='eda_http')).errors.length;
+   const needCred=['eda_notify','eda_email','eda_moodle'].every(id=>validateModel(ps.find(p=>p.id===id)).errors.some(e=>/اعتبارنامه/.test(e)));
+   return {rp:r.processes,count:ps.length,httpErr,needCred};});
+ ok(adv.count===4&&adv.httpErr===0&&adv.needCred,'edu_adv installs 4 processes; HTTP valid; bale/gmail/moodle nodes flag missing credential (templates)');
+ const rows=await pg.evaluate(async()=>{const form=Store.forms.find(f=>f.title==='دانشجویان درس');
+   const n={label:'ثبت',conn:{c:'internal',op:'rows',in:{from:'لیست',form:'دانشجویان درس',map:'نام = fullname\nایمیل = email\nشناسه = id'}}};
+   const res=await connRun(n,{'لیست':[{fullname:'علی',email:'a@x',id:11},{fullname:'رضا',email:'r@x',id:12}]},{id:'t',vars:{},history:[]});
+   const recs=Store.records[form.id]||[];return {n:res['تعداد ثبت‌شده'],recN:recs.length,name0:recs[0]&&recs[0].data[form.fields[0].id]};});
+ ok(rows.n===2&&rows.recN===2&&rows.name0==='علی','in-app action «ثبت در فرم» creates one record per array element (Moodle→form)');
+
+ // ۸) مدل Moodle در طراح باز می‌شود (نود کانکتور svc)
+ await pg.evaluate(()=>location.hash='#/process/eda_moodle');await pg.waitForTimeout(1500);
+ const dz=await pg.evaluate(()=>({shapes:document.querySelectorAll('.djs-element').length}));
+ ok(dz.shapes>=6,'Moodle connector process opens in the designer');
 
  // ۶) صفحهٔ بسته‌بندی سامانه‌ها سه بسته را نشان می‌دهد (مقدماتی نصب، متوسط/پیشرفته «به‌زودی»)
  await pg.evaluate(()=>location.hash='#/packages');await pg.waitForTimeout(1500);
