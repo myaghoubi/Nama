@@ -69,6 +69,22 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  // ۸) تنظیم واسط (پراکسی)
  ok(await pg.evaluate(()=>{connProxySet(true);const a=connProxyOn();connProxySet(false);return a===true&&connProxyOn()===false;}),'proxy toggle persists and reads back');
 
+ // ۹) مسیر نقطه‌دار در {متغیر} (scopeGet/svcTpl) و تقدم کلید تخت
+ ok(await pg.evaluate(()=>svcTpl('{پاسخ.کد}',{'پاسخ':{کد:'7'}})==='7'&&svcTpl('{x}',{x:'y'})==='y'),'svcTpl: dotted path resolves (jget), flat key still works');
+ ok(await pg.evaluate(()=>svcTpl('{a.b}',{'a.b':'flat','a':{b:'nested'}})==='flat'),'svcTpl: a flat dotted key wins over the nested path');
+ ok(await pg.evaluate(()=>{const o=calcRun('ج = {پاسخ.n} * 2',{'پاسخ':{n:4}});return Number(o['ج'])===8;}),'calc: dotted path works inside expressions');
+
+ // ۱۰) اجرای آزمایشی — اسکن متغیر، ماسک رمز، مسیرهای پاسخ
+ ok(await pg.evaluate(()=>{const vs=connScanVars({c:'bale',op:'send',in:{chat:'{شناسه}',text:'سلام {نام}'}});return vs.includes('شناسه')&&vs.includes('نام')&&vs.length===2;}),'connScanVars: collects {vars} referenced in field values');
+ ok(await pg.evaluate(()=>{const m=connMasker({kind:'token',data:{token:'SECRET123'}});return m('bot SECRET123 /x').indexOf('SECRET123')<0&&/•••/.test(m('SECRET123'));}),'connMasker: hides credential secrets in displayed text');
+ ok(await pg.evaluate(()=>{const ps=connPaths({result:{message_id:9,arr:[{id:1}]}}).map(x=>x.path);return ps.includes('result.message_id')&&ps.includes('result.arr.0.id');}),'connPaths: lists leaf paths incl. array index');
+
+ // ۱۱) trace: اقدام محلی و ساخت درخواست شبکه‌ای پیش از فراخوانی
+ const tr=await pg.evaluate(async()=>{const trace={};const out=await connRun({label:'t',conn:{c:'internal',op:'set',in:{set:'وضعیت = ثبت\nمبلغ = {پایه}*2'}}},{'پایه':5},{id:'t',vars:{},history:[]},trace);return {local:trace.local,v:out['وضعیت'],m:Number(out['مبلغ'])};});
+ ok(tr.local===true&&tr.v==='ثبت'&&tr.m===10,'connRun trace: local action reports local=true and computed vars');
+ const trq=await pg.evaluate(async()=>{connCredSave({id:'c3',name:'b',conn:'bale',kind:'token',data:{token:'TOK:EN'}});const trace={};try{await connRun({label:'t',conn:{c:'bale',op:'send',cred:'c3',in:{chat:'{id}',text:'hi {nm}'}}},{id:'55',nm:'X'},{id:'t',vars:{},history:[]},trace);}catch(e){}return trace.request?{m:trace.request.method,url:trace.request.url,body:trace.request.body}:null;});
+ ok(trq&&trq.m==='POST'&&/\/botTOK:EN\/sendMessage/.test(trq.url)&&/"chat_id":"55"/.test(trq.body)&&/hi X/.test(trq.body),'connRun trace: request (method/url/body) is built before the network call');
+
  await pg.screenshot({path:path.join(SHOTS,'connectors.png')}).catch(()=>{});
  ok(errs.length===0,'no page errors'+(errs.length?': '+errs.slice(0,3).join(' | '):''));
  await b.close();app.close();
