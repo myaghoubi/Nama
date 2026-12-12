@@ -51,6 +51,8 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  // (1.71.0) کارت به‌روزرسانی پایگاه سازمان با SQLِ fb_signup برای اعمال درون‌برنامه‌ای
  ok(await pg.evaluate(()=>ORG_FN_SQL.join(' ').includes('create or replace function public.fb_signup')),'ORG_FN_SQL holds the fb_signup definition for in-app org-DB update');
  ok(await pg.evaluate(()=>{const c=orgUpgradeCard();return !!c&&/fb_signup/.test(c.textContent||'')&&/به‌روزرسانی پایگاه سازمان/.test(c.textContent||'');}),'org-DB upgrade card renders with the fb_signup SQL (SQL org mode)');
+ // حتی وقتی دستگاه عملیاتی متصل نیست، کارت (با SQL برای اجرای دستی) باید رندر شود تا در صفحهٔ «پایگاه‌دادهٔ سازمان» دیده شود
+ ok(await pg.evaluate(()=>{DB.set('remote',null);const c=orgUpgradeCard();return !!c&&/fb_signup/.test(c.textContent||'');}),'upgrade card still renders (SQL-only) when the device is not operationally connected');
 
  ok(errs.length===0,'no page errors'+(errs.length?': '+errs.slice(0,3).join(' | '):''));
  await b.close();app.close();
