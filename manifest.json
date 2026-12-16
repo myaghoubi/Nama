@@ -1,9 +1,9 @@
 {
-  "version": "1.75.0",
+  "version": "1.76.0",
   "precache": ["index.html","css/app.css","js/01-core.js","js/02-fields.js","js/03-shell.js","js/04-delete.js","js/05-history-skins.js","js/05a-actstack.js","js/05b-loginskins.js","js/05c-palette.js","js/05d-selsearch.js","js/06-home-forms.js","js/07-reports.js","js/08-links-domains-users.js","js/09-process.js","js/10-engine-packages.js","js/11-cases.js","js/12-settings.js","js/13-designer.js","js/14-telegram.js","js/15-sync.js","js/16-orgdb.js","js/17-ai.js","js/18-sysmenu.js","js/18a-filters.js","js/18b-cards.js","js/19-orgs.js","js/20-testlab.js","js/21-ml.js","js/22-access.js","js/23-botdesk.js","js/24-profile.js","js/25-license.js","js/ig.js","js/26-guard.js","js/27-connectors.js","js/28-portal.js","version.js","changelog.json","icons.js","pkg/edu.js","pkg/edu-basic.js","pkg/edu-mid.js","pkg/edu-adv.js","pkg/res.js","pkg/res-data.js","pkg/art.js","i18n/en.js","manifest.webmanifest","icon-192.png","icon-512.png","vendor/bpmn-js/bpmn-modeler.production.min.js","vendor/bpmn-js/bpmn-navigated-viewer.production.min.js","vendor/bpmn-js/assets/diagram-js.css","vendor/bpmn-js/assets/bpmn-js.css","vendor/bpmn-js/assets/bpmn-font/css/bpmn.css","vendor/bpmn-js/assets/bpmn-font/font/bpmn.woff2","vendor/bpmn-js/assets/bpmn-font/font/bpmn.woff","vendor/tabulator/tabulator.min.js","vendor/tabulator/tabulator.min.css","vendor/chartjs/chart.umd.min.js","vendor/qrcode/qrcode.js","vendor/leaflet/leaflet.js","vendor/leaflet/leaflet.css","vendor/leaflet/images/marker-icon.png","vendor/leaflet/images/marker-icon-2x.png","vendor/leaflet/images/marker-shadow.png","vendor/leaflet/images/layers.png","vendor/leaflet/images/layers-2x.png","vendor/leaflet-draw/leaflet.draw.js","vendor/leaflet-draw/leaflet.draw.css","vendor/leaflet-draw/images/spritesheet.svg","vendor/leaflet-draw/images/spritesheet.png","vendor/leaflet-draw/images/spritesheet-2x.png"],
   "files": {
-    "changelog.json": {"h":"00fc9fb8b5618637","s":17028},
-    "css/app.css": {"h":"1f54861d7c83a81f","s":160622},
+    "changelog.json": {"h":"442e5ade8a9ed89f","s":16526},
+    "css/app.css": {"h":"5bf09c3afac9b487","s":160830},
     "i18n/en.js": {"h":"a860a4fd7cb8523d","s":496479},
     "icon-192.png": {"h":"ac91824750fbe274","s":591},
     "icon-512.png": {"h":"95214c98a8ebcdde","s":2548},
@@ -13,7 +13,7 @@
     "js/02-fields.js": {"h":"50479d36ec6ce481","s":58314},
     "js/03-shell.js": {"h":"e685c4d8ddf3ea2e","s":56264},
     "js/04-delete.js": {"h":"fcd25b5b71ecae9c","s":44024},
-    "js/05-history-skins.js": {"h":"a8c609edbc494fbf","s":43856},
+    "js/05-history-skins.js": {"h":"62f5b5a767111c11","s":43856},
     "js/05a-actstack.js": {"h":"abe86dac53b52cb9","s":7361},
     "js/05b-loginskins.js": {"h":"14456a1b2e70a8dc","s":29691},
     "js/05c-palette.js": {"h":"8b3bb31b9001b054","s":9534},
@@ -42,7 +42,7 @@
     "js/25-license.js": {"h":"24af3ef06ecbcb75","s":14249},
     "js/26-guard.js": {"h":"e4e524c11d105c0c","s":7247},
     "js/27-connectors.js": {"h":"ba799c9744648f2f","s":48619},
-    "js/28-portal.js": {"h":"3e966878e2ec384d","s":22408},
+    "js/28-portal.js": {"h":"968d34fee85ffe83","s":27558},
     "js/ig.js": {"h":"62285090321a449c","s":220},
     "manifest.webmanifest": {"h":"761b203aa5f317d1","s":609},
     "pkg/art.js": {"h":"7f26711086530b07","s":9945},
@@ -76,6 +76,6 @@
     "vendor/qrcode/qrcode.js": {"h":"79ec86f82856005b","s":56694},
     "vendor/tabulator/tabulator.min.css": {"h":"a46d8051944c745c","s":28359},
     "vendor/tabulator/tabulator.min.js": {"h":"6625895a7769ed2c","s":442539},
-    "version.js": {"h":"54dfa580143ece1a","s":202}
+    "version.js": {"h":"424524bba29601c8","s":202}
   }
 }

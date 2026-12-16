@@ -62,6 +62,34 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  await pg.evaluate(()=>location.hash='#/org-test-1/pa');await pg.waitForTimeout(300);
  ok((await pg.evaluate(()=>document.querySelector('.pg-pub').textContent)).includes('درباره ما'),'زیرصفحهٔ پورتال با شناسهٔ صفحه نمایش داده می‌شود');
 
+ // ۸ب) جای منو: پورتال زیر «پایگاه‌دادهٔ سازمان» (setup) در گروه data، نه در گروه design
+ const grp=await pg.evaluate(()=>{const d=MENU_GROUPS.find(g=>g.id==='data'),des=MENU_GROUPS.find(g=>g.id==='design');return {dataHas:d.items.includes('portal'),afterSetup:d.items[d.items.indexOf('setup')+1]==='portal',designHas:des.items.includes('portal')};});
+ ok(grp.dataHas&&grp.afterSetup&&!grp.designHas,'گزینهٔ پورتال زیر «پایگاه‌دادهٔ سازمان» قرار گرفت');
+
+ // ۸ج) بلوک فرایند و پیش‌فرض نحوهٔ نمایش بلوک‌ها
+ ok(await pg.evaluate(()=>PORTAL_BLOCKS.some(x=>x[0]==='process')),'بلوک «اتصال به فرایند» در پالت هست');
+
+ // ۸د) نمایش فرم/گزارش/فرایند در کادر (embed) در نمای عمومی
+ await pg.evaluate(()=>{
+   Store.forms=[{id:'pf',title:'فرم تماس',fields:[{id:'nm',type:'text',label:'نام'}]}];
+   DB.set('reports',[{id:'pr',title:'گزارش من',src:'pf',chart:'kpi',measures:[{agg:'count'}],dims:[],cols:[]}]);
+   DB.set('processes',[{id:'pp',name:'فرایند نمونه',status:'active',description:'شرح',xml:'<?xml version="1.0"?><bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" id="d1" targetNamespace="x"><bpmn:process id="P1" isExecutable="false"><bpmn:startEvent id="s1"/></bpmn:process><bpmndi:BPMNDiagram id="di"><bpmndi:BPMNPlane id="pl" bpmnElement="P1"><bpmndi:BPMNShape id="s1_di" bpmnElement="s1"><dc:Bounds xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" x="100" y="100" width="36" height="36"/></bpmndi:BPMNShape></bpmndi:BPMNPlane></bpmndi:BPMNDiagram></bpmn:definitions>'}]);
+   DB.set('portal',[{id:'ph',home:true,title:'خانه',rows:[
+     {cols:[{w:6,b:{t:'form',formId:'pf',view:'embed'}},{w:6,b:{t:'report',reportId:'pr',view:'embed'}}]},
+     {cols:[{w:12,b:{t:'process',procId:'pp',view:'embed'}}]}]}]);
+   location.hash='#/org-test-1';});
+ await pg.waitForTimeout(400);
+ ok(await pg.evaluate(()=>document.querySelectorAll('.pg-embed-box').length===3),'سه بلوک به‌صورت کادر (embed) نمایش داده شد');
+ ok(await pg.evaluate(()=>!!document.querySelector('.pg-embed-box .form-fields')),'فرم تعبیه‌شده به‌صورت درون‌خطی رندر شد');
+ ok(await pg.evaluate(()=>!!document.querySelector('.pg-bpmn')),'کادر نمودار فرایند موجود است');
+
+ // ۸ه) ثبت رکورد از فرمِ تعبیه‌شده
+ const n0=await pg.evaluate(()=>(Store.records.pf||[]).length);
+ await pg.evaluate(()=>{const inp=document.querySelector('.pg-embed-box .form-fields input,.pg-embed-box .form-fields textarea');if(inp){inp.value='علی';inp.dispatchEvent(new Event('input',{bubbles:true}));}});
+ await pg.evaluate(()=>{const btn=[...document.querySelectorAll('.pg-embed-box .btn')].find(b=>b.textContent.trim()==='ثبت');btn&&btn.click();});
+ await pg.waitForTimeout(250);
+ ok(await pg.evaluate(()=>(Store.records.pf||[]).length)===n0+1,'ثبت رکورد از فرم تعبیه‌شده کار می‌کند');
+
  // ۹) تغییر عرض ستون در فرم‌ساز (الزام ۳): گریپ در ردیف چیدمان فرم
  await pg.evaluate(()=>{DB.set('auth',{on:false});if(typeof fdSetOn==='function')fdSetOn(true);
    Store.forms=[{id:'f1',title:'فرم آزمون',fields:[{id:'a1',type:'text',label:'الف'},{id:'b1',type:'text',label:'ب'}],
