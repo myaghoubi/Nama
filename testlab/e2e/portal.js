@@ -90,6 +90,20 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  await pg.waitForTimeout(250);
  ok(await pg.evaluate(()=>(Store.records.pf||[]).length)===n0+1,'ثبت رکورد از فرم تعبیه‌شده کار می‌کند');
 
+ // ۸و) فاز ۳: بازدیدکنندهٔ غیرعضو — مسیر UUID از آینهٔ عمومی (dirRpc) می‌خواند، نه صفحهٔ لاگین
+ const UUID='12345678-1234-4123-8123-1234567890ab';
+ await pg.evaluate((oid)=>{ // شبیه‌سازی: نه عضو این سازمان، آینهٔ عمومی را mock می‌کنیم
+   window.dirRpc=async(fn,args)=>{if(fn==='fb_portal_get'&&args&&args.o===oid)return [{id:'rp',home:true,title:'خانهٔ عمومی',rows:[{cols:[{w:12,b:{t:'text',text:'محتوای راه‌دور پورتال'}}]}]}];return null;};
+   location.hash='#/'+oid;},UUID);
+ await pg.waitForTimeout(500);
+ ok(await pg.$('.pg-pub')!==null&&await pg.$('.login')===null,'مسیر UUID بازدیدکننده را به پورتال می‌برد، نه صفحهٔ لاگین');
+ ok((await pg.evaluate(()=>document.querySelector('.pg-pub').textContent)).includes('محتوای راه‌دور'),'محتوای پورتال از آینهٔ عمومی (تابع سرور) خوانده و نمایش داده شد');
+ // سازمان بدون پورتال → پیام «یافت نشد»، نه لاگین
+ await pg.evaluate((oid)=>{window.dirRpc=async()=>null;location.hash='#/'+oid+'x';location.hash='#/'+oid;},UUID);
+ await pg.evaluate(()=>{const o='87654321-4321-4321-8321-ba0987654321';window.dirRpc=async()=>null;location.hash='#/'+o;});
+ await pg.waitForTimeout(400);
+ ok(await pg.$('.login')===null&&(await pg.evaluate(()=>document.body.textContent)).includes('یافت نشد'),'سازمان بدون پورتال پیام «یافت نشد» می‌دهد، نه لاگین');
+
  // ۹) تغییر عرض ستون در فرم‌ساز (الزام ۳): گریپ در ردیف چیدمان فرم
  await pg.evaluate(()=>{DB.set('auth',{on:false});if(typeof fdSetOn==='function')fdSetOn(true);
    Store.forms=[{id:'f1',title:'فرم آزمون',fields:[{id:'a1',type:'text',label:'الف'},{id:'b1',type:'text',label:'ب'}],
