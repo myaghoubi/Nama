@@ -34,7 +34,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  const pal=await pg.evaluate(()=>({k:[...document.querySelectorAll('.fd-pi')].map(b=>b.dataset.k)}));
  ok(['text','rich','image','slider','file','form','report','process','menu','link','map','row1','row2','panel','tabs'].every(k=>pal.k.includes(k))&&!pal.k.includes('email')&&!pal.k.includes('textarea'),'جعبه‌ابزار: ابزارهای محتوا و چیدمان به‌جای فیلدهای فرم');
  ok(await pg.evaluate(()=>document.querySelectorAll('.fd-bpsw button').length===3),'سوییچ اندازهٔ صفحه (دسکتاپ/تبلت/موبایل) هست');
- const tap=async(sel)=>{const bb=await pg.$eval(sel,el=>{const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};});await pg.mouse.move(bb.x,bb.y);await pg.mouse.down();await pg.mouse.up();await pg.waitForTimeout(200);};
+ const tap=async(sel)=>{const bb=await pg.$eval(sel,el=>{el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};});await pg.mouse.move(bb.x,bb.y);await pg.mouse.down();await pg.mouse.up();await pg.waitForTimeout(200);};
  const L0=()=>pg.evaluate(()=>portalPages()[0].layout);
 
  // ۵) سطر دو ستونه + انتخاب ستون اول + افزودن «متن ساده» از جعبه‌ابزار
@@ -213,7 +213,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
    layout:[{t:'row',cols:[{w:6,items:[{t:'f',id:'a1'}]},{w:6,items:[{t:'f',id:'b1'}]}]}]}];location.hash='#/builder/f1';});
  await pg.waitForTimeout(500);
  ok(await pg.$('.fd-canvas')!==null,'طراح فرم باز شد');
- ok(await pg.evaluate(()=>document.querySelectorAll('.fd-row .fd-resize').length===1),'گریپ تغییر عرض ستون در فرم‌ساز موجود است');
+ ok(await pg.evaluate(()=>document.querySelectorAll('.fd-row .fd-resize-i').length===2&&document.querySelectorAll('.fd-bpsw button').length===3),'فرم‌ساز: گریپ مستقل برای هر ستون و سوییچ سه اندازهٔ دستگاه');
 
  ok(errs.length===0,'بدون خطای جاوااسکریپت'+(errs.length?': '+errs.join(' | '):''));
  await pg.screenshot({path:path.join(SHOTS,'portal.png')}).catch(()=>{});
