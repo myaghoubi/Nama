@@ -83,7 +83,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  ok((await L0())[0].cols[0].wm===12,'برگرداندن (undo) آخرین تغییر را برمی‌گرداند');
 
  // ۷ب) نمای عمومی با کوئری ظرف: عرض ستون بر اساس اندازهٔ صفحه
- await pg.evaluate(()=>{orgPut({id:'org-test-1',name:'سازمان آزمون',dev:false});location.hash='#/org-test-1';});await pg.waitForTimeout(300);
+ await pg.evaluate(()=>{orgPut({id:'org-test-1',name:'سازمان آزمون',dev:false});ORG_ID='org-test-1';location.hash='#/org-test-1';});await pg.waitForTimeout(300);
  const spans=async()=>pg.evaluate(()=>[...document.querySelectorAll('.pg-page>.pg-grid>.pg-gc')].map(c=>getComputedStyle(c).gridColumnStart));
  ok(JSON.stringify(await spans())==='["span 8","span 6"]','نمای عمومی دسکتاپ: عرض‌های دسکتاپ');
  await pg.setViewportSize({width:760,height:950});await pg.waitForTimeout(200);
@@ -94,7 +94,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  ok(await pg.evaluate(()=>!!document.querySelector('.pg-page .pg-gc .pg-grid')),'سطر تودرتو در نمای عمومی رندر شد');
 
  // ۸) مسیر عمومی #/<شناسهٔ‌سازمان> (بدون ورود)
- await pg.evaluate(()=>{orgPut({id:'org-test-1',name:'سازمان آزمون',dev:false});
+ await pg.evaluate(()=>{orgPut({id:'org-test-1',name:'سازمان آزمون',dev:false});ORG_ID='org-test-1';
    DB.set('portal',[{id:'ph',home:true,title:'خانه',rows:[{cols:[{w:12,b:{t:'text',text:'به پورتال خوش آمدید'}}]}]},
      {id:'pa',home:false,title:'درباره',rows:[{cols:[{w:12,b:{t:'text',text:'صفحهٔ درباره ما'}}]}]}]);});
  await pg.evaluate(()=>{location.hash='#/x';location.hash='#/org-test-1';});await pg.waitForTimeout(300);
@@ -141,11 +141,11 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  await pg.waitForTimeout(500);
  ok(await pg.$('.pg-pub')!==null&&await pg.$('.login')===null,'مسیر UUID بازدیدکننده را به پورتال می‌برد، نه صفحهٔ لاگین');
  ok((await pg.evaluate(()=>document.querySelector('.pg-pub').textContent)).includes('محتوای راه‌دور'),'محتوای پورتال از آینهٔ عمومی (تابع سرور) خوانده و نمایش داده شد');
- // سازمان بدون پورتال → پیام «یافت نشد»، نه لاگین
- await pg.evaluate((oid)=>{window.dirRpc=async()=>null;location.hash='#/'+oid+'x';location.hash='#/'+oid;},UUID);
- await pg.evaluate(()=>{const o='87654321-4321-4321-8321-ba0987654321';window.dirRpc=async()=>null;location.hash='#/'+o;});
- await pg.waitForTimeout(400);
- ok(await pg.$('.login')===null&&(await pg.evaluate(()=>document.body.textContent)).includes('یافت نشد'),'سازمان بدون پورتال پیام «یافت نشد» می‌دهد، نه لاگین');
+ // سازمانِ موجود بدون پورتال ([]) → پیام «منتشر نکرده»؛ شناسهٔ ناموجود (null) → مسیریابی عادی (پوشش کامل با ورود فعال در portalpublic.js)
+ await pg.evaluate(()=>{window.dirRpc=async(fn,a)=>a&&a.o==='emptyorg'?[]:null;location.hash='#/emptyorg';});await pg.waitForTimeout(400);
+ ok(await pg.$('.login')===null&&(await pg.evaluate(()=>document.body.textContent)).includes('پورتالی منتشر نکرده'),'سازمانِ بدون پورتال پیام «منتشر نکرده» می‌دهد، نه لاگین');
+ await pg.evaluate(()=>{location.hash='#/nosuchorg';});await pg.waitForTimeout(400);
+ ok(await pg.$('.pg-pub')===null,'شناسهٔ ناموجود به مسیریابی عادی برنامه برمی‌گردد');
 
  // ۸ز) فاز ۲: بلوک‌های اسلایدر/منو/نقشه/فایل در نمای عمومی (سازمان محلی)
  ok(await pg.evaluate(()=>['slider','menu','map','file'].every(t=>PORTAL_BLOCKS.some(x=>x[0]===t))),'بلوک‌های فاز ۲ (اسلایدر/منو/نقشه/فایل) در پالت هستند');
