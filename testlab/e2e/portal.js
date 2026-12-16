@@ -104,6 +104,23 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  await pg.waitForTimeout(400);
  ok(await pg.$('.login')===null&&(await pg.evaluate(()=>document.body.textContent)).includes('یافت نشد'),'سازمان بدون پورتال پیام «یافت نشد» می‌دهد، نه لاگین');
 
+ // ۸ز) فاز ۲: بلوک‌های اسلایدر/منو/نقشه/فایل در نمای عمومی (سازمان محلی)
+ ok(await pg.evaluate(()=>['slider','menu','map','file'].every(t=>PORTAL_BLOCKS.some(x=>x[0]===t))),'بلوک‌های فاز ۲ (اسلایدر/منو/نقشه/فایل) در پالت هستند');
+ const PNG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+ await pg.evaluate((png)=>{
+   DB.set('portal',[
+     {id:'ph',home:true,title:'خانه',rows:[
+       {cols:[{w:12,b:{t:'slider',slides:[{src:png,cap:'یک'},{src:png,cap:'دو'}]}}]},
+       {cols:[{w:6,b:{t:'menu',items:[{pageId:'pa',label:'درباره'}]}},{w:6,b:{t:'file',name:'راهنما.txt',mime:'text/plain',data:'data:text/plain;base64,aGk='}}]},
+       {cols:[{w:12,b:{t:'map',lat:35.7,lng:51.4,zoom:11,label:'تهران'}}]}]},
+     {id:'pa',home:false,title:'درباره',rows:[{cols:[{w:12,b:{t:'text',text:'درباره'}}]}]}]);
+   location.hash='#/x';location.hash='#/org-test-1';},PNG);
+ await pg.waitForTimeout(600);
+ ok(await pg.evaluate(()=>document.querySelectorAll('.pg-slider .swiper-slide').length===2),'اسلایدر با دو اسلاید رندر شد');
+ ok(await pg.evaluate(()=>document.querySelectorAll('.pg-menu .pg-menu-link').length===1),'بلوک منو با یک لینک رندر شد');
+ ok(await pg.evaluate(()=>!!document.querySelector('.pg-map')),'کادر نقشه موجود است');
+ ok(await pg.evaluate(()=>{const a=[...document.querySelectorAll('a.btn')].find(x=>x.textContent.includes('دریافت فایل'));return a&&a.getAttribute('download')==='راهنما.txt';}),'بلوک فایل لینک دریافت دارد');
+
  // ۹) تغییر عرض ستون در فرم‌ساز (الزام ۳): گریپ در ردیف چیدمان فرم
  await pg.evaluate(()=>{DB.set('auth',{on:false});if(typeof fdSetOn==='function')fdSetOn(true);
    Store.forms=[{id:'f1',title:'فرم آزمون',fields:[{id:'a1',type:'text',label:'الف'},{id:'b1',type:'text',label:'ب'}],
