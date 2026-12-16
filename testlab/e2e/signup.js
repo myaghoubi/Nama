@@ -58,8 +58,8 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
 
  // ۵) صفحهٔ ورود: دکمهٔ ثبت‌نام برای هر نقش مجاز
  await pg.evaluate(()=>{clearSession();viewLogin();});await pg.waitForTimeout(200);
- const btns=await pg.evaluate(()=>[...document.querySelectorAll('.login .card button')].map(b=>b.textContent.trim()).filter(t=>/ثبت‌نام در نقش/.test(t)));
- ok(btns.length===2&&btns.some(t=>/متقاضی/.test(t))&&btns.some(t=>/عضو/.test(t)),'login page shows a signup button per allowed role: '+JSON.stringify(btns));
+ const btns=await pg.evaluate(()=>[...document.querySelectorAll('.login .card button')].map(b=>b.textContent.trim()));
+ ok(btns.filter(t=>t==='ثبت‌نام').length===1&&btns.filter(t=>/ثبت‌نام در نقش/.test(t)).length===0,'login page shows a single «ثبت‌نام» button when a role allows signup: '+JSON.stringify(btns.filter(t=>/ثبت‌نام/.test(t))));
 
  // ۶) صفحهٔ کاربران: نشانهٔ «ثبت‌نام جدید» و «در انتظار تأیید»
  await pg.evaluate(()=>{setSession('ua');location.hash='#/users';});await pg.waitForTimeout(500);

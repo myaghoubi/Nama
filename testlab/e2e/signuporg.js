@@ -19,8 +19,8 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
 
  // صفحهٔ ورود در حالت سازمانی هم باید دکمه‌های ثبت‌نام را نشان دهد
  await pg.evaluate(()=>{clearSession();viewLogin();});await pg.waitForTimeout(200);
- const btns=await pg.evaluate(()=>[...document.querySelectorAll('.login .card button')].map(b=>b.textContent.trim()).filter(t=>/ثبت‌نام در نقش/.test(t)));
- ok(btns.length===2,'org mode: login page shows a signup button per allowed role: '+JSON.stringify(btns));
+ const btns=await pg.evaluate(()=>[...document.querySelectorAll('.login .card button')].map(b=>b.textContent.trim()));
+ ok(btns.filter(t=>t==='ثبت‌نام').length===1,'org mode: login page shows a single «ثبت‌نام» button: '+JSON.stringify(btns.filter(t=>/ثبت‌نام/.test(t))));
 
  // ثبت‌نام نوع «فعال»: کاربر روی سرور ساخته می‌شود (orgSignupInsert) و ورود خودکار انجام می‌شود
  await pg.evaluate(()=>{window.__ins=[];window.__done=null;signupDialog(DB.get('roles',[]).find(r=>r.id==='r_app'),(u)=>{window.__done=u&&u.id;});});
@@ -53,6 +53,18 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  ok(await pg.evaluate(()=>{const c=orgUpgradeCard();return !!c&&/fb_signup/.test(c.textContent||'')&&/به‌روزرسانی پایگاه سازمان/.test(c.textContent||'');}),'org-DB upgrade card renders with the fb_signup SQL (SQL org mode)');
  // حتی وقتی دستگاه عملیاتی متصل نیست، کارت (با SQL برای اجرای دستی) باید رندر شود تا در صفحهٔ «پایگاه‌دادهٔ سازمان» دیده شود
  ok(await pg.evaluate(()=>{DB.set('remote',null);const c=orgUpgradeCard();return !!c&&/fb_signup/.test(c.textContent||'');}),'upgrade card still renders (SQL-only) when the device is not operationally connected');
+
+ // (1.74.0) صفحهٔ ثبت‌نام چندنقشی در حالت سازمانی: orgSignupInsertMulti با آرایهٔ نقش‌ها صدا زده می‌شود و ورود خودکار برای فعال
+ await pg.evaluate(()=>{rmSet({id:'org1',desc:{k:'neon'},session:{uid:'a',exp:Date.now()+36e5},admin:true}); // بازگردانی حالت سازمانی (مرحلهٔ پیشین remote را خالی کرد)
+   window.__m=[];window.orgSignupInsertMulti=async(rns,p)=>{window.__m.push({rns,user:JSON.parse(JSON.stringify(p))});return {rows:[]};};
+   window.rmLogin=async(un)=>({id:'srvm_'+un,name:'x',username:un,roles:['متقاضی']});window.__mdone=null;location.hash='#/signup';route();});
+ await pg.waitForSelector('.su-roles .btn.tgl');
+ await pg.evaluate(()=>{[...document.querySelectorAll('.su-roles .btn.tgl')].find(b=>/متقاضی/.test(b.textContent)).click();
+   const ins=[...document.querySelectorAll('.card .field input')];ins[0].value='نوید';ins[1].value='navid';ins[3].value='secret123';ins[4].value='secret123';
+   [...document.querySelectorAll('.card .btn.primary')].find(b=>b.textContent.trim()==='ثبت‌نام').click();});
+ await pg.waitForTimeout(350);
+ const om=await pg.evaluate(()=>({n:window.__m.length,rns:window.__m[0]&&window.__m[0].rns,un:window.__m[0]&&window.__m[0].user.username,hash:!!(window.__m[0]&&window.__m[0].user.hash)}));
+ ok(om.n===1&&Array.isArray(om.rns)&&om.rns.join(',')==='متقاضی'&&om.un==='navid'&&om.hash,'org signup screen calls fb_signup_multi with a role array, username and hash');
 
  ok(errs.length===0,'no page errors'+(errs.length?': '+errs.slice(0,3).join(' | '):''));
  await b.close();app.close();
