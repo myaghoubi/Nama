@@ -1,8 +1,8 @@
 {
-  "version": "1.88.1",
+  "version": "1.89.0",
   "precache": ["index.html","css/app.css","js/01-core.js","js/02-fields.js","js/03-shell.js","js/04-delete.js","js/05-history-skins.js","js/05a-actstack.js","js/05b-loginskins.js","js/05c-palette.js","js/05d-selsearch.js","js/06-home-forms.js","js/07-reports.js","js/08-links-domains-users.js","js/09-process.js","js/10-engine-packages.js","js/11-cases.js","js/12-settings.js","js/13-designer.js","js/14-telegram.js","js/15-sync.js","js/16-orgdb.js","js/17-ai.js","js/18-sysmenu.js","js/18a-filters.js","js/18b-cards.js","js/19-orgs.js","js/20-testlab.js","js/21-ml.js","js/22-access.js","js/23-botdesk.js","js/24-profile.js","js/25-license.js","js/ig.js","js/26-guard.js","js/27-connectors.js","js/28-portal.js","vendor/swiper/swiper-bundle.min.js","vendor/swiper/swiper-bundle.min.css","version.js","changelog.json","icons.js","pkg/edu.js","pkg/edu-basic.js","pkg/edu-mid.js","pkg/edu-adv.js","pkg/res.js","pkg/res-data.js","pkg/art.js","i18n/en.js","manifest.webmanifest","icon-192.png","icon-512.png","vendor/bpmn-js/bpmn-modeler.production.min.js","vendor/bpmn-js/bpmn-navigated-viewer.production.min.js","vendor/bpmn-js/assets/diagram-js.css","vendor/bpmn-js/assets/bpmn-js.css","vendor/bpmn-js/assets/bpmn-font/css/bpmn.css","vendor/bpmn-js/assets/bpmn-font/font/bpmn.woff2","vendor/bpmn-js/assets/bpmn-font/font/bpmn.woff","vendor/tabulator/tabulator.min.js","vendor/tabulator/tabulator.min.css","vendor/chartjs/chart.umd.min.js","vendor/qrcode/qrcode.js","vendor/leaflet/leaflet.js","vendor/leaflet/leaflet.css","vendor/leaflet/images/marker-icon.png","vendor/leaflet/images/marker-icon-2x.png","vendor/leaflet/images/marker-shadow.png","vendor/leaflet/images/layers.png","vendor/leaflet/images/layers-2x.png","vendor/leaflet-draw/leaflet.draw.js","vendor/leaflet-draw/leaflet.draw.css","vendor/leaflet-draw/images/spritesheet.svg","vendor/leaflet-draw/images/spritesheet.png","vendor/leaflet-draw/images/spritesheet-2x.png"],
   "files": {
-    "changelog.json": {"h":"f47f7c27a89f815c","s":22419},
+    "changelog.json": {"h":"e4207011fd16fb94","s":21944},
     "css/app.css": {"h":"1144adfe7102e61d","s":177853},
     "i18n/en.js": {"h":"a860a4fd7cb8523d","s":496479},
     "icon-192.png": {"h":"ac91824750fbe274","s":591},
@@ -27,8 +27,8 @@
     "js/12-settings.js": {"h":"0801cba474d6e194","s":50701},
     "js/13-designer.js": {"h":"41cd967b742f50ae","s":78490},
     "js/14-telegram.js": {"h":"1c0abc3179fce7c9","s":58676},
-    "js/15-sync.js": {"h":"02493bea7fea6027","s":69515},
-    "js/16-orgdb.js": {"h":"34e60871a2ba2606","s":82396},
+    "js/15-sync.js": {"h":"ce4368d206bb066a","s":73851},
+    "js/16-orgdb.js": {"h":"3a20334a737794ac","s":83777},
     "js/17-ai.js": {"h":"61934bb3d6ef3514","s":90386},
     "js/18-sysmenu.js": {"h":"23ef24e53361b8b8","s":63757},
     "js/18a-filters.js": {"h":"c92dc94bdd96a60f","s":27973},
@@ -78,6 +78,6 @@
     "vendor/swiper/swiper-bundle.min.js": {"h":"6b347c4aeaee1c55","s":155478},
     "vendor/tabulator/tabulator.min.css": {"h":"a46d8051944c745c","s":28359},
     "vendor/tabulator/tabulator.min.js": {"h":"6625895a7769ed2c","s":442539},
-    "version.js": {"h":"1a5647d85130e108","s":202}
+    "version.js": {"h":"596824f4b79aa277","s":202}
   }
 }

@@ -47,11 +47,17 @@ export function createGateway(env = process.env) {
   const send = (res, code, o) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,content-type,x-key', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
   const body = req => new Promise((ok, no) => { const ch = []; let n = 0; req.on('data', c => { n += c.length; if (n > 25e6) { no(E(413, 'حجم درخواست زیاد است')); req.destroy(); } else ch.push(c); }); req.on('end', () => { try { ok(ch.length ? JSON.parse(Buffer.concat(ch).toString()) : {}); } catch { no(E(400, 'JSON نامعتبر')); } }); });
   const ping = (a, type) => a.q('SELECT 1 AS x' + (type === 'oracle' ? ' FROM dual' : ''));
+  // کدام درایورها نصب‌اند؟ (برای پیام روشن «npm i pg» در برنامه)
+  let drvCache = null;
+  const drivers = async () => { if (drvCache) return drvCache; const o = {};
+    for (const [t, x] of Object.entries(TYPES)) { if (t === 'sqlite') { o[t] = allowSqlite; continue; } try { import.meta.resolve(x.driver); o[t] = true; } catch { o[t] = false; } } // فقط پیدا شدن بسته (Node ≥20.6)
+    return (drvCache = o); };
 
   async function handle(req, res) {
     if (req.method === 'OPTIONS') return send(res, 204, {});
     const p = new URL(req.url, 'http://x').pathname.replace(/\/+$/, '') || '/';
-    if (p === '/health') return send(res, 200, { ok: true, types: Object.keys(TYPES).filter(t => t !== 'sqlite' || allowSqlite) });
+    // ‎/health (و ریشه): نشان می‌دهد این نشانی واقعاً دروازه است + درایورهای نصب‌شده (برنامه پیش از آزمایش اتصال بررسی می‌کند)
+    if (req.method === 'GET' && (p === '/health' || p === '/')) return send(res, 200, { ok: true, gateway: 'dbms-sql', types: Object.keys(TYPES).filter(t => t !== 'sqlite' || allowSqlite), drivers: await drivers() });
     if (req.method === 'POST' && (p === '/test' || p === '/register')) {
       const u = await admin(req), b = await body(req); check(b.type, b.conn);
       let a; try { a = await connect(b.type, b.conn, { allowSqlite, dataDir }); await ping(a, b.type); }
