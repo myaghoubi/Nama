@@ -83,11 +83,12 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
    add(h,{id:'bm',t:'menu',items:[{pageId:P.id,label:''}]});add(h,{id:'bl',t:'link',pageId:P.id,label:''});
    portalSave([h,P]);});
  const snap=await pg.evaluate(async()=>{const s=await pgSnapPages(portalPages());const h=s[0],B=id=>h.blocks.find(x=>x.id===id);
-   return {s,form:B('bf')._form,r:B('br')._rhtml||'',p:B('bp')._proc,orig:portalPages()[0].blocks.find(x=>x.id==='br')._rhtml};});
- ok(snap.form&&snap.form.title==='درخواست خرید'&&snap.form.fields.length===2&&!snap.form.fields.some(f=>f.type==='file'),'رونوشت فرم: تعریف فرم بدون فیلد پیوست منتشر می‌شود');
- ok(/<img[^>]+pg-rsnap-img[^>]+src="data:image\/png/.test(snap.r)&&!/<canvas/.test(snap.r),'رونوشت گزارش: نمودار به تصویر PNG ایستا تبدیل شد');
+   const pub=(s.find(p=>p.id==='__pub')||{}).pub||{};
+   return {s,pub,p:B('bp')._proc,orig:portalPages().some(p=>p.id==='__pub'),legacy:!!(B('bf')._form||B('br')._rhtml)};});
+ ok(snap.pub.forms&&snap.pub.forms.fP&&snap.pub.forms.fP.title==='درخواست خرید'&&(snap.pub.fill||[]).includes('fP')&&!snap.legacy,'انتشار: تعریف کامل فرم (بدون تبدیل) در صفحهٔ پنهان __pub و فرم در فهرست پرکردنی‌ها');
+ ok(snap.pub.reports&&snap.pub.reports.rp1&&!snap.pub.reports.rp1.sched&&(snap.pub.recs.fP||[]).length===3&&snap.pub.recs.fP.every(r=>!('att' in r.data)),'انتشار: تعریف گزارش و رکوردهای فرم منبع (بدون مقدار فیلد پیوست) برای اجرای زندهٔ گزارش');
  ok(snap.p&&snap.p.name==='فرایند خرید'&&/bpmn/i.test(snap.p.xml),'رونوشت فرایند: نام و نمودار BPMN');
- ok(!snap.orig,'رونوشت فقط در نسخهٔ انتشار است؛ دادهٔ محلی دست نخورد');
+ ok(!snap.orig,'صفحهٔ __pub فقط در نسخهٔ انتشار است؛ دادهٔ محلی دست نخورد');
 
  // ۴) بازدیدکننده: دستگاهی که فرم/گزارش/صفحه‌ها را ندارد؛ پاسخ پایگاه اصلی شبیه‌سازی می‌شود
  await pg.evaluate(s=>{window.__SUB=[];window.__keep={forms:Store.forms,rep:DB.get('reports',[]),proc:DB.get('processes',[]),portal:DB.get('portal',[]),org:ORG_ID,dirRpc};
@@ -98,13 +99,15 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  const vt=await pg.evaluate(()=>document.querySelector('#app').innerText);
  ok(/درباره/.test(vt)&&!/فرمی انتخاب نشده|گزارشی انتخاب نشده|فرایندی انتخاب نشده/.test(vt),'بازدیدکننده: عنوان منو/پیوند از صفحه‌های منتشرشده و هیچ «انتخاب نشده»‌ای');
  ok(await pg.evaluate(()=>[...document.querySelectorAll('.pg-menu a, .pg-menu button')].some(a=>/درباره/.test(a.textContent))),'بازدیدکننده: منو با عنوان صفحهٔ «درباره» نمایش داده شد');
- ok(await pg.$('.pg-pub .pg-rsnap img.pg-rsnap-img')!==null,'بازدیدکننده: گزارش (درون کادر) با نمودار دیده می‌شود');
+ await pg.waitForTimeout(600);
+ ok(await pg.evaluate(()=>{const v=document.querySelector('.pg-pub .pg-rview');return !!v&&!!v.querySelector('canvas')&&/۳ ردیف|3 ردیف/.test(v.textContent)&&!document.querySelector('.pg-pub .pg-rsnap');}),'بازدیدکننده: گزارش زنده با نمودار canvas از همان موتور گزارش‌ساز (نه تصویر ایستا)');
  ok(await pg.$('.pg-pub .pg-bpmn')!==null&&/فرایند خرید/.test(vt)&&!/شروع فرایند/.test(vt),'بازدیدکننده: نمودار فرایند بدون دکمهٔ شروع');
  ok(await pg.$('.pg-pub .pg-formwrap')!==null&&/دسته/.test(vt),'بازدیدکننده: فرم درون کادر نمایش داده شد');
  await pg.screenshot({path:path.join(SHOTS,'portalinl-visitor.png'),fullPage:true});
  // دکمهٔ گزارش ⇒ گفتگو با همان تصویر
  await pg.evaluate(()=>[...document.querySelectorAll('.pg-pub .btn')].find(x=>/باز کردن گزارش/.test(x.textContent)).click());await pg.waitForTimeout(300);
- ok(await pg.$('dialog[open] .pg-rsnap img')!==null,'بازدیدکننده: دکمهٔ «باز کردن گزارش» گزارش را در گفتگو نشان داد (نه پیوند به برنامه)');
+ await pg.waitForTimeout(300);
+ ok(await pg.$('dialog[open] .pg-rview canvas')!==null,'بازدیدکننده: دکمهٔ «باز کردن گزارش» گزارش زنده را در گفتگو نشان داد');
  await pg.evaluate(()=>[...document.querySelectorAll('dialog[open]')].forEach(d=>d.close()));
  // ارسال فرم
  await pg.evaluate(()=>{const w=document.querySelector('.pg-pub .pg-formwrap');const inp=[...w.querySelectorAll('input')].filter(i=>i.type!=='hidden');inp[0].value='لوازم';inp[0].dispatchEvent(new Event('input',{bubbles:true}));

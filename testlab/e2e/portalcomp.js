@@ -69,7 +69,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
    const t=[...document.querySelectorAll('.pg-page>.fl-acc')][0];const r={titles:t?[...t.querySelectorAll('summary')].map(x=>x.textContent):[],body:document.querySelector('#app').innerText.includes('متن 1')};Store.forms=keep;return r;});
  ok(JSON.stringify(remote.titles)==='["خبر 1","خبر 2","خبر 3"]'&&remote.body,'بازدیدکنندهٔ بدون فرم/رکورد: آکاردئون از عکس لحظه‌ای آینه نمایش داده می‌شود');
  const pushed=await pg.evaluate(()=>{let n=0;const keep=window.portalSchedulePush;window.portalSchedulePush=()=>{n++;};
-   setRecords('news',recordsOf('news').slice());const a=n;Store.forms=[...Store.forms,{id:'other',title:'دیگر',fields:[]}];setRecords('other',[]);const b2=n;window.portalSchedulePush=keep;return [a,b2];});
+   Store.forms=[...Store.forms,{id:'other',title:'دیگر',fields:[]}];n=0;setRecords('news',recordsOf('news').slice());const a=n;setRecords('other',[]);const b2=n;window.portalSchedulePush=keep;return [a,b2];});
  ok(pushed[0]===1&&pushed[1]===1,'تغییر رکوردهای فرمِ منبع، انتشار دوبارهٔ آینه را زمان‌بندی می‌کند (فرم نامرتبط نه)');
 
  // ۶) نوار پیمایش و پیوند

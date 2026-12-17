@@ -103,7 +103,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  ok(await pg.$('.pg-pub')!==null,'مسیر عمومی سازمان، پورتال را نمایش می‌دهد');
  ok(await pg.$('.login')===null,'در نمای عمومی فرم ورود نمایش داده نمی‌شود');
  ok((await pg.evaluate(()=>document.querySelector('.pg-pub').textContent)).includes('خوش آمدید'),'صفحهٔ پیش‌فرض (خانه) نمایش داده می‌شود');
- ok((await pg.evaluate(()=>document.body.textContent)).includes('ورود به سیستم'),'دکمهٔ ورود به سیستم در نوار بالا هست');
+ ok(await pg.$('.pg-pub-bar .pg-login')===null,'از 1.87.0 دکمهٔ ثابت «ورود به سیستم» در نوار بالای پورتال نیست (محتوای «ورود به سیستم» جای آن است)');
  await pg.evaluate(()=>location.hash='#/org-test-1/pa');await pg.waitForTimeout(300);
  ok((await pg.evaluate(()=>document.querySelector('.pg-pub').textContent)).includes('درباره ما'),'زیرصفحهٔ پورتال با شناسهٔ صفحه نمایش داده می‌شود');
 
