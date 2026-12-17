@@ -1,0 +1,10 @@
+{
+  "name": "dbms-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "دروازهٔ پایگاه‌داده برای مدیریت سیستم‌های اطلاعاتی (Oracle / SQL Server / MySQL / PostgreSQL / SQLite)",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node server.mjs" },
+  "optionalDependencies": { "pg": "^8", "mysql2": "^3", "mssql": "^11", "oracledb": "^6" }
+}
