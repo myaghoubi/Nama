@@ -42,8 +42,10 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  ok(await pg.evaluate(()=>document.querySelectorAll('.fd-row>.fl-col').length===2&&document.querySelectorAll('.fd-row .fd-resize-i').length===2),'سطر ۲ ستونه با گریپ تغییر عرض مستقل برای هر ستون');
  await pg.evaluate(()=>document.querySelector('.fd-row>.fl-col .fd-zone .fd-ph').click());await pg.waitForTimeout(150);
  await tap('.fd-pi[data-k="text"]');
- await pg.fill('dialog.dlg textarea','سلام پورتال');
- await pg.evaluate(()=>{const d=document.querySelector('dialog.dlg');[...d.querySelectorAll('.btn')].find(x=>x.textContent.trim()==='ذخیره').click();});await pg.waitForTimeout(250);
+ await pg.waitForTimeout(150);
+ // از 1.83.0: متن ساده بدون گفتگو، درجا در همان کادر ویرایش می‌شود
+ ok(await pg.$('dialog[open]')===null&&await pg.evaluate(()=>document.activeElement&&document.activeElement.classList.contains('pg-inl-text')),'متن ساده بدون گفتگو و با فوکوس در همان کادر باز شد');
+ await pg.keyboard.type('سلام پورتال');await pg.evaluate(()=>document.activeElement.blur());await pg.waitForTimeout(250);
  ok(await pg.evaluate(()=>{const p=portalPages()[0],it=p.layout[0].cols[0].items[0],bk=p.blocks.find(x=>x.id===it.id);return it.t==='f'&&bk&&bk.t==='text'&&bk.text==='سلام پورتال';}),'بلوک متن ساده در ستون اول ذخیره شد');
  // انصراف در ویرایشگرِ ابزار تازه ⇒ چیزی افزوده نمی‌شود
  const nb=await pg.evaluate(()=>portalPages()[0].blocks.length);

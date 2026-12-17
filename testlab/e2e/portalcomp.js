@@ -27,7 +27,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  ok(await pg.evaluate(()=>{const n=portalPages()[0].layout[0];return n.t==='tabs'&&n.style==='acc'&&n.tabs.length===2;})&&await pg.$('.fd-canvas .fl-acc details[open] .fd-zone')!==null,'آکاردئون (tabs با style:acc) افزوده شد و بخش‌هایش ناحیهٔ رها کردن دارند');
  // محتوا داخل بخش دوم
  await pg.evaluate(()=>document.querySelectorAll('.fd-canvas .fl-acc .fd-zone .fd-ph')[1].click());await pg.waitForTimeout(150);
- await tap('.fd-pi[data-k="text"]');await pg.fill('dialog[open] textarea','داخل بخش دوم');await dlgBtn('ذخیره');await pg.waitForTimeout(200);
+ await tap('.fd-pi[data-k="text"]');await pg.waitForTimeout(150);await pg.keyboard.type('داخل بخش دوم');await pg.evaluate(()=>document.activeElement.blur());await pg.waitForTimeout(250);
  ok(await pg.evaluate(()=>portalPages()[0].layout[0].tabs[1].items.length===1),'بلوک متن درون بخش دوم آکاردئون قرار گرفت');
 
  // ۳) ویژگی‌ها: تبدیل به منبع رکوردها
@@ -62,9 +62,9 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  ok((await pg.evaluate(()=>[...document.querySelectorAll('.pg-page>.fl-tabs .fl-tab')].map(x=>x.textContent)))[0]==='خبر 6','رکورد تازه بی‌درنگ در زبانه‌ها دیده می‌شود');
 
  // ۵) انتشار: عکس لحظه‌ای برای بازدیدکنندهٔ بدون فرم + به‌روزرسانی آینه با تغییر رکوردها
- const snap=await pg.evaluate(()=>{const s=pgSnapPages(portalPages());const n=s[0].layout.find(x=>x.src&&x.style==='acc');return {n:n._snap.length,t:n._snap[0].title,b:n._snap[0].body,orig:!portalPages()[0].layout[0]._snap};});
+ const snap=await pg.evaluate(async()=>{const s=await pgSnapPages(portalPages());const n=s[0].layout.find(x=>x.src&&x.style==='acc');return {n:n._snap.length,t:n._snap[0].title,b:n._snap[0].body,orig:!portalPages()[0].layout[0]._snap};});
  ok(snap.n===3&&snap.t==='خبر 1'&&JSON.stringify(snap.b)==='[["شرح","متن 1"]]'&&snap.orig,'pgSnapPages عکس لحظه‌ای رکوردها را به رونوشت انتشار ضمیمه می‌کند (دادهٔ محلی دست‌نخورده)');
- const remote=await pg.evaluate(async()=>{const data=pgSnapPages(portalPages());const keep=Store.forms;Store.forms=[];
+ const remote=await pg.evaluate(async()=>{const data=await pgSnapPages(portalPages());const keep=Store.forms;Store.forms=[];
    window.dirRpc=async(fn,a)=>fn==='fb_portal_get'&&a.o==='other_org'?data:null;location.hash='#/other_org';await new Promise(r=>setTimeout(r,400));
    const t=[...document.querySelectorAll('.pg-page>.fl-acc')][0];const r={titles:t?[...t.querySelectorAll('summary')].map(x=>x.textContent):[],body:document.querySelector('#app').innerText.includes('متن 1')};Store.forms=keep;return r;});
  ok(JSON.stringify(remote.titles)==='["خبر 1","خبر 2","خبر 3"]'&&remote.body,'بازدیدکنندهٔ بدون فرم/رکورد: آکاردئون از عکس لحظه‌ای آینه نمایش داده می‌شود');
