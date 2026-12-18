@@ -63,12 +63,12 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  await pg.click('.dx-card .dx-new');await pg.waitForTimeout(500);
  const xf=await pg.evaluate(()=>{const d=domById('dc'),f=domXForm(d);return f&&{id:f.id,key:domXKey(f,d).id,geo:f.fields.find(x=>x.type==='geo').id,desc:f.fields.find(x=>x.type==='textarea').id,keyDom:domXKey(f,d).domainId};});
  ok(xf&&xf.keyDom==='dc','extra-info form created: key field bound to the domain + map + description');
- ok(await pg.locator('.dx-btn').count()===2&&await pg.locator('th:has-text("اطلاعات تکمیلی")').count()===1,'each value row gets an extra-info button');
- await pg.locator('tr:has-text("تبریز") .dx-btn').click();await pg.waitForTimeout(600);
+ ok(await pg.locator('.dx-btn').count()===2&&await pg.locator('.tabulator-col:has-text("اطلاعات تکمیلی")').count()===1,'each value row gets an extra-info button');
+ await pg.locator('.tabulator-row:has-text("تبریز") .dx-btn').click();await pg.waitForTimeout(600);
  ok(await pg.evaluate(id=>location.hash==='#/fill/'+id,xf.id)&&/تبریز/.test(await pg.textContent('.fill-ctx'))&&await pg.evaluate(k=>{const s=[...document.querySelectorAll('#app select')].find(x=>[...x.options].some(o=>o.value==='تبریز'));return s&&s.value;},xf.key)==='تبریز','fill opens prefilled with the value (and a context note)');
  await pg.fill('#app textarea','پایتخت آذربایجان شرقی');
  await pg.click('#app button:text-is("ذخیره")');await pg.waitForTimeout(600);
- ok(await pg.evaluate(()=>location.hash)==='#/domains/dc'&&await pg.locator('tr:has-text("تبریز") .dx-btn.dx-has').count()===1,'save returns to the domain; the value is marked as having info');
+ ok(await pg.evaluate(()=>location.hash)==='#/domains/dc'&&await pg.locator('.tabulator-row:has-text("تبریز") .dx-btn.dx-has').count()===1,'save returns to the domain; the value is marked as having info');
  // موقعیت دو شهر (به‌جای کلیک روی نقشه) و فرم دارای «شهر» + نقشه + توضیح متصل
  await pg.evaluate(x=>{const R=Store.records,L=R[x.id]||[];L.forEach(r=>{if(r.data[x.key]==='تبریز')r.data[x.geo]={k:'point',c:[38.08,46.29]};});
    L.push({id:'sh',createdAt:Date.now(),data:{[x.key]:'شیراز',[x.geo]:{k:'point',c:[29.61,52.53]},[x.desc]:'شهر راز'}});R[x.id]=L;Store.records=R;
