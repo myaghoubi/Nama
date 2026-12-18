@@ -45,13 +45,17 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  await pg.evaluate(()=>{location.hash='#/reports';});await pg.waitForTimeout(900);
  const card=pg.locator(`.card[data-rid="${rep.id}"]`);
  const kpi=async()=>(await card.locator('.viz-kpi b').first().textContent()).trim();
+ ok(await card.locator('.rb-params .flt-bar-btn').count()===1&&await card.locator('.rb-params .flt-bar-panel').isHidden()&&/بدون فیلتر/.test(await card.locator('.rb-params .flt-bar-btn').textContent()),'report card: parameters collapsed by default («بدون فیلتر»)');
+ await card.locator('.rb-params .flt-bar-btn').click();await pg.waitForTimeout(200);
  ok(await card.locator('.rb-params .flt-panel').count()===1&&await card.evaluate(c=>{const p=c.querySelector('.rb-params'),t=c.querySelector('.card-top h2');return !!(p.compareDocumentPosition(t)&Node.DOCUMENT_POSITION_FOLLOWING);}),'report card: parameter panel above the title');
  ok(await kpi()==='۵','empty parameters ⇒ 5 rows');
  await card.locator('.rb-params .flt-multi label:has-text("جنوب")').click();await pg.waitForTimeout(600);ok(await kpi()==='۳','region parameter (applied directly to its column) ⇒ 3 rows');
  await card.locator('.rb-params .flt-mm input').nth(0).fill('80');await pg.waitForTimeout(600);ok(await kpi()==='۱','amount-min parameter used by the report filter ⇒ 1 row');
+ {const sm=await card.locator('.rb-params .flt-bar-sum').textContent();ok(/منطقه: جنوب/.test(sm)&&/مبلغ: از ۸۰/.test(sm)&&(await card.locator('.rb-params .flt-bar-n').textContent())==='۲','collapsed bar shows a minimal summary of the set parameters ('+sm+')');}
  await pg.screenshot({path:SHOTS+'/reportparams.png'});
  await pg.evaluate(id=>{location.hash='#/rview/'+id;},rep.id);await pg.waitForTimeout(700);
- ok(await pg.locator('#app .rb-params').count()===1&&(await pg.locator('#app .viz-kpi b').first().textContent()).trim()==='۱','report view keeps the parameter values');
+ ok(await pg.locator('#app .rb-params').count()===1&&(await pg.locator('#app .viz-kpi b').first().textContent()).trim()==='۱'&&/جنوب/.test(await pg.textContent('#app .rb-params .flt-bar-sum')),'report view keeps the parameter values (shown in the collapsed summary)');
+ await pg.click('#app .rb-params .flt-bar-btn');await pg.waitForTimeout(200);
  await pg.click('#app .rb-params button:has-text("پاک کردن پارامترها")');await pg.waitForTimeout(700);
  ok((await pg.locator('#app .viz-kpi b').first().textContent()).trim()==='۵','«clear parameters» resets the report');
  // ویرایش از گزارش

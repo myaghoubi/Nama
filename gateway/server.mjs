@@ -1,15 +1,23 @@
 // دروازهٔ SQL برای «مدیریت سیستم‌های اطلاعاتی» — روش ۲: Oracle / SQL Server / MySQL / PostgreSQL / SQLite
 // فقط یک واسط HTTP→پایگاه‌داده است؛ جدول‌ها و SQL را خود برنامه می‌سازد. رشتهٔ اتصال فقط روی همین سرور (رمزشده) می‌ماند.
 // اجرا: GATEWAY_SECRET=... SUPABASE_URL=... SUPABASE_ANON_KEY=... node server.mjs
+// یا بدون Supabase (از 1.96.0): GATEWAY_SECRET=... MAIN_DB_URL=postgres://... node server.mjs ← main.mjs (پایگاه اصلی روی PostgreSQL)
 import http from 'node:http';
+import https from 'node:https';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { connect, hostOf, TYPES } from './adapters.mjs';
+import { createMain } from './main.mjs';
 
 export function createGateway(env = process.env) {
   const need = k => { if (!env[k]) throw new Error(k + ' تنظیم نشده است'); return env[k]; };
-  const SECRET = need('GATEWAY_SECRET'), SB_URL = need('SUPABASE_URL').replace(/\/+$/, ''), SB_ANON = need('SUPABASE_ANON_KEY');
+  const SECRET = need('GATEWAY_SECRET');
+  // حالت «پایگاه اصلی» (از 1.96.0): با MAIN_DB_URL خود دروازه جای Supabase را می‌گیرد (main.mjs) و SUPABASE_URL لازم نیست
+  let mainErr = null;
+  const mainP = env.MAIN_DB_URL ? createMain(env).then(async m => { if (env.MAIN_INIT === '1') { await m.init(); console.log('main: SQLها اجرا شد'); } return m; })
+    .catch(e => { mainErr = e; console.error('main:', e.message); return null; }) : null;
+  const SB_URL = mainP ? '' : need('SUPABASE_URL').replace(/\/+$/, ''), SB_ANON = mainP ? '' : need('SUPABASE_ANON_KEY');
   const allowSqlite = env.ALLOW_SQLITE === '1', dataDir = env.DATA_DIR || './data', file = path.join(dataDir, 'instances.json');
   const hosts = (env.ALLOWED_DB_HOSTS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   const key = crypto.createHash('sha256').update('enc:' + SECRET).digest();
@@ -27,6 +35,14 @@ export function createGateway(env = process.env) {
   }
   async function admin(req) {
     const t = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (mainP) { // نشست همین دروازه
+      const m = await mainP; if (!m) throw E(503, 'پایگاه اصلی دروازه آماده نیست: ' + (mainErr && mainErr.message));
+      const u = await m.authUser(t); if (!u) throw E(401, 'نشست پایگاه اصلی معتبر نیست؛ دوباره وارد شوید.');
+      const am = u.app_metadata || {}; if (am.fb_role === 'admin' || am.fb_super === true) return u;
+      const list = await m.rpc({ role: 'authenticated', sub: u.id, email: u.email, app_metadata: am }, 'fb_my_orgs', {}).catch(() => null);
+      if (Array.isArray(list) && list.length) return u;
+      throw E(403, 'فقط ادمین (app_metadata.fb_role = admin) یا مدیر یک سازمان مجاز است.');
+    }
     const r = await fetch(SB_URL + '/auth/v1/user', { headers: { apikey: SB_ANON, Authorization: 'Bearer ' + t } });
     const u = r.ok ? await r.json().catch(() => null) : null;
     if (!u) throw E(401, 'نشست Supabase معتبر نیست؛ دوباره وارد شوید.');
@@ -54,10 +70,19 @@ export function createGateway(env = process.env) {
     return (drvCache = o); };
 
   async function handle(req, res) {
+    const url = new URL(req.url, 'http://x');
+    if (mainP && /^\/(auth|rest|storage|functions)\/v1(\/|$)/.test(url.pathname)) {
+      const m = await mainP; if (!m) throw E(503, 'پایگاه اصلی دروازه آماده نیست: ' + (mainErr && mainErr.message));
+      if (await m.handle(req, res, url)) return;
+    }
     if (req.method === 'OPTIONS') return send(res, 204, {});
-    const p = new URL(req.url, 'http://x').pathname.replace(/\/+$/, '') || '/';
+    const p = url.pathname.replace(/\/+$/, '') || '/';
     // ‎/health (و ریشه): نشان می‌دهد این نشانی واقعاً دروازه است + درایورهای نصب‌شده (برنامه پیش از آزمایش اتصال بررسی می‌کند)
-    if (req.method === 'GET' && (p === '/health' || p === '/')) return send(res, 200, { ok: true, gateway: 'dbms-sql', types: Object.keys(TYPES).filter(t => t !== 'sqlite' || allowSqlite), drivers: await drivers() });
+    if (req.method === 'GET' && (p === '/health' || p === '/')) {
+      const h = { ok: true, gateway: 'dbms-sql', types: Object.keys(TYPES).filter(t => t !== 'sqlite' || allowSqlite), drivers: await drivers() };
+      if (mainP) { const m = await mainP; h.main = m ? { ok: true, anon: m.keys.anon } : { ok: false, error: mainErr && mainErr.message }; } // کلید عمومی (publishable) برای پرکردن خودکار در برنامه
+      return send(res, 200, h);
+    }
     if (req.method === 'POST' && (p === '/test' || p === '/register')) {
       const u = await admin(req), b = await body(req); check(b.type, b.conn);
       let a; try { a = await connect(b.type, b.conn, { allowSqlite, dataDir }); await ping(a, b.type); }
@@ -80,9 +105,15 @@ export function createGateway(env = process.env) {
     }
     return send(res, 404, { error: 'یافت نشد' });
   }
-  const server = http.createServer((req, res) => handle(req, res).catch(e => { if (!e.code) console.error(e); try { send(res, e.code && e.code < 600 ? e.code : 500, { error: e.code ? e.message : 'خطای داخلی دروازه: ' + (e.message || e) }); } catch {} }));
-  server.closeAll = async () => { for (const a of cache.values()) try { await a.close(); } catch {} cache.clear(); };
+  // HTTPS مستقیم (از 1.90.0): TLS_CERT + TLS_KEY (PEM) یا TLS_PFX (+ TLS_PASSPHRASE)؛ بدون آن‌ها HTTP ساده (پشت nginx/Caddy)
+  const tls = env.TLS_PFX ? { pfx: fs.readFileSync(env.TLS_PFX), passphrase: env.TLS_PASSPHRASE || undefined }
+    : env.TLS_CERT || env.TLS_KEY ? { cert: fs.readFileSync(need('TLS_CERT')), key: fs.readFileSync(need('TLS_KEY')) } : null;
+  const mk = tls ? (h) => https.createServer(tls, h) : (h) => http.createServer(h);
+  const server = mk((req, res) => handle(req, res).catch(e => { if (!e.code) console.error(e); try { send(res, e.code && e.code < 600 ? e.code : 500, { error: e.code ? e.message : 'خطای داخلی دروازه: ' + (e.message || e) }); } catch {} }));
+  server.tls = !!tls;
+  server.closeAll = async () => { for (const a of cache.values()) try { await a.close(); } catch {} cache.clear(); if (mainP) { const m = await mainP; if (m) await m.close().catch(() => {}); } };
+  server.main = mainP;
   return server;
 }
 import { fileURLToPath } from 'node:url';
-if (process.argv[1] === fileURLToPath(import.meta.url)) { const s = createGateway(); const port = Number(process.env.PORT) || 8787; s.listen(port, () => console.log('gateway listening on :' + port)); }
+if (process.argv[1] === fileURLToPath(import.meta.url)) { const s = createGateway(); const port = Number(process.env.PORT) || 8787; s.listen(port, () => console.log('gateway listening on ' + (s.tls ? 'https ' : '') + ':' + port)); }

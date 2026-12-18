@@ -24,6 +24,16 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  ok(h1.ok&&h1.gateway==='dbms-sql'&&h1.drivers.postgres===true&&h0.ok&&h0.drivers.postgres===false,'دروازه: /health و / پاسخ JSON با فهرست درایورهای نصب‌شده (pg: '+h1.drivers.postgres+' / '+h0.drivers.postgres+')');
  const r404=await fetch(gwOk+'/nope',{method:'POST'});ok(r404.status===404&&(await r404.json()).error,'دروازه هرگز 405 نمی‌دهد؛ مسیر ناشناخته ⇒ 404 با JSON');
 
+ // ۰ب) HTTPS مستقیم دروازه با TLS_CERT/TLS_KEY (گواهی خودامضای آزمون با openssl)
+ {const {execFileSync}=require('child_process'),d=path.join(TMP,'tls');fs.mkdirSync(d);let have=true;
+  try{execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout',path.join(d,'k.pem'),'-out',path.join(d,'c.pem'),'-days','1','-subj','/CN=localhost'],{stdio:'ignore'});}catch{have=false;}
+  if(have){const {createGateway}=await import(path.join(TMP,'gw1','server.mjs'));
+   const g=createGateway({GATEWAY_SECRET:'s',SUPABASE_URL:'http://127.0.0.1:9',SUPABASE_ANON_KEY:'k',DATA_DIR:path.join(d,'data'),TLS_CERT:path.join(d,'c.pem'),TLS_KEY:path.join(d,'k.pem')});const port=await listen(g);
+   const j=await new Promise((res,rej)=>require('https').get({host:'127.0.0.1',port,path:'/health',rejectUnauthorized:false},r=>{let t='';r.on('data',c=>t+=c);r.on('end',()=>res(JSON.parse(t)));}).on('error',rej));
+   ok(g.tls&&j.ok&&j.drivers.postgres===true,'دروازه با TLS_CERT/TLS_KEY مستقیم روی https پاسخ می‌دهد (/health)');g.close();
+   let thrown='';try{createGateway({GATEWAY_SECRET:'s',SUPABASE_URL:'http://x',SUPABASE_ANON_KEY:'k',TLS_CERT:path.join(d,'c.pem')});}catch(e){thrown=e.message;}
+   ok(/TLS_KEY/.test(thrown),'TLS_CERT بدون TLS_KEY ⇒ خطای روشن هنگام اجرا');
+  }else console.log('SKIP openssl در دسترس نیست');}
  const b=await chromium.launch();const pg=await (await b.newContext()).newPage();const errs=[];pg.on('pageerror',e=>errs.push(String(e)));
  await pg.route('**/fonts.googleapis.com/**',rt=>rt.abort());
  await pg.goto(base+'/');await pg.waitForFunction(()=>typeof KV_READY!=='undefined'&&KV_READY,null,{timeout:20000});
@@ -44,6 +54,14 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  // ۶) jpost (اجرای SQL پس از نصب) وقتی پراکسی 405 می‌دهد: دیگر فقط «HTTP 405» نیست
  const j6=await pg.evaluate(async u=>{try{await jpost(u+'/sql',{'X-Key':'k'},{instance:'i',sql:'SELECT 1',params:[]});return '';}catch(e){return e.message;}},webUrl);
  ok(/HTTP 405/.test(j6)&&/proxy_pass|خود دروازه/.test(j6)&&j6.length>40,'اجرای SQL از پشت پراکسیِ 405: توضیح علت به‌جای «HTTP 405» خالی');
+ // ۶ب) نشانی بدون دونقطه («https//…»): نسبی می‌شد و به سایت خودِ برنامه می‌رفت (گزارش کاربر: 404 HTML)
+ const n=await pg.evaluate(()=>{const f=s=>{try{return gwNormUrl(s);}catch(e){return 'ERR:'+e.message;}};
+   return [f('https//eyex.ir:8787'),f('https:/eyex.ir:8787/'),f(' https:///eyex.ir:8787// '),f('eyex.ir:8787'),f('https://gw.example.com/'),f('http//10.0.0.5:8787'),f('https//'),f('ftp://x.ir')];});
+ ok(n[0]==='https://eyex.ir:8787'&&n[1]==='https://eyex.ir:8787'&&n[2]==='https://eyex.ir:8787','«https//» و «https:/» و «https:///» ⇒ https://eyex.ir:8787 ('+n.slice(0,3).join(' , ')+')');
+ ok(n[3]==='http://eyex.ir:8787'&&n[4]==='https://gw.example.com'&&n[5]==='http://10.0.0.5:8787','بدون طرح ⇒ طرح صفحهٔ برنامه؛ نشانی درست بی‌تغییر ('+n.slice(3,6).join(' , ')+')');
+ ok(/^ERR:.*معتبر نیست/.test(n[6])&&/^ERR:.*معتبر نیست/.test(n[7]),'نشانی ناقص/طرح نامعتبر ⇒ پیام «معتبر نیست» با نمونهٔ درست');
+ const p6=await probe(gwOk.replace('http://','http//'),'postgres');ok(p6.ok,'gwProbe با «http//…» همان دروازهٔ درست را می‌یابد');
+ const p7=await probe('https://127.0.0.1:9','postgres');ok(!p7.ok&&/TLS_CERT/.test(p7.m),'https روی پورت غیر 443 که پاسخ نمی‌دهد ⇒ راهنمای TLS_CERT/TLS_KEY');
  // ۷) صفحهٔ «راه‌اندازی پایگاه‌داده»: «آزمایش اتصال» با نشانی نادرست پیش از ورود هم علت را می‌گوید
  await pg.evaluate(()=>{DB.set('auth',{on:false});location.hash='#/setup';});await pg.waitForTimeout(600);
  await pg.evaluate(u=>{const s=[...document.querySelectorAll('#app select')].find(x=>[...x.options].some(o=>o.value==='gateway'));s.value='gateway';s.dispatchEvent(new Event('change'));
@@ -53,6 +71,11 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  await pg.evaluate(()=>[...document.querySelectorAll('#app button')].find(x=>/آزمایش اتصال/.test(x.textContent)).click());await pg.waitForTimeout(800);
  const out=await pg.evaluate(()=>[...document.querySelectorAll('#app .note')].map(n=>n.textContent).find(t=>/✗|✓/.test(t))||'');
  ok(/✗/.test(out)&&/به دروازهٔ برنامه نمی‌رسد/.test(out),'صفحهٔ راه‌اندازی: «آزمایش اتصال» با نشانی nginx ⇒ «به دروازهٔ برنامه نمی‌رسد»');
+ await pg.evaluate(u=>{const i=[...document.querySelectorAll('#app input')].find(x=>x.placeholder==='https://gw.example.com');i.value=u;i.dispatchEvent(new Event('input'));
+   [...document.querySelectorAll('#app button')].find(x=>/آزمایش اتصال/.test(x.textContent)).click();},gwOk.replace('http://','http//')+'/');
+ await pg.waitForFunction(()=>[...document.querySelectorAll('#app input')].some(x=>x.placeholder==='https://gw.example.com'&&/^http:\/\//.test(x.value)),null,{timeout:5000}).catch(()=>{});
+ const fixed=await pg.evaluate(()=>[...document.querySelectorAll('#app input')].find(x=>x.placeholder==='https://gw.example.com').value);
+ ok(fixed===gwOk,'صفحهٔ راه‌اندازی: نشانی «http//…/» در کادر به «'+gwOk+'» اصلاح شد ('+fixed+')');
  ok(!errs.length,'بدون خطای جاوااسکریپت'+(errs.length?': '+errs.join(' | '):''));
  await b.close();app.close();web.close();fs.rmSync(TMP,{recursive:true,force:true});process.exit(process.exitCode||0);
 })().catch(e=>{console.error(e);process.exit(1);});

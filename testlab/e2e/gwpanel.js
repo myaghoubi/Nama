@@ -15,7 +15,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  ok(sym[0].includes('M')&&sym[1].includes('M')&&sym[0]!==sym[1],'split/join custom symbols rendered and different: '+sym.map(s=>s.slice(0,40)).join(' / '));
  // پنل انشعاب
  await pg.evaluate(id=>{const bp=window.__bpEd;bp.get('selection').select(bp.get('elementRegistry').get(id));},ids[0]);await pg.waitForTimeout(500);
- let txt=await pg.textContent('#app');ok(/زیرفرمِ چندرکوردی برای تفکیک/.test(txt)&&/تعداد ثابت نسخه‌ها/.test(txt),'split panel shows subform field and fixed-count option');
+ let txt=await pg.textContent('#app');ok(/فیلد تفکیک \(زیرفرم، Lookup یا فیلد چندمقداری\)/.test(txt)&&/تعداد ثابت نسخه‌ها/.test(txt),'split panel shows subform field and fixed-count option');
  await pg.locator('.field:has(.lbl:text-matches("تعداد ثابت")) input').fill('3');await pg.locator('.field:has(.lbl:text-matches("تعداد ثابت")) input').dispatchEvent('change');await pg.waitForTimeout(500);
  await pg.evaluate(id=>{const bp=window.__bpEd;bp.get('selection').select(bp.get('elementRegistry').get(id));},ids[1]);await pg.waitForTimeout(500);
  txt=await pg.textContent('#app');ok(!/\bnull\b/.test(await pg.textContent('.bp-props'))&&/کپی‌هایی که تجمیع می‌شوند/.test(txt)&&/تجمیع جزئی/.test(txt),'join panel intact');
