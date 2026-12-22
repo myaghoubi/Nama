@@ -1,0 +1,37 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        working-directory: tests
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: PostgreSQL 16 for the database matrix test
+        run: (ls /usr/lib/postgresql/*/bin/postgres && psql --version) || (sudo apt-get update && sudo apt-get install -y postgresql)
+      - name: Run end-to-end tests
+        env:
+          NODE_PATH: ${{ github.workspace }}/tests/node_modules
+          JOBS: 3
+          DBM_REQUIRE_PG: '1'
+          SHOTS: ${{ runner.temp }}/shots
+        run: mkdir -p "$SHOTS" && node tests/run.mjs
+      - name: Upload screenshots
+        if: failure()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/shots
+          retention-days: 3

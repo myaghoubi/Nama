@@ -1,0 +1,16 @@
+name = "dbms-sql"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# PostgreSQL یا MySQL: DB_TYPE را "pg" یا "mysql" بگذارید
+[vars]
+DB_TYPE = "pg"
+
+# npx wrangler hyperdrive create mydb --connection-string="postgres://user:pass@host:5432/db"
+# و id چاپ‌شده را اینجا بگذارید
+[[hyperdrive]]
+binding = "HYPERDRIVE"
+id = "PUT_HYPERDRIVE_ID_HERE"
+
+# توکن: npx wrangler secret put TOKEN

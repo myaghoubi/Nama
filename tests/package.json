@@ -1,0 +1,7 @@
+{
+  "name": "dbms-pwa-tests",
+  "private": true,
+  "description": "آزمون‌های end-to-end برنامه با Playwright",
+  "scripts": { "test": "node run.mjs" },
+  "devDependencies": { "playwright": "^1.49.0", "pg": "^8.13.0" }
+}
