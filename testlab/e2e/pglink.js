@@ -68,6 +68,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  const iM2=await pg.$$eval('.fd-bar',a=>a.findIndex(x=>/منو/.test(x.textContent)));await pg.click(`.fd-bar >> nth=${iM2} >> .fd-link`);await pg.waitForSelector('.pg-lnkdlg');
  await pg.click('dialog[open] .btn >> text=قطع همهٔ اتصال‌ها');await pg.waitForTimeout(250);
  ok(await pg.evaluate(()=>!portalPage('pB').blocks.find(x=>x.id==='mB').lnk),'«قطع همهٔ اتصال‌ها» پیوند را برمی‌دارد');
+ await pg.waitForTimeout(300);ok(await pg.evaluate(()=>{const bs=[...document.querySelectorAll('.fd-link')];return bs.length>0&&bs.every(b=>{const v=b.querySelector('svg[data-name="link-2"]');return v&&v.getBoundingClientRect().width>0;});}),'دکمهٔ «دادهٔ موارد هم‌نوع» نماد دارد (link-2)');
  await pg.screenshot({path:path.join(SHOTS,'pglink.png')});
  ok(!errs.length,'بدون خطای صفحه: '+errs.slice(0,2).join(' | '));
  await b.close();process.exit();
