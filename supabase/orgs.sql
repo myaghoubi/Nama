@@ -646,3 +646,101 @@ declare o text := public.fb_org_dev_need_admin(d,tok); n int;
 begin delete from public.fb_portal_files f where f.org_id=o and f.id = any(ids); get diagnostics n=row_count; return n; end $$;
 revoke all on function public.fb_portal_file_get(text,text), public.fb_portal_file_ids_dev(uuid,text), public.fb_portal_file_put_dev(uuid,text,text,text,text), public.fb_portal_file_del_dev(uuid,text,text[]) from public, anon, authenticated;
 grant execute on function public.fb_portal_file_get(text,text), public.fb_portal_file_ids_dev(uuid,text), public.fb_portal_file_put_dev(uuid,text,text,text,text), public.fb_portal_file_del_dev(uuid,text,text[]) to anon, authenticated;
+
+-- ===== بارکد عضویت ماندگار و حذف دستگاه (از نسخهٔ 1.112.0) =====
+-- بارکد با مدت اعتبار دلخواه (expires_at تهی = بدون محدودیت) و سقف تعداد (max_uses تهی = نامحدود). امضا = HMAC(کلید سازمان، 'inv.'+شناسه) و ذخیره
+-- نمی‌شود؛ پس «تعویض کلید سازمان» بارکدهای پخش‌شده را باطل می‌کند. admin ⇒ دستگاه تازه «دستگاه مدیر» می‌شود؛ activate ⇒ فعال‌سازی خودکار دستگاه
+-- مدیر، که فقط مدیر کل سامانه می‌تواند روی بارکد بگذارد (مانند fb_lic_set) و امضای چنین بارکدی فقط به خود او نشان داده می‌شود.
+create table if not exists public.fb_org_invites(
+  id uuid primary key default gen_random_uuid(),
+  org_id text not null references public.fb_orgs(id) on delete cascade,
+  label text not null default '',
+  admin boolean not null default false,
+  activate boolean not null default false,
+  expires_at timestamptz,
+  max_uses int check (max_uses is null or max_uses>0),
+  uses int not null default 0,
+  last_used timestamptz,
+  created_at timestamptz not null default now());
+create index if not exists fb_org_invites_org on public.fb_org_invites(org_id);
+alter table public.fb_org_invites enable row level security;
+revoke all on public.fb_org_invites from public, anon, authenticated;
+alter table public.fb_org_devices add column if not exists via text; -- نام بارکدی که دستگاه با آن عضو شده است
+
+create or replace function public.fb_org_devices_json(o text) returns jsonb language sql stable security definer set search_path='' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'created_at',created_at,'last_seen',last_seen,'revoked_at',revoked_at,'admin',admin,'activated_at',activated_at,'via',via) order by created_at desc),'[]') from public.fb_org_devices where org_id=o $$;
+create or replace function public.fb_org_invite_json(v public.fb_org_invites) returns jsonb language sql stable security definer set search_path='' as $$
+  select jsonb_build_object('id',v.id,'o',v.org_id,'label',v.label,'admin',v.admin,'activate',v.activate,'expires_at',v.expires_at,'max_uses',v.max_uses,'uses',v.uses,'last_used',v.last_used,'created_at',v.created_at,
+    's',case when v.activate and not public.fb_is_super() then null else (select encode(extensions.hmac('inv.'||v.id::text,r.secret,'sha256'),'hex') from public.fb_orgs r where r.id=v.org_id) end) $$;
+create or replace function public.fb_org_invite_make(o text, lbl text, mins int, uses int, adm boolean, act boolean) returns jsonb language plpgsql volatile security definer set search_path='' as $$
+declare v public.fb_org_invites;
+begin
+  if coalesce(act,false) and not public.fb_is_super() then raise exception 'only super admin can auto-activate' using errcode='42501'; end if;
+  if mins is not null and (mins<1 or mins>5256000) then raise exception 'bad validity'; end if;
+  if uses is not null and uses<1 then raise exception 'bad max uses'; end if;
+  if (select count(*) from public.fb_org_invites i where i.org_id=o)>=200 then raise exception 'too many barcodes'; end if;
+  insert into public.fb_org_invites(org_id,label,admin,activate,expires_at,max_uses)
+    values(o,left(trim(coalesce(lbl,'')),80),coalesce(adm,false) or coalesce(act,false),coalesce(act,false),case when mins is null then null else now()+make_interval(mins=>mins) end,uses) returning * into v;
+  return public.fb_org_invite_json(v);
+end $$;
+create or replace function public.fb_org_invites_of(o text) returns jsonb language sql stable security definer set search_path='' as $$
+  select coalesce(jsonb_agg(public.fb_org_invite_json(i) order by i.created_at desc),'[]'::jsonb) from public.fb_org_invites i where i.org_id=o $$;
+
+create or replace function public.fb_org_invite_new(o text, lbl text, mins int default null, uses int default null, adm boolean default false, act boolean default false) returns jsonb language plpgsql volatile security definer set search_path='' as $$
+begin
+  if not public.fb_is_org_admin(o) then raise exception 'not org admin' using errcode='42501'; end if;
+  return public.fb_org_invite_make(o,lbl,mins,uses,adm,act);
+end $$;
+create or replace function public.fb_org_invite_new_dev(d uuid, tok text, lbl text, mins int default null, uses int default null, adm boolean default false, act boolean default false) returns jsonb language plpgsql volatile security definer set search_path='' as $$
+begin return public.fb_org_invite_make(public.fb_org_dev_need_admin(d,tok),lbl,mins,uses,adm,act); end $$;
+create or replace function public.fb_org_invites(o text) returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin
+  if not public.fb_is_org_admin(o) then raise exception 'not org admin' using errcode='42501'; end if;
+  return public.fb_org_invites_of(o);
+end $$;
+create or replace function public.fb_org_invites_dev(d uuid, tok text) returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin return public.fb_org_invites_of(public.fb_org_dev_need_admin(d,tok)); end $$;
+create or replace function public.fb_org_invite_del(o text, x uuid) returns void language plpgsql volatile security definer set search_path='' as $$
+begin
+  if not public.fb_is_org_admin(o) then raise exception 'not org admin' using errcode='42501'; end if;
+  delete from public.fb_org_invites where id=x and org_id=o;
+end $$;
+create or replace function public.fb_org_invite_del_dev(d uuid, tok text, x uuid) returns void language plpgsql volatile security definer set search_path='' as $$
+declare o text := public.fb_org_dev_need_admin(d,tok);
+begin delete from public.fb_org_invites where id=x and org_id=o; end $$;
+
+-- عضویت دستگاه با بارکد ماندگار
+create or replace function public.fb_org_enroll_inv(o text, i uuid, s text, dev_name text default null) returns jsonb language plpgsql volatile security definer set search_path='' as $$
+declare r public.fb_orgs; v public.fb_org_invites; tok text; did uuid; adm boolean;
+begin
+  select * into r from public.fb_orgs where id=o;
+  if r.id is null or i is null or s is null or encode(extensions.hmac('inv.'||i::text,r.secret,'sha256'),'hex')<>lower(s) then return jsonb_build_object('error','invalid'); end if;
+  select * into v from public.fb_org_invites where id=i and org_id=o for update;
+  if v.id is null then return jsonb_build_object('error','invalid'); end if;
+  if v.expires_at is not null and v.expires_at<now() then return jsonb_build_object('error','expired'); end if;
+  if v.max_uses is not null and v.uses>=v.max_uses then return jsonb_build_object('error','limit'); end if;
+  if r.status<>'active' then return jsonb_build_object('error','suspended'); end if;
+  tok := encode(extensions.gen_random_bytes(32),'hex');
+  adm := v.admin or not exists(select 1 from public.fb_org_devices where org_id=o and revoked_at is null);
+  insert into public.fb_org_devices(org_id,token_hash,name,last_seen,admin,activated_at,via)
+    values(o,encode(extensions.digest(tok,'sha256'),'hex'),left(dev_name,120),now(),adm,case when v.activate and adm then now() end,nullif(v.label,'')) returning id into did;
+  update public.fb_org_invites set uses=uses+1, last_used=now() where id=i;
+  return jsonb_build_object('device',did,'token',tok,'admin',adm,'org',public.fb_org_pub(r)||jsonb_build_object('lskin',r.lskin,'pal',r.pal));
+end $$;
+
+-- حذف کامل دستگاه از فهرست (گواهی آن هم از کار می‌افتد)
+create or replace function public.fb_org_device_del(o text, x uuid) returns void language plpgsql volatile security definer set search_path='' as $$
+begin
+  if not public.fb_is_org_admin(o) then raise exception 'not org admin' using errcode='42501'; end if;
+  delete from public.fb_org_devices where id=x and org_id=o;
+end $$;
+create or replace function public.fb_org_device_del_dev(d uuid, tok text, x uuid) returns void language plpgsql volatile security definer set search_path='' as $$
+declare o text := public.fb_org_dev_need_admin(d,tok);
+begin delete from public.fb_org_devices where id=x and org_id=o; end $$;
+
+revoke all on function public.fb_org_invite_json(public.fb_org_invites), public.fb_org_invite_make(text,text,int,int,boolean,boolean), public.fb_org_invites_of(text),
+  public.fb_org_invite_new(text,text,int,int,boolean,boolean), public.fb_org_invite_new_dev(uuid,text,text,int,int,boolean,boolean), public.fb_org_invites(text), public.fb_org_invites_dev(uuid,text),
+  public.fb_org_invite_del(text,uuid), public.fb_org_invite_del_dev(uuid,text,uuid), public.fb_org_enroll_inv(text,uuid,text,text), public.fb_org_device_del(text,uuid), public.fb_org_device_del_dev(uuid,text,uuid) from public, anon, authenticated;
+grant execute on function public.fb_org_invite_new(text,text,int,int,boolean,boolean), public.fb_org_invites(text), public.fb_org_invite_del(text,uuid), public.fb_org_device_del(text,uuid) to authenticated;
+grant execute on function public.fb_org_invite_new_dev(uuid,text,text,int,int,boolean,boolean), public.fb_org_invites_dev(uuid,text), public.fb_org_invite_del_dev(uuid,text,uuid),
+  public.fb_org_enroll_inv(text,uuid,text,text), public.fb_org_device_del_dev(uuid,text,uuid) to anon, authenticated;
