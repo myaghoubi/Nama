@@ -26,11 +26,13 @@ function hostBlocked(h: string): boolean {
 }
 const BAD_HDR = /^(host|content-length|connection|proxy-|cookie$)/i;
 
+const MAX_BODY = 8388608;
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-  if (req.method !== 'POST') return json(405, { error: 'method not allowed' });
+  if (req.method !== 'POST') return json(405, { error: 'method not allowed', max: MAX_BODY }); // max: سقف بدنه برای برنامه (aiRelayMax)
   const raw = await req.text();
-  if (raw.length > 1048576) // گفتگوی دستیار هوشمند (1.120.0)
+  if (raw.length > MAX_BODY) // گفتگو و فایل‌های دستیار هوشمند (1.122.0)
     return json(413, { error: 'payload too large' });
   let spec: any;
   try { spec = JSON.parse(raw || '{}'); } catch { return json(400, { error: 'invalid JSON' }); }

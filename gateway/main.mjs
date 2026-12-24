@@ -353,8 +353,8 @@ export async function createMain(env = process.env) {
       return json(res, r && r.error ? (r.error === 'unknown key' ? 404 : 400) : 200, r);
     }
     if (name === 'fb-conn') {
-      if (req.method !== 'POST') return json(res, 405, { error: 'method not allowed' });
-      let spec; try { spec = JSON.parse((await body.raw(4194304)).toString('utf8') || '{}'); } catch { return json(res, 400, { error: 'invalid JSON' }); }
+      if (req.method !== 'POST') return json(res, 405, { error: 'method not allowed', max: 8388608 });
+      let spec; try { spec = JSON.parse((await body.raw(16777216)).toString('utf8') || '{}'); } catch { return json(res, 400, { error: 'invalid JSON' }); }
       const method = String(spec.method || 'GET').toUpperCase(); if (!/^(GET|POST|PUT|PATCH|DELETE|HEAD)$/.test(method)) return json(res, 400, { error: 'bad method' });
       let target; try { target = new URL(String(spec.url || '')); } catch { return json(res, 400, { error: 'bad url' }); }
       if (target.protocol !== 'https:') return json(res, 400, { error: 'only https is allowed' });
