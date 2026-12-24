@@ -355,7 +355,7 @@ begin
   select * into r from public.fb_orgs where id=x.org_id;
   if r.status<>'active' then return jsonb_build_object('error','suspended','org',public.fb_org_pub(r)); end if;
   update public.fb_org_devices set last_seen=now() where id=d;
-  return jsonb_build_object('org',public.fb_org_pub(r)||jsonb_build_object('lskin',r.lskin,'pal',r.pal),'lic',public.fb_org_lic(r.id,d));
+  return jsonb_build_object('org',public.fb_org_pub(r)||jsonb_build_object('lskin',r.lskin,'pal',r.pal),'lic',public.fb_org_lic(r.id,d),'inv',x.via is not null); -- inv: با لینک/بارکد ماندگار عضو شده (1.118.0)
 end $$;
 create or replace function public.fb_org_enroll(o text, t bigint, s text, dev_name text default null) returns jsonb language plpgsql volatile security definer set search_path='' as $$
 declare r public.fb_orgs; tok text; did uuid; now_s bigint := extract(epoch from now())::bigint; adm boolean;

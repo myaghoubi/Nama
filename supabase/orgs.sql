@@ -519,7 +519,7 @@ begin
   select * into r from public.fb_orgs where id=x.org_id;
   if r.status<>'active' then return jsonb_build_object('error','suspended','org',public.fb_org_pub(r)); end if;
   update public.fb_org_devices set last_seen=now() where id=d;
-  return jsonb_build_object('org',public.fb_org_pub(r)||jsonb_build_object('lskin',r.lskin,'pal',r.pal),'lic',public.fb_org_lic(r.id,d));
+  return jsonb_build_object('org',public.fb_org_pub(r)||jsonb_build_object('lskin',r.lskin,'pal',r.pal),'lic',public.fb_org_lic(r.id,d),'inv',x.via is not null);
 end $$;
 revoke all on function public.fb_lic_key_of(uuid), public.fb_org_lic(text,uuid) from public, anon, authenticated;
 revoke all on function public.fb_lic_key(uuid), public.fb_lic_set(uuid,boolean), public.fb_org_activate_dev(uuid,text,text), public.fb_org_lic_dev(uuid,text) from public, anon, authenticated;
@@ -723,7 +723,7 @@ begin
   tok := encode(extensions.gen_random_bytes(32),'hex');
   adm := v.admin or not exists(select 1 from public.fb_org_devices where org_id=o and revoked_at is null);
   insert into public.fb_org_devices(org_id,token_hash,name,last_seen,admin,activated_at,via)
-    values(o,encode(extensions.digest(tok,'sha256'),'hex'),left(dev_name,120),now(),adm,case when v.activate and adm then now() end,nullif(v.label,'')) returning id into did;
+    values(o,encode(extensions.digest(tok,'sha256'),'hex'),left(dev_name,120),now(),adm,case when v.activate and adm then now() end,coalesce(nullif(v.label,''),'بارکد ماندگار')) returning id into did;
   update public.fb_org_invites set uses=uses+1, last_used=now() where id=i;
   return jsonb_build_object('device',did,'token',tok,'admin',adm,'org',public.fb_org_pub(r)||jsonb_build_object('lskin',r.lskin,'pal',r.pal));
 end $$;

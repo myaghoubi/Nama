@@ -1,5 +1,5 @@
 // تابع واسط کانکتورها (از نسخهٔ 1.57.0) — پراکسی ساده برای رفع CORS در نودهای کانکتور فرایند.
-//   POST /functions/v1/fb-conn   بدنهٔ JSON: { url, method, headers?, body? }
+//   POST /functions/v1/fb-conn   بدنهٔ JSON: { url, method, headers?, body?, timeout? }
 //   پاسخ: { status, body }  (body متن یا JSON سرویس مقصد). خطا: { error }
 // این تابع فقط درخواست را بازفرست می‌کند و چیزی ذخیره نمی‌کند. رمزها را کلاینت در headers/url می‌گذارد (مثل فراخوانی مستقیم).
 // محافظت SSRF: فقط https؛ میزبان‌های محلی/خصوصی و نشانی پروژهٔ Supabase مسدودند؛ بدنه و زمان محدود است.
@@ -30,7 +30,8 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   if (req.method !== 'POST') return json(405, { error: 'method not allowed' });
   const raw = await req.text();
-  if (raw.length > 131072) return json(413, { error: 'payload too large' });
+  if (raw.length > 1048576) // گفتگوی دستیار هوشمند (1.120.0)
+    return json(413, { error: 'payload too large' });
   let spec: any;
   try { spec = JSON.parse(raw || '{}'); } catch { return json(400, { error: 'invalid JSON' }); }
   const method = String(spec.method || 'GET').toUpperCase();
@@ -52,7 +53,7 @@ Deno.serve(async (req: Request) => {
     if (!headers['content-type'] && !headers['Content-Type']) headers['content-type'] = 'application/json';
   }
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 30000);
+  const timer = setTimeout(() => ctl.abort(), Math.min(120000, Math.max(5000, Number(spec.timeout) || 30000)));
   (opt as any).signal = ctl.signal;
   try {
     const r = await fetch(target.toString(), opt);

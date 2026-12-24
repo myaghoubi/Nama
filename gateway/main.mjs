@@ -354,14 +354,14 @@ export async function createMain(env = process.env) {
     }
     if (name === 'fb-conn') {
       if (req.method !== 'POST') return json(res, 405, { error: 'method not allowed' });
-      let spec; try { spec = JSON.parse((await body.raw(131072)).toString('utf8') || '{}'); } catch { return json(res, 400, { error: 'invalid JSON' }); }
+      let spec; try { spec = JSON.parse((await body.raw(4194304)).toString('utf8') || '{}'); } catch { return json(res, 400, { error: 'invalid JSON' }); }
       const method = String(spec.method || 'GET').toUpperCase(); if (!/^(GET|POST|PUT|PATCH|DELETE|HEAD)$/.test(method)) return json(res, 400, { error: 'bad method' });
       let target; try { target = new URL(String(spec.url || '')); } catch { return json(res, 400, { error: 'bad url' }); }
       if (target.protocol !== 'https:') return json(res, 400, { error: 'only https is allowed' });
       const h = target.hostname.toLowerCase().replace(/^\[|\]$/g, ''), self = String(req.headers.host || '').split(':')[0].toLowerCase();
       if (!h || h === self || PRIVATE.some(re => re.test(h)) || (env.MAIN_PUBLIC_HOST && h === env.MAIN_PUBLIC_HOST.toLowerCase())) return json(res, 403, { error: 'host not allowed' });
       const headers = {}; if (spec.headers && typeof spec.headers === 'object') for (const [k, v] of Object.entries(spec.headers)) if (!BAD_HDR.test(k) && typeof v === 'string') headers[k] = v;
-      const opt = { method, headers, redirect: 'manual', signal: AbortSignal.timeout(30000) };
+      const opt = { method, headers, redirect: 'manual', signal: AbortSignal.timeout(Math.min(120000, Math.max(5000, Number(spec.timeout) || 30000))) };
       if (method !== 'GET' && method !== 'HEAD' && spec.body != null) { opt.body = typeof spec.body === 'string' ? spec.body : JSON.stringify(spec.body); if (!headers['content-type'] && !headers['Content-Type']) headers['content-type'] = 'application/json'; }
       try { const r = await fetch(target, opt), txt = await r.text(); let b = txt; try { b = txt ? JSON.parse(txt) : ''; } catch {} return json(res, 200, { status: r.status, body: b }); }
       catch (e) { return json(res, 502, { error: 'upstream fetch failed: ' + (e.name === 'TimeoutError' ? 'upstream timeout' : e.message) }); }
