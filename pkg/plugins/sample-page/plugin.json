@@ -1,0 +1,15 @@
+{
+  "format": "dbms-plugin",
+  "id": "sample-page",
+  "name": "نمای کلی فرم‌ها",
+  "version": "1.0.0",
+  "description": "یک صفحه در منو، دکمه در صفحهٔ رکوردها، نمودار قیفی و شمارش معکوس پورتال.",
+  "author": "نمونهٔ برنامه",
+  "icon": "layout-dashboard",
+  "minApp": "1.136.0",
+  "main": "main.js",
+  "settings": [
+    { "id": "limit", "label": "بیشترین تعداد فرم در صفحه", "type": "number", "def": 10 },
+    { "id": "notify", "label": "پس از ثبت هر رکورد پیام نشان بده", "type": "boolean", "def": false }
+  ]
+}

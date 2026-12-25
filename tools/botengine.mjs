@@ -9,7 +9,7 @@ export const hasAcorn = !!acorn;
 const ROOTS = ['startCase', 'taskSubmit', 'taskSuspend', 'taskOfferDecline', 'lockTake', 'lockHolder', 'lockInfo', 'timerDue', 'timerCase', 'slaDue', 'slaCase', 'groupResolve', 'parentCheck', 'cmRun', 'cmGet', 'cmAll', 'miCaseVars', 'miVars', 'parseCond', 'evalCond', 'userAtCap', 'caseLog', 'caseDead', 'caseNodeById', 'calcApply', 'calcText', 'varsPut', 'varIsCol'];
 const HOST = ['DB', 'Store', 'saveCase', 'getForm', 'recordsOf', 'setRecords', 'actorUser', 'taskNotify', 'setTimeout', 'fa', 'fmtDT', 'svcRun', 'appLog', 'notifyRecord', 'fieldCanRead', 'DEMO_QUIET'];
 const OPTIONAL = ['mlOnTask', 'mlRecord'];
-const JS = new Set('Object Array Math Date JSON Number String Boolean Map Set RegExp Error Promise Symbol isNaN isFinite parseInt parseFloat undefined NaN Infinity encodeURIComponent decodeURIComponent arguments Intl'.split(' '));
+const JS = new Set('Proxy Object Array Math Date JSON Number String Boolean Map Set RegExp Error Promise Symbol isNaN isFinite parseInt parseFloat undefined NaN Infinity encodeURIComponent decodeURIComponent arguments Intl'.split(' '));
 const isFn = n => /^(FunctionExpression|ArrowFunctionExpression|FunctionDeclaration)$/.test(n.type);
 function pat(p, out) { if (!p) return; if (p.type === 'Identifier') out.add(p.name); else if (p.type === 'ObjectPattern') p.properties.forEach(x => pat(x.value || x.argument, out)); else if (p.type === 'ArrayPattern') p.elements.forEach(x => pat(x, out)); else if (p.type === 'AssignmentPattern') pat(p.left, out); else if (p.type === 'RestElement') pat(p.argument, out); }
 const kids = n => Object.entries(n).filter(([k]) => k !== 'type').flatMap(([, v]) => Array.isArray(v) ? v : [v]).filter(v => v && typeof v.type === 'string');

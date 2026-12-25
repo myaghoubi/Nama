@@ -1,0 +1,12 @@
+{
+  "format": "dbms-plugin",
+  "id": "sample-fields",
+  "name": "فیلد امضا و کد ملی",
+  "version": "1.0.0",
+  "description": "دو نوع فیلد به جعبه‌ابزار طراحی فرم می‌افزاید: امضای دستی و کد ملی با بررسی رقم کنترل.",
+  "author": "نمونهٔ برنامه",
+  "icon": "pencil",
+  "minApp": "1.136.0",
+  "main": "main.js",
+  "styles": ["style.css"]
+}

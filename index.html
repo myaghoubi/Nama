@@ -51,7 +51,7 @@ try{var pw=G.call(localStorage,draw('fbo.wipe'));if(pw&&pw!==org){R.call(localSt
 if(SB){try{window.parent.__pwHook&&window.parent.__pwHook(window);}catch(e){}}
 })()</script>
 <script>(function(){try{var pc=localStorage.getItem("fbx.palcss");if(pc){var ps=document.createElement("style");ps.id="pal-css";ps.textContent=pc;document.head.appendChild(ps);}}catch(e){}})();</script>
-<script>(function(){try{var d=document.documentElement,k=localStorage.getItem("fbx.skin");if(k&&/^(horizon|dock|compact|float|paper|admin)$/.test(k))d.setAttribute("data-skin",k);else if(k&&/^c[a-z0-9]+$/.test(k)){var c=JSON.parse(localStorage.getItem("fbx.skincss")||"null");if(c&&c.k===k){var s=document.createElement("style");s.id="skin-custom";s.textContent=c.css;document.head.appendChild(s);d.setAttribute("data-skin",k);}}if(localStorage.getItem("fbx.lang")==="en"){d.lang="en";d.dir="ltr";d.className+=" i18n-wait";}}catch(e){}})();</script>
+<script>(function(){try{var d=document.documentElement,k=localStorage.getItem("fbx.skin");if(k&&/^(horizon|dock|compact|float|paper|admin)$/.test(k))d.setAttribute("data-skin",k);else if(k&&/^c[a-z0-9]+$/.test(k)){var c=JSON.parse(localStorage.getItem("fbx.skincss")||"null");if(c&&c.k===k){var s=document.createElement("style");s.id="skin-custom";s.textContent=c.css;document.head.appendChild(s);d.setAttribute("data-skin",k);}}var x=JSON.parse(localStorage.getItem("fbx.xlang")||"null");if(x&&/^[\w-]{2,20}$/.test(x.c)){d.lang=x.c;d.dir=x.r==="ltr"?"ltr":"rtl";if(x.r==="ltr")d.className+=" i18n-wait";}else if(localStorage.getItem("fbx.lang")==="en"){d.lang="en";d.dir="ltr";d.className+=" i18n-wait";}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
@@ -71,6 +71,7 @@ if(SB){try{window.parent.__pwHook&&window.parent.__pwHook(window);}catch(e){}}
 <script src="js/01-core.js"></script>
 <script src="js/02-fields.js"></script>
 <script src="js/02a-calc.js"></script>
+<script src="js/02b-geo.js"></script>
 <script src="js/03-shell.js"></script>
 <script src="js/04-delete.js"></script>
 <script src="js/05-history-skins.js"></script>
@@ -115,6 +116,7 @@ if(SB){try{window.parent.__pwHook&&window.parent.__pwHook(window);}catch(e){}}
 <script src="js/28b-portalref.js"></script>
 <script src="js/28c-portalopen.js"></script>
 <script src="js/29-procdebug.js"></script>
+<script src="js/31-plugins.js"></script>
   
 </body>
 </html>

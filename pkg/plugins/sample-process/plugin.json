@@ -1,0 +1,11 @@
+{
+  "format": "dbms-plugin",
+  "id": "sample-process",
+  "name": "کد پیگیری و یادداشت گام",
+  "version": "1.0.0",
+  "description": "کانکتور ساخت کد پیگیری، ابزار تازه در نمودار فرایند، پنل یادداشت برای هر گام و تابع فرمول vat.",
+  "author": "نمونهٔ برنامه",
+  "icon": "workflow",
+  "minApp": "1.136.0",
+  "main": "main.js"
+}

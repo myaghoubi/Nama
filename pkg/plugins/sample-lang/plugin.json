@@ -1,0 +1,13 @@
+{
+  "format": "dbms-plugin",
+  "id": "sample-lang",
+  "name": "العربية (نمونه)",
+  "version": "1.0.0",
+  "description": "منوها و دکمه‌های پرکاربرد برنامه به عربی. بقیهٔ متن‌ها فارسی می‌مانند.",
+  "author": "نمونهٔ برنامه",
+  "icon": "languages",
+  "minApp": "1.136.0",
+  "languages": [
+    { "code": "ar", "name": "العربية", "dir": "rtl", "digits": "arab", "file": "lang/ar.json" }
+  ]
+}

@@ -3,6 +3,8 @@
 برنامهٔ PWA فارسی: فرم‌ساز، گزارش و نمودار، کاربران و نقش‌ها، فرآیند، اتصال به بله و تلگرام.
 
 > **برنامه‌نویسان:** معماری، مدل داده، بخش‌ها و توابع برنامه در [`docs/DEVELOPER.md`](docs/DEVELOPER.md) شرح داده شده است.
+>
+> **نقشهٔ راه:** [`docs/ROADMAP.md`](docs/ROADMAP.md) · **ساخت بسته با هوش مصنوعی:** [`docs/AI-PACKAGE-GUIDE.md`](docs/AI-PACKAGE-GUIDE.md) · **ساخت افزونه:** [`pkg/plugins/GUIDE.md`](pkg/plugins/GUIDE.md)
 
 ## مدیریت نسخه
 
