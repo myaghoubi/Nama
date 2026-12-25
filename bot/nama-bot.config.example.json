@@ -1,0 +1,60 @@
+{
+  "supabase": {
+    "url": "https://xxxx.supabase.co",
+    "serviceKey": "",
+    "proxy": ""
+  },
+  "dataDir": "./data",
+  "port": 8080,
+  "cacheSec": 60,
+  "log": {
+    "db": true,
+    "sqlMax": 300,
+    "color": "auto"
+  },
+  "proxy": "",
+  "dbProxy": "",
+  "dbProxyBypass": [],
+  "timers": {
+    "enabled": true,
+    "graceSec": 90,
+    "everySec": 60
+  },
+  "gateway": {
+    "enabled": true,
+    "secret": "",
+    "port": 8787,
+    "allowSqlite": false,
+    "sql": "strict",
+    "allowedDbHosts": [
+      "127.0.0.1"
+    ],
+    "anonKey": "",
+    "tls": {
+      "cert": "",
+      "key": "",
+      "pfx": "",
+      "passphrase": ""
+    },
+    "push": {
+      "enabled": true,
+      "heartbeatSec": 25,
+      "debounceMs": 250,
+      "maxClients": 2000
+    }
+  },
+  "tenants": [
+    {
+      "name": "acme",
+      "org": "acme",
+      "title": "سازمان نمونه",
+      "telegram": {
+        "token": "",
+        "proxy": ""
+      },
+      "bale": {
+        "token": ""
+      }
+    }
+  ]
+}

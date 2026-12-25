@@ -246,7 +246,7 @@ html body.locked #app{margin-right:0!important}
 .org-page .card h2{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.org-acct{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .org-tabs{margin-bottom:8px}.org-tabs .fl-tab{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.org-tabs svg{width:16px;height:16px}.org-page>.org-acct{margin-bottom:12px}.org-login>summary{cursor:pointer;font-weight:600}
 .org-pickrow{display:flex;align-items:center;gap:8px;margin:0 0 12px}.org-pickrow select{flex:1;max-width:460px}.org-devhead{align-items:center;margin:0 0 10px}.org-devhead .chk{margin:0}.org-qrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;align-items:start}.org-qrs>.card{margin:0;min-width:0}
-.org-rtbl .org-rn{vertical-align:top}.org-rtbl tbody{border-top:2px solid var(--line)}.org-rsum td{font-weight:700;background:color-mix(in srgb,var(--pri) 7%,transparent)}.org-gn{display:inline-flex;align-items:center;gap:6px}.org-gn .brand-logo{width:22px;height:22px;border-radius:5px}.org-report .org-charts{margin-top:14px}.org-sbr{display:grid;grid-template-columns:minmax(60px,30%) 1fr auto;gap:8px;align-items:center;margin:6px 0}.org-sbt{display:flex;gap:2px;height:18px}.org-sbt i{border-radius:2px}
+.org-rtbl .org-rn{vertical-align:top}.org-rtbl tbody{border-top:2px solid var(--line)}.org-rsum td{font-weight:700;background:color-mix(in srgb,var(--pri) 7%,transparent)}.org-gn{display:inline-flex;align-items:center;gap:6px}.org-gn .brand-logo{width:22px;height:22px;border-radius:5px}.org-report .org-charts{margin-top:14px}.live-row{margin:4px 0}.live-url{width:100%}.live-set{margin-top:8px}.net-chip.live .dot{box-shadow:0 0 0 3px color-mix(in srgb,#22c55e 35%,transparent)}.org-main{border-color:var(--pri);margin-bottom:12px}.org-main-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.org-main-h .btn-row{margin:0}.org-main-kv{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px}.org-pgs:empty{display:none}.org-sbr{display:grid;grid-template-columns:minmax(60px,30%) 1fr auto;gap:8px;align-items:center;margin:6px 0}.org-sbt{display:flex;gap:2px;height:18px}.org-sbt i{border-radius:2px}
 .org-kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:8px 0}.org-kv>*{justify-self:start}.org-kv code{word-break:break-all}
 .org-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px}.org-kpi{border:1px solid var(--line);border-radius:10px;padding:8px 12px}.org-kpi b{font-size:1.3em;display:block}
 .org-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:12px}.org-chart{min-width:0}.org-chart h3{font-size:.95em;margin:0 0 6px}
@@ -1876,6 +1876,8 @@ body.pdbg-on{overflow:hidden}
 .maindb-msg{margin:6px 0;min-height:1.2em;word-break:break-word}.maindb-msg.ok{color:#15803d}.maindb-msg.err{color:var(--danger,#b91c1c)}
 .maindb-linkin{width:100%;margin:6px 0}.maindb-qr{display:flex;justify-content:center;margin-top:8px}
 /* پیش‌نمایش SVG درون‌صفحه‌ای مدل فرایند با فونت برنامه (1.97.0) */
+.pl-foot{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:10px}.pl-acts{margin:0;flex-wrap:nowrap;min-width:0;overflow-x:auto}.pl-acts .btn{flex:none;white-space:nowrap}.pl-info{margin:0;text-align:end;white-space:nowrap}
+@media(max-width:760px){.pl-foot{flex-direction:column-reverse;align-items:stretch}.pl-acts{gap:5px}.pl-acts .btn{padding:7px 9px;font-size:12.5px}.pl-acts .btn svg{display:none}}
 .bp-svgi{display:block}.bp-svgi svg{width:100%;height:100%;display:block}.bp-svgi.bp-prev{padding:4px;box-sizing:border-box}
 .pv-svg .bp-svgi svg,.pg-proc-svg svg{height:auto;max-height:70vh}
 .bp-svgi text,.bp-svgi tspan{font-family:var(--font,"Vazirmatn Local",Vazirmatn,Tahoma,"Segoe UI",system-ui,sans-serif)!important}
@@ -1892,6 +1894,11 @@ body.pdbg-on{overflow:hidden}
 .pg-hasbg:has(.pg-sh),.pg-hasbg:has(.pg-nb-sub){overflow:visible}.pg-hasbg:has(.pg-nb-sub){z-index:5}
 /* محتوای رنگ‌دار: همهٔ لایه‌های درونی بی‌رنگ، جز کنترل‌ها، نشان‌ها، زیرمنوها، رنگ‌های خود متن (style) و محتواهای تودرتو با تنظیم خودشان */
 .pg-clear{background-color:transparent!important}
+/* رنگ متن محتوا (1.135.0): --fg0/--muted0 رنگ‌های تم‌اند تا کنترل‌ها و زیرمنوهای درون محتوای رنگی خوانا بمانند */
+:root{--fg0:var(--fg);--muted0:var(--muted)}
+.pg-fg.pg-fg{--fg:var(--pg-fg);--muted:color-mix(in srgb,var(--pg-fg) 72%,transparent);color:var(--pg-fg)!important}
+.pg-fg *:not(.pg-fg,.muted,.btn,.btn *,button,button *,input,select,option,textarea,mark,.err,.pg-nb-sub,.pg-nb-sub *,.tox,.tox *,.leaflet-container *,svg *,[class*=badge],[class*=chip],[class*=pill],[style*="color:"]){color:inherit!important}
+.pg-fg :is(.btn,input,select,textarea,.pg-nb-sub,.tox,.leaflet-container){--fg:var(--fg0);--muted:var(--muted0)}
 :is(.pg-blk,.dcard,.dc-it,.pg-dprev,.fd-inline,.dc-prev).pg-clear *:not(button,.btn,input,select,textarea,option,mark,img,canvas,svg,svg *,video,iframe,progress,.on,.pg-bgl,.pg-nb-sub,.pg-nb-sub *,.pg-navbar.open .pg-nb-menu,[class*=badge],[class*=chip],[class*=pill],[class*=swatch],[class*=dot],.leaflet-container *,.tox,.tox *,[style*=background],.flt-fill,.flt-track,.dc-img),
 .pg-clear:not(.pg-blk,.dcard,.dc-it,.pg-dprev,.fd-inline,.dc-prev) *:not(.pg-blk,.pg-blk *,.dcard,.dcard *,.pg-inbox *,.fd-blk,.fd-blk *,button,.btn,input,select,textarea,.on,.pg-bgl,.pg-hasbg,[class*=badge],[style*=background]){background-color:transparent!important}
 .pg-clear .pg-embed-box,.pg-clear .pg-recs-grid>.dcard:not(.pg-hasbg){box-shadow:none}
@@ -1900,7 +1907,7 @@ body.pdbg-on{overflow:hidden}
 .pg-bgdlg{display:flex;flex-direction:column;gap:8px;min-width:min(86vw,440px)}
 .pg-bg-row{display:grid!important;grid-template-columns:120px 1fr auto;gap:8px;align-items:center}.pg-bg-row>span:first-child{font-size:.9rem}
 .pg-bg-imgrow{grid-template-columns:120px auto 1fr}.pg-bg-imgrow .btn-row{margin:0}
-.pg-bg-cwrap{display:inline-flex;gap:8px;align-items:center}.pg-bg-color{width:56px;height:32px;padding:2px}
+.pg-bg-cwrap{display:inline-flex;gap:8px;align-items:center}:is(.pg-bg-color,.pg-fg-color){width:56px;height:32px;padding:2px}
 .pg-bg-thumb{width:72px;height:48px;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--soft)}.pg-bg-thumb img{width:100%;height:100%;object-fit:cover}
 .pg-bg-val{min-width:52px;text-align:center;font-size:.85rem;color:var(--muted)}
 .pg-bg-pv{min-height:130px;border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -2046,3 +2053,16 @@ body.pdbg-on{overflow:hidden}
 .sys-del-opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
 .sys-del-opt input{flex:none;width:18px;height:18px;margin:3px 0 0;accent-color:var(--pri)}
 .sys-del-opt:has(input:checked){border-color:var(--pri);background:var(--soft)}.sys-del-opt:has(input:disabled){opacity:.5}
+
+/* فیلد محاسبه‌ای و چند منبع دریافت مقدار (1.131.0) */
+.calc-field .calc-val{display:block;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--soft);font-weight:600;min-height:1.6em;overflow-wrap:anywhere}
+.calc-field .ro-tag{font-size:11px;color:var(--muted);margin-inline-start:6px;border:1px solid var(--line);border-radius:99px;padding:0 6px;font-weight:400}
+.chk[hidden]{display:none}
+.calc-ed .calc-src{width:100%;margin-top:6px}.calc-ed .btn-row select{flex:1;min-width:0}.calc-msg{margin-top:4px;color:var(--ok,#15803d)}.calc-msg.bad{color:var(--danger,#dc2626)}
+.calc-test{margin:4px 0 10px}.calc-in{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:6px 0}.calc-in label{display:block;font-size:12px}.calc-in input{width:100%}
+.dxf-item+.dxf-item{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+
+/* خانه‌های کشیدنی درون زیرفرم/Lookup در اجرای آزمایشی (1.132.0) */
+.pdbg-jd{cursor:grab;border:1px dashed transparent;border-radius:6px;padding:0 3px}
+.pdbg-jd:hover:not(:has(.pdbg-jd:hover)){border-color:var(--pri);background:color-mix(in srgb,var(--pri) 8%,transparent)}
+.pdbg-jd:active{cursor:grabbing}
