@@ -42,7 +42,7 @@ window.orgSetRaw=function(id,k,v){var q=pid(id);P.call(localStorage,(q?'o~'+q+'~
 window.orgMarkWipe=function(id){P.call(localStorage,draw('fbo.wipe'),id);};
 /* حذف کامل داده‌های یک سازمان از این دستگاه (نه سازمان فعال)؛ wipeRaw: شناسهٔ فیزیکی (برای پاک‌سازی فضاهای آزمون از برنامهٔ اصلی) */
 function wipeP(q){var p='o~'+q+'~';[localStorage,sessionStorage].forEach(function(st){var ks=[],n=L.call(st);for(var i=0;i<n;i++){var k=K.call(st,i);if(k&&k.indexOf(p)===0)ks.push(k);}ks.forEach(function(k){R.call(st,k);});});
-  return Promise.all(['fbdata','fbtrash','fbfiles','fblog','fbsec'].map(function(n){return new Promise(function(ok){try{var r=D0.call(indexedDB,n+'@'+q);r.onsuccess=r.onerror=r.onblocked=function(){ok();};}catch(e){ok();}});}));}
+  return Promise.all(['fbdata','fbtrash','fbfiles','fblog','fbsec','fbface'].map(function(n){return new Promise(function(ok){try{var r=D0.call(indexedDB,n+'@'+q);r.onsuccess=r.onerror=r.onblocked=function(){ok();};}catch(e){ok();}});}));}
 window.orgWipe=function(id){if(!id||id===org)return Promise.resolve();return wipeP(pid(id));};
 if(!SB)window.orgWipeRaw=function(q){if(!/^zt[a-z0-9]{1,20}$/.test(q))return Promise.resolve();
   var a=[];for(var i=0,n=L.call(localStorage);i<n;i++){var k=K.call(localStorage,i);var m=k&&k.match(/^o~(zt[a-z0-9]+(?:-[a-z0-9_-]+)?)~/);if(m&&(m[1]===q||m[1].indexOf(q+'-')===0)&&a.indexOf(m[1])<0)a.push(m[1]);}
@@ -88,6 +88,7 @@ if(SB){try{window.parent.__pwHook&&window.parent.__pwHook(window);}catch(e){}}
 <script src="js/07a-repmap.js"></script>
 <script src="js/07b-repdrill.js"></script>
 <script src="js/08-links-domains-users.js"></script>
+<script src="js/08a-posthist.js"></script>
 <script src="js/09-process.js"></script>
 <script src="js/09a-procopts.js"></script>
 <script src="js/10-engine-packages.js"></script>
@@ -116,6 +117,7 @@ if(SB){try{window.parent.__pwHook&&window.parent.__pwHook(window);}catch(e){}}
 <script src="js/22-access.js"></script>
 <script src="js/23-botdesk.js"></script>
 <script src="js/24-profile.js"></script>
+<script src="js/24a-face.js"></script>
 <script src="js/25-license.js"></script>
 <script src="js/ig.js"></script>
 <script src="js/26-guard.js"></script>

@@ -2198,3 +2198,17 @@ body.pdbg-on{overflow:hidden}
 .pg-note{display:flex;align-items:center;gap:10px;padding:8px 16px;font-size:14px;background:#e3edff;color:#143a7b}.pg-note span{white-space:pre-line}.pg-note-ok{background:#def5e5;color:#125229}.pg-note-warn{background:#ffecd1;color:#6d3b00}.pg-note .icon-btn{color:inherit}.pg-note svg{flex:none}
 .pg-topbtn{position:fixed;z-index:890;inset-inline-start:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}.pg-topbtn[hidden]{display:none}
 .pg-closed{align-items:center;text-align:center;padding-top:18vh}.pg-closed svg.lucide{width:44px;height:44px;opacity:.6}.pg-closed p{font-size:17px;white-space:pre-line}.pg-closednote{max-width:1100px;margin:10px auto}
+
+/* 1.154.0 مدیریت و سوابق */
+.ph-page{padding-bottom:40px}.ph-bar{align-items:center;justify-content:space-between;margin:10px 0}
+.badge.ph-add,.badge.ph-tnow{background:#def5e5;color:#125229}.badge.ph-del{background:#fee2e2;color:#8f1d1d}.badge.ph-chg{background:#ffecd1;color:#6d3b00}.badge.ph-ren,.badge.ph-tend{background:#e5e7eb;color:#374151}
+
+/* 1.155.0 ورود با چهره */
+.face-cam{position:relative;width:min(100%,320px);aspect-ratio:4/3;margin:0 auto;border-radius:14px;overflow:hidden;background:#111;border:3px solid var(--line);transition:border-color .15s}.face-cam[data-st=ok]{border-color:#16a34a}
+.face-cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}.face-oval{position:absolute;inset:7% 27%;border:2px dashed rgba(255,255,255,.85);border-radius:50%;box-shadow:0 0 0 400px rgba(0,0,0,.35);pointer-events:none}
+.face-say{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:17px;margin:12px 0 4px;text-align:center}.face-hint{text-align:center;min-height:1.8em;margin:0}
+.face-dots{display:flex;justify-content:center;gap:8px;margin-top:10px}.face-dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.face-dots i.on{background:var(--pri)}.face-dots i.ok{background:#16a34a}
+.face-login{margin-top:12px;text-align:center}.face-login .face-msg{font-weight:600;margin:10px 0 4px}.face-login .face-notice{margin:0 0 8px}.face-en .btn-row{justify-content:center}
+.face-fails{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));margin-top:10px}.card.face-fcard{display:flex;gap:12px;align-items:flex-start;margin:0;padding:10px}.face-fcard img,.face-noimg{width:96px;height:96px;border-radius:10px;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--soft)}
+.face-people .btn-row{align-items:center}
+.face-skip[hidden]{display:none}
