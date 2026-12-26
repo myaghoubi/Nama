@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 let acorn; for (const p of ['acorn', '/opt/npm-tools/node_modules/acorn', ...(process.env.NODE_PATH || '').split(':').filter(Boolean).map(x => x + '/acorn')]) { try { acorn = require(p); break; } catch {} }
 export const hasAcorn = !!acorn;
-const ROOTS = ['startCase', 'taskSubmit', 'taskSuspend', 'taskOfferDecline', 'lockTake', 'lockHolder', 'lockInfo', 'timerDue', 'timerCase', 'slaDue', 'slaCase', 'groupResolve', 'parentCheck', 'cmRun', 'cmGet', 'cmAll', 'miCaseVars', 'miVars', 'parseCond', 'evalCond', 'userAtCap', 'caseLog', 'caseDead', 'caseNodeById', 'calcApply', 'calcText', 'varsPut', 'varIsCol'];
+const ROOTS = ['startCase', 'procSchedNext', 'procSchedStart', 'prefillOf', 'taskSubmit', 'taskSuspend', 'taskOfferDecline', 'lockTake', 'lockHolder', 'lockInfo', 'timerDue', 'timerCase', 'slaDue', 'slaCase', 'groupResolve', 'parentCheck', 'cmRun', 'cmGet', 'cmAll', 'miCaseVars', 'miVars', 'parseCond', 'evalCond', 'userAtCap', 'caseLog', 'caseDead', 'caseNodeById', 'calcApply', 'calcText', 'varsPut', 'varIsCol'];
 const HOST = ['DB', 'Store', 'saveCase', 'getForm', 'recordsOf', 'setRecords', 'actorUser', 'taskNotify', 'setTimeout', 'fa', 'fmtDT', 'svcRun', 'appLog', 'notifyRecord', 'fieldCanRead', 'DEMO_QUIET'];
 const OPTIONAL = ['mlOnTask', 'mlRecord'];
 const JS = new Set('Proxy Object Array Math Date JSON Number String Boolean Map Set RegExp Error Promise Symbol isNaN isFinite parseInt parseFloat undefined NaN Infinity encodeURIComponent decodeURIComponent arguments Intl'.split(' '));

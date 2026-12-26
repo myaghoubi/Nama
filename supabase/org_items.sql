@@ -253,7 +253,7 @@ create or replace function public.fb_org_may(perms text[], c text, del boolean) 
     when c in ('users','roles') then false
     when c in ('records','cases') then (not del) or perms && array['records','forms','process','settings']
     when c in ('forms','domains','syscustom','sysmenus') then perms && array['forms','settings']
-    when c in ('filters','cards','reports') then perms && array['forms','reports','settings']
+    when c in ('filters','cards','prints','reports') then perms && array['forms','reports','settings']
     when c = 'processes' then perms && array['process','settings']
     else 'settings'=any(perms) end $$;
 
