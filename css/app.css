@@ -2212,3 +2212,9 @@ body.pdbg-on{overflow:hidden}
 .face-fails{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));margin-top:10px}.card.face-fcard{display:flex;gap:12px;align-items:flex-start;margin:0;padding:10px}.face-fcard img,.face-noimg{width:96px;height:96px;border-radius:10px;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--soft)}
 .face-people .btn-row{align-items:center}
 .face-skip[hidden]{display:none}
+
+/* 1.156.0 اسلایدر تصاویر در کارت */
+.dc-slides{position:relative;min-width:0;width:100%}.dc-slides .dc-get{position:absolute;inset-block-end:10px;inset-inline-start:10px;z-index:12}.dc-slides .swiper-slide.dc-wait{background:var(--soft)}
+.dc-slides .pg-slider:not(.pg-sw-fixed) .dc-wait img{min-height:120px}.dc-slides.dc-nosw .swiper-wrapper{overflow-x:auto;scroll-snap-type:x mandatory}.dc-slides.dc-nosw .swiper-slide{flex:0 0 100%;scroll-snap-align:start}.dc-img.dc-slph{min-height:90px;aspect-ratio:16/7}
+.dc-slides .swiper-button-next,.dc-slides .swiper-button-prev{filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.dc-slides .dc-get[hidden]{display:none}.dc-slides .pg-slider{--swiper-pagination-bullet-inactive-color:#fff;--swiper-pagination-bullet-inactive-opacity:.65}
