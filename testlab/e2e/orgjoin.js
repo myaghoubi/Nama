@@ -42,20 +42,22 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
    await pg.addInitScript(u=>{window.__DIRURL=u;},base);await pg.goto(base+'/');await boot(pg);
    await pg.evaluate(u=>{DIR.url=u;DIR.anon='k';DB.set('auth',{on:false});},base);return pg;};
  const A=await dev();
- await A.evaluate(()=>{localStorage.setItem('fb.sample','1');location.hash='#/org';});await A.waitForSelector('.org-page input[type=email]');
+ await A.evaluate(()=>{localStorage.setItem('fb.sample','1');location.hash='#/org/list';});await A.waitForSelector('.org-page input[type=email]');
  await A.fill('.org-page input[type=email]','boss@x.org');await A.fill('.org-page input[type=password]','pw');await A.click('.org-page .btn.primary');
- await A.waitForSelector('.org-new');ok(await A.isVisible('text=مدیر کل سامانه'),'super admin signs in to main DB');
+ await A.waitForSelector('button:has-text("سازمان جدید")');await A.click('button:has-text("سازمان جدید")');await A.waitForSelector('.org-new');ok(await A.locator('.org-acct .badge:has-text("مدیر کل سامانه")').count()===1,'super admin signs in to main DB');
  const inp=await A.$$('.org-new input');await inp[0].fill('acme');await inp[1].fill('شرکت آکمه');await inp[2].fill('boss@x.org');
  const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVQI12P8z8DAwMDAxMDAwMDAAAANBQEBnZUB5gAAAABJRU5ErkJggg==','base64');
  const [fc]=await Promise.all([A.waitForEvent('filechooser'),A.click('text=انتخاب لوگو')]);await fc.setFiles({name:'logo.png',mimeType:'image/png',buffer:PNG});await A.waitForTimeout(500);
- await A.click('text=ساختن سازمان');await A.waitForSelector('.org-qr svg',{timeout:10000});
+ await A.click('dialog[open] .dlg-foot .btn.primary');await A.waitForSelector('.org-list .tabulator-row:has-text("آکمه")',{timeout:10000});
+ const tab=async t=>{await A.evaluate(t=>{location.hash='#/x';location.hash='#/org/'+t;},t);await A.waitForTimeout(500);};
+ await tab('qr');await A.waitForSelector('.org-qr svg',{timeout:10000});
  ok(/^data:image\/(webp|png);base64,/.test(ORGS.get('acme').logo||''),'logo picked at org creation (resized data URL)');
  const link=await A.inputValue('.jd-wrap input[readonly]');console.log(link);
  ok(/#\/join\?o=acme&t=\d+&s=[0-9a-f]{64}$/.test(link)&&ORGS.has('acme'),'org created and signed join barcode shown');
- await A.evaluate(()=>viewOrg());await A.waitForSelector('.org-report .org-kpis',{timeout:10000});await A.waitForTimeout(600);
+ await tab('report');await A.waitForSelector('.org-report .org-kpis',{timeout:10000});await A.waitForTimeout(600);
  const rp=await A.evaluate(()=>{const r=document.querySelector('.org-report');return {last:document.querySelector('.org-page').lastElementChild.contains(r)||r===[...document.querySelectorAll('.org-page .card')].pop(),
    charts:r.querySelectorAll('.org-chart').length,canv:r.querySelectorAll('canvas,svg').length,rows:[...r.querySelectorAll('tbody tr')].map(t=>t.innerText.replace(/\s+/g,' '))};});console.log(JSON.stringify(rp));
- ok(rp.last&&rp.charts===4&&rp.canv>=4&&rp.rows.length===1&&/آکمه/.test(rp.rows[0])&&/پایگاه مشترک/.test(rp.rows[0])&&/۲۰|20/.test(rp.rows[0]),'super admin: graphical report of all orgs (DB location, users, data size) at the end of the org page');
+ ok(rp.last&&rp.charts===4&&rp.canv>=4&&rp.rows.length===1&&/آکمه/.test(rp.rows[0])&&/پایگاه مشترک/.test(rp.rows[0])&&/۲۰|20/.test(rp.rows[0]),'super admin: graphical report of all orgs (DB location, users, data size) in the report tab');
  if(SH){await A.evaluate(()=>{document.body.classList.remove('drawer-open');document.querySelector('.org-report').scrollIntoView();});await A.locator('.org-report').screenshot({path:SH+'/org-report.png'});}
  if(SH)await A.screenshot({path:SH+'/org-admin.png',fullPage:true});
 
@@ -92,7 +94,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  const bad=await B.evaluate(async l=>{const p=orgParseJoin(l);const r=[];for(const q of [{...p,s:'0'.repeat(64)},{...p,t:p.t-700}]){try{await orgEnroll(q);r.push('ok');}catch(e){r.push(e.message);}}return r;},link);
  console.log(bad);ok(/بارکد معتبر نیست/.test(bad[0])&&bad[1]!=='ok','forged or expired barcode rejected');
  // مدیر: تغییر محل پایگاه به Supabase اختصاصی (کلید service_role رد می‌شود)
- await A.evaluate(()=>viewOrg());await A.waitForSelector('text=محل پایگاه دادهٔ سازمان');
+ await tab('db');await A.waitForSelector('text=محل پایگاه دادهٔ سازمان');
  const dc='.card:has-text("محل پایگاه دادهٔ سازمان")';
  await A.selectOption(dc+' select','supabase');await A.fill(dc+' input[type=url]','https://own.supabase.co');await A.fill(dc+' input[type=text] >> nth=0','sb_secret_abc');
  await A.click(dc+' >> text=ذخیرهٔ محل پایگاه');ok(/service_role/.test(await A.textContent(dc+' .err'))&&ORGS.get('acme').db.kind==='shared','service_role / secret key refused');
@@ -102,7 +104,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  if(SH){await A.evaluate(()=>closeDrawer());await A.locator('.org-page').screenshot({path:SH+'/org-admin2.png'});}
  ORGS.get('acme').db={kind:'shared'};
  // مدیر سازمان نام و لوگو را ویرایش می‌کند؛ دستگاه عضو با بررسی بعدی می‌گیرد
- await A.evaluate(()=>viewOrg());await A.waitForSelector('text=ذخیرهٔ نام');
+ await tab('info');await A.waitForSelector('text=ذخیرهٔ نام');
  await A.fill('.field:has-text("نام سازمان (در محیط") input','آکمهٔ نو');await A.click('text=ذخیرهٔ نام');await A.waitForTimeout(600);
  await A.evaluate(()=>viewOrg());await A.waitForSelector('text=حذف لوگو');await A.click('text=حذف لوگو');await A.waitForTimeout(600);
  ok(ORGS.get('acme').name==='آکمهٔ نو'&&!ORGS.get('acme').logo,'org admin edits org name and removes logo');
@@ -110,8 +112,8 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  ok(br.n==='آکمهٔ نو'&&br.l==='','member device picks up the new name/logo');
  ORGS.get('acme').name='شرکت آکمه';
  // مدیر: فهرست دستگاه‌ها و باطل کردن
- await A.evaluate(()=>viewOrg());await A.waitForSelector('text=گوشی علی');
- A.on('dialog',d=>d.accept());await A.click('tr:has-text("گوشی علی") >> text=باطل کردن');await A.waitForSelector('text=باطل‌شده');
+ await tab('devices');await A.waitForSelector('.tabulator-row:has-text("گوشی علی")');
+ A.on('dialog',d=>d.accept());await A.click('.tabulator-row:has-text("گوشی علی") .dev-revoke');await A.waitForSelector('.org-devhead .dev-purge');
  ok([...DEV.values()][0].revoked_at,'org admin revokes device');
  await B.reload();await boot(B);await B.evaluate(u=>{DIR.url=u;},base);await B.evaluate(()=>orgCheck());await B.evaluate(()=>route());
  await B.waitForSelector('.org-bar .err');

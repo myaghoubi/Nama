@@ -9,7 +9,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  await pg.evaluate(()=>{const f={id:'fx',title:'درخواست‌ها',fields:[{id:'k',label:'نوع',type:'select',options:['الف','ب','ج']},{id:'n',label:'مبلغ',type:'number'}]};Store.forms=[...Store.forms,f];
    const R=Store.records,now=Date.now(),D=864e5;R.fx=[];const ks=['الف','الف','الف','ب','ب','ج'];
    ks.forEach((k,i)=>R.fx.push({id:'r'+i,createdAt:now-(i<3?5:i<5?60:400)*D,data:{k,n:(i+1)*10}}));Store.records=R;
-   DB.set('reports',[{...rbNew(),id:'rp1',title:'بر اساس نوع',base:'fx',dims:[{col:'t0.k',bucket:''}],chart:'bar'},{...rbNew(),id:'rp2',title:'جدول',base:'fx',dims:[{col:'t0.k',bucket:''}],chart:'table'}]);
+   DB.set('reports',[{...rbNew(),id:'rp1',title:'بر اساس نوع',base:'fx',dims:[{col:'t0.k',bucket:''}],chart:'bar',drill:{app:true}},{...rbNew(),id:'rp2',title:'جدول',base:'fx',dims:[{col:'t0.k',bucket:''}],chart:'table'}]);
    localStorage.removeItem('fbx.rbrange');location.hash='#/reports';});
  await pg.waitForTimeout(1500);
  const vals=()=>pg.evaluate(()=>{const c=document.querySelector('[data-rid="rp1"] .cjs')._chart;return Object.fromEntries(c.data.labels.map((l,i)=>[toEn(String(l)),c.data.datasets[0].data[i]]));});

@@ -85,7 +85,7 @@ const boot=async pg=>{await pg.waitForFunction(()=>typeof KV_READY!=='undefined'
  // ۶) صفحهٔ مدیریت سازمان (دستگاه مدیر): «اسکن بارکد دستگاه» ⇒ بارکد درخواست دستگاه بدون دوربین ⇒ تأیید عضویت
  const B2=await launch(vid.req);
  {const pg=await newPg(B2);
-  await pg.evaluate(()=>{DB.set('auth',{on:false});orgPut({id:'acme',name:'شرکت آزمون',dev:'dv1',tok:'tk1'});ORG_ID='acme';location.hash='#/org';});await pg.waitForTimeout(800);
+  await pg.evaluate(()=>{DB.set('auth',{on:false});orgPut({id:'acme',name:'شرکت آزمون',dev:'dv1',tok:'tk1'});ORG_ID='acme';location.hash='#/org/qr';});await pg.waitForTimeout(800);
   const btn=await pg.waitForSelector('text=اسکن بارکد دستگاه',{timeout:10000}).catch(()=>null);
   ok(!!btn,'صفحهٔ مدیریت سازمان: دکمهٔ «اسکن بارکد دستگاه» هست');
   if(btn){await btn.click();await pg.waitForSelector('dialog.scan-dlg[data-engine]',{timeout:15000});await pg.screenshot({path:path.join(SHOTS,'scan-org.png')});

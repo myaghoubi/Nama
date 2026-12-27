@@ -30,7 +30,7 @@ o.writestr('mydock/skin.json',json.dumps(m,ensure_ascii=False));o.writestr('mydo
  await install(z2);await install(z2);
  cs=await pg.evaluate(()=>skinCustom().map(x=>x.n));console.log(cs);ok(cs.join('|')===(LANG==='fa'?'داک من|داک من (۲)|داک من (۳)':'داک من|داک من (2)|داک من (3)'),'same-name installs get new names');
  // activate first custom
- await pg.evaluate(()=>[...document.querySelectorAll('.skin-opt')].find(o=>o.textContent.startsWith('داک من')).click());await pg.waitForTimeout(400);
+ await pg.evaluate(()=>[...document.querySelectorAll('.skin-opt')].find(o=>o.textContent.startsWith('داک من')).click());await pg.waitForTimeout(400);await pg.waitForFunction(()=>Math.round(document.querySelector('#drawer').getBoundingClientRect().width)===96,null,{timeout:8000}).catch(()=>{});
  const act=await pg.evaluate(()=>({ds:document.documentElement.dataset.skin,pri:getComputedStyle(document.documentElement).getPropertyValue('--pri').trim(),rail:document.querySelector('#drawer').getBoundingClientRect().width,style:!!document.getElementById('skin-custom')}));
  console.log(act);ok(act.ds.startsWith('c')&&act.pri==='#e11d48'&&Math.round(act.rail)===96&&act.style,'custom skin applies colors + dock layout');
  await pg.reload();const early=await pg.evaluate(()=>({ds:document.documentElement.dataset.skin,style:!!document.getElementById('skin-custom'),pri:getComputedStyle(document.documentElement).getPropertyValue('--pri').trim()}));

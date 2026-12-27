@@ -13,7 +13,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
    DB.set('auth',{on:true});setSession('ua');});
  await pg.evaluate(()=>{location.hash='#/users/rprof';});await pg.waitForTimeout(700);
  const tabs=await pg.$$eval('.us-tabs .fl-tab',a=>a.map(x=>x.textContent.replace(/\s*\(.*\)$/,'')));console.log(tabs.join(' | '));
- ok(tabs[2]==='پروفایل نقش'&&tabs[1]==='نقش‌ها'&&tabs[5]==='پروفایل کاربر'&&tabs[4]==='جایگاه سازمانی کاربر','tabs: «role profile» after «roles», «user profile» after «user positions»');
+ ok(tabs[2]==='پروفایل نقش'&&tabs[1]==='نقش‌ها'&&tabs[4]==='پروفایل کاربر'&&tabs[3]==='نقش کاربر در جایگاه سازمانی','tabs: «role profile» after «roles», «user profile» after «user positions»');
  await pg.fill('.rp-q','کارشناس آزمون');await pg.waitForTimeout(150);
  ok(await pg.locator('.ua-items .ua-item').count()===1,'role search filters the list');
  await pg.click('.ua-items .ua-item');await pg.waitForTimeout(150);

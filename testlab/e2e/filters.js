@@ -55,7 +55,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  await pg.evaluate(()=>{const [a,b]=document.querySelectorAll('.flt-prev .flt-slider input[type=range]');a.value=350;a.focus();a.dispatchEvent(new Event('input'));});
  ok(await pg.evaluate(()=>{const [a,b]=document.querySelectorAll('.flt-prev .flt-slider input[type=range]');return Number(a.value)<=Number(b.value);}),'handles cannot cross');
  // عنوان نمایشی و ذخیره
- await pg.locator('.flt-item').nth(0).locator('.flt-row input[type=text]').fill('بازهٔ مبلغ (ریال)');
+ await pg.locator('.flt-item').nth(0).locator('.flt-row input[type=text]:not(.flt-qp)').fill('بازهٔ مبلغ (ریال)');
  if(SH)await pg.screenshot({path:SH+'/filters-edit.png',fullPage:true});
  await pg.click('text=ذخیرهٔ فیلتر');await pg.waitForSelector('.flt-card');
  const saved=await pg.evaluate(()=>{const f=DB.get('filters',[])[0];return {n:f.name,src:f.src,k:f.items.map(i=>i.key+':'+i.ctl).join(),lbl:f.items[0].label,sys:'sys' in f};});console.log(JSON.stringify(saved));

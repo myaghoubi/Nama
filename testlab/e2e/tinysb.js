@@ -10,9 +10,9 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(String(e)));pg.on('dialog',d=>d.accept());
  await pg.goto(`http://localhost:${app.address().port}/`);await pg.waitForFunction(()=>typeof KV_READY!=='undefined'&&KV_READY);
  await pg.evaluate(()=>{DB.set('auth',{on:false});localStorage.setItem('fb.sample','1');});await pg.reload();await pg.waitForFunction(()=>KV_READY);
- const theme=t=>pg.evaluate(t=>{DB.set('settings',{...DB.get('settings',{}),theme:t});applySettings();},t);
+ const theme=t=>pg.evaluate(t=>{DB.set('settings',{...DB.get('settings',{}),theme:t});applySettings();window._pd={'روشن':'light','تیره':'dark'}[t]||'auto';},t); // از 1.151.0 ویرایشگر درون بوم از «روشنایی» پورتال پیروی می‌کند، نه تم برنامه
  const open=async()=>{await pg.evaluate(()=>{location.hash='#/portal';});await pg.waitForTimeout(500);
-   await pg.evaluate(()=>{pgInlineFlush();const p=portalNewPage('خانه',true);p.blocks=[{id:'r1',t:'rich',html:Array.from({length:60},(_,i)=>'<p>سطر '+(i+1)+'</p>').join('')}];p.layout=[{t:'f',id:'r1'}];portalSave([p]);portalDesigner(p,[]);});
+   await pg.evaluate(()=>{pgInlineFlush();const p=portalNewPage('خانه',true);p.blocks=[{id:'r1',t:'rich',html:Array.from({length:60},(_,i)=>'<p>سطر '+(i+1)+'</p>').join('')}];p.blocks.push({id:'th',t:'theme',def:window._pd,look:'none'});p.layout=[{t:'f',id:'r1'},{t:'f',id:'th'}];portalSave([p]);portalDesigner(p,[]);});
    await pg.waitForSelector('.fd-canvas .pg-inl-rich');await pg.click('.fd-canvas .pg-inl-rich');
    await pg.waitForSelector('.fd-canvas .pg-inl-ed .tox-tinymce iframe',{timeout:15000});await pg.waitForTimeout(700);};
  // نوار عمودی iframe (راست‌به‌چپ ⇒ سمت چپ): بیشترین فاصلهٔ رنگ از زمینه و روشن‌ترین پیکسل

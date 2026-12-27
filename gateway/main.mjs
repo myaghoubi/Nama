@@ -363,8 +363,12 @@ export async function createMain(env = process.env) {
       const headers = {}; if (spec.headers && typeof spec.headers === 'object') for (const [k, v] of Object.entries(spec.headers)) if (!BAD_HDR.test(k) && typeof v === 'string') headers[k] = v;
       const opt = { method, headers, redirect: 'manual', signal: AbortSignal.timeout(Math.min(120000, Math.max(5000, Number(spec.timeout) || 30000))) };
       if (method !== 'GET' && method !== 'HEAD' && spec.body != null) { opt.body = typeof spec.body === 'string' ? spec.body : JSON.stringify(spec.body); if (!headers['content-type'] && !headers['Content-Type']) headers['content-type'] = 'application/json'; }
-      try { const r = await fetch(target, opt), txt = await r.text(); let b = txt; try { b = txt ? JSON.parse(txt) : ''; } catch {} return json(res, 200, { status: r.status, body: b }); }
-      catch (e) { return json(res, 502, { error: 'upstream fetch failed: ' + (e.name === 'TimeoutError' ? 'upstream timeout' : e.message) }); }
+      const gone = new AbortController(); res.on('close', () => { if (!res.writableEnded) gone.abort(); }); opt.signal = AbortSignal.any([opt.signal, gone.signal]);
+      // پاسخ دیر: پس از ۸ ثانیه وضعیت ۲۰۰ و هر ۸ ثانیه یک فاصلهٔ خالی، تا شبکه اتصال بی‌داده را نبندد (مانند supabase/functions/fb-conn)
+      let live = false; const beat = setInterval(() => { if (!live) { live = true; res.writeHead(200, { ...CORS, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store, no-transform', 'x-accel-buffering': 'no' }); } res.write(' \n'); }, Number(env.CONN_BEAT_MS) || 8000);
+      const out = (st, o) => { clearInterval(beat); return live ? void res.end(JSON.stringify(o)) : json(res, st, o); };
+      try { const r = await fetch(target, opt), txt = await r.text(); let b = txt; try { b = txt ? JSON.parse(txt) : ''; } catch {} return out(200, { status: r.status, body: b }); }
+      catch (e) { return out(502, { error: 'upstream fetch failed: ' + (e.name === 'TimeoutError' ? 'upstream timeout' : e.message) }); }
     }
     if (name === 'bale-relay') {
       if (req.method !== 'GET' && req.method !== 'POST') return json(res, 405, { ok: false, error_code: 405, description: 'method not allowed' });

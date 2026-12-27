@@ -15,7 +15,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  console.log('org units',orgOk);
  await pg.evaluate(()=>{location.hash='#/users';});await pg.waitForTimeout(700);
  const tabs=await pg.$$eval('.us-tabs .fl-tab',a=>a.map(x=>x.textContent.trim()));console.log(tabs.join(' | '));
- ok(tabs.length===8&&/^کاربران$/.test(tabs[0])&&tabs[2]==='پروفایل نقش'&&tabs[3]==='نقش کاربر'&&tabs[4]==='جایگاه سازمانی کاربر'&&tabs[5]==='پروفایل کاربر'&&tabs[6]==='تنظیمات ورود به سیستم'&&/مشترکین پیام‌رسان/.test(tabs[7]),'eight tabs at the top of the page (not buttons; role/user profile tabs from 1.51.0)');
+ ok(tabs.length===7&&/^کاربران$/.test(tabs[0])&&tabs[2]==='پروفایل نقش'&&tabs[3]==='نقش کاربر در جایگاه سازمانی'&&tabs[4]==='پروفایل کاربر'&&tabs[5]==='تنظیمات ورود به سیستم'&&/مشترکین پیام‌رسان/.test(tabs[6]),'seven tabs at the top of the page (not buttons; role/user profile tabs from 1.51.0)');
  ok(await pg.locator('.us-tabs .fl-tab.on').textContent()==='کاربران'&&!(await pg.locator('.us-tabs .btn').count()),'active tab marked, styled like form-designer tabs');
  ok(!/فعال‌سازی ورود به سیستم|ورود و ثبت‌نام با گوگل|مشترک یک/.test(await pg.textContent('#app')),'users tab no longer shows login cards or subscribers');
  // فرم کاربر بدون نقش و جایگاه
@@ -25,43 +25,28 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  await pg.click('dialog[open] button:has-text("ذخیره")');await pg.waitForTimeout(600);
  if(await pg.locator('dialog[open]').count())console.log('DLG',(await pg.locator('dialog[open]').innerText()).slice(0,600));
  const nu=await pg.evaluate(()=>DB.get('users',[]).find(u=>u.username==='newu'));ok(nu&&Array.isArray(nu.roles)&&!nu.roles.length,'new user saved without a role');
- // نقش کاربر
- await pg.click('.us-tabs .fl-tab:has-text("نقش کاربر")');await pg.waitForTimeout(500);
- ok(await pg.evaluate(()=>location.hash)==='#/users/uroles','role-assignment tab route');
- const nRoles=await pg.locator('.ua-item').count();ok(nRoles>10&&await pg.locator('.ua-l .ua-q').count()===1,'more than 10 roles ⇒ role search shown');
- await pg.fill('.ua-l .ua-q','آزمون 3');await pg.waitForTimeout(150);ok(await pg.locator('.ua-item').count()===1,'role search filters the list');
- await pg.click('.ua-item');await pg.waitForTimeout(150);
- ok(/نقش آزمون 3/.test(await pg.textContent('.ua-head'))&&/۱ کاربر/.test(await pg.textContent('.ua-head')),'selected role shows its member count');
- await pg.fill('.ua-qu','sara');await pg.waitForTimeout(150);ok(await pg.locator('.ua-user').count()===1,'user search by username');
- await pg.click('.ua-user input');await pg.waitForTimeout(200);
- ok(await pg.evaluate(()=>DB.get('users',[]).find(u=>u.id==='ua3').roles.includes('نقش آزمون 3')),'checking a user assigns the role');
- await pg.fill('.ua-qu','');await pg.selectOption('.ua-show','in');await pg.waitForTimeout(150);ok(await pg.locator('.ua-user').count()===2,'filter: only assigned users');
- await pg.click('.ua-user:has-text("مریم") input');await pg.waitForTimeout(200);
- ok(await pg.evaluate(()=>!DB.get('users',[]).find(u=>u.id==='ua2').roles.includes('نقش آزمون 3')),'unchecking removes the role');
- await pg.screenshot({path:SHOTS+'/usertabs_roles.png'});
- // جایگاه سازمانی کاربر
- await pg.click('.us-tabs .fl-tab:has-text("جایگاه سازمانی کاربر")');await pg.waitForTimeout(500);
- if(orgOk){const ni=await pg.locator('.ua-item').count();ok(ni===orgOk&&await pg.locator('.ua-l .ua-q').count()===(ni>10?1:0),'org positions listed (search only when more than 10)');
-   await pg.click('.ua-item:has-text("فنی")');await pg.fill('.ua-qu','علی');await pg.waitForTimeout(150);await pg.click('.ua-user input');await pg.waitForTimeout(200);
-   ok(await pg.evaluate(()=>{const u=DB.get('users',[]).find(u=>u.id==='ua1');return userUnits(u).length===1&&/فنی/.test(unitLabel(userUnits(u)[0]));}),'checking a user assigns the org position');}
- else ok(/ساختار سازمانی تعریف نشده/.test(await pg.textContent('#app')),'no org structure ⇒ guidance shown');
- // نمایش درختی / لیستی جایگاه‌ها (1.36.0)
- await pg.evaluate(()=>{const ds=DB.get('domains',[]);ds.push({id:'dorg2',name:'گروه‌های آزمون',parent:'dorg',items:[{key:'g1',value:'گروه نرم‌افزار',parents:['u2']},{key:'g2',value:'گروه شبکه',parents:['u2']},{key:'g3',value:'حسابداری',parents:['u1']}]});DB.set('domains',ds);
-   for(let i=4;i<=12;i++)ds.find(d=>d.id==='dorg').items.push({key:'x'+i,value:'واحد '+i});DB.set('domains',ds);location.hash='#/users/uroles';});
- await pg.waitForTimeout(300);await pg.evaluate(()=>{location.hash='#/users/uunits';});await pg.waitForTimeout(500);
- ok(await pg.locator('.ua-view .ua-vb').count()===2&&await pg.locator('.ua-view .ua-vb svg, .ua-view .ua-vb .ic').count()>=2&&!(await pg.locator('.ua-view').innerText()).trim()&&await pg.getAttribute('.ua-vb[data-view=list]','aria-pressed')==='true'&&await pg.locator('.ua-l .ua-q').count()===1,'list view by default; icon-only list/tree buttons; search shown for more than 10 positions');
- await pg.click('.ua-vb[data-view=tree]');await pg.waitForTimeout(200);
- const tr=await pg.evaluate(()=>[...document.querySelectorAll('.ua-tree .ua-row')].map(r=>[parseInt(r.style.paddingInlineStart||'0'),r.querySelector('.ua-item span').firstChild.textContent]));console.log(JSON.stringify(tr.slice(0,8)));
- const ix=n=>tr.findIndex(x=>x[1]===n);
- ok(await pg.getAttribute('.ua-vb[data-view=tree]','aria-pressed')==='true'&&await pg.getAttribute('.ua-vb[data-view=tree]','title')==='نمایش درختی'&&tr.length===15&&tr[ix('فنی')][0]===0&&tr[ix('گروه نرم‌افزار')][0]===18&&ix('گروه نرم‌افزار')===ix('فنی')+1&&tr[ix('حسابداری')][0]===18&&ix('حسابداری')===ix('مالی')+1,'tree view nests positions under their parent values');
- await pg.click('.ua-row:has(.ua-item:has-text("فنی")) .ua-tg');await pg.waitForTimeout(150);
- ok(await pg.locator('.ua-tree .ua-row').count()===13,'collapsing a node hides its children');
- await pg.fill('.ua-l .ua-q','شبکه');await pg.waitForTimeout(150);
- ok(await pg.locator('.ua-tree .ua-row').count()===2,'tree search keeps matching items with their ancestors');
- await pg.click('.ua-item:has-text("گروه شبکه")');await pg.waitForTimeout(150);ok(/فنی ‹ گروه شبکه|گروه شبکه ‹ فنی/.test(await pg.textContent('.ua-head')),'selecting a tree node shows its full path');
- await pg.screenshot({path:SHOTS+'/usertabs_tree.png'});
- await pg.fill('.ua-l .ua-q','');await pg.click('.ua-vb[data-view=list]');await pg.waitForTimeout(150);
- ok(await pg.locator('.ua-tree').count()===0&&await pg.locator('.ua-item').count()===15,'switching back to list view');
+ // نقش کاربر در جایگاه سازمانی (1.147.0)
+ await pg.click('.us-tabs .fl-tab:has-text("نقش کاربر در جایگاه")');await pg.waitForTimeout(700);
+ ok(await pg.evaluate(()=>location.hash)==='#/users/uposts'&&await pg.locator('.up-form select').count()===3,'one tab with user, role and position');
+ const P=id=>pg.evaluate(id=>{const u=DB.get('users',[]).find(u=>u.id===id);return JSON.stringify([u.posts,u.roles,u.units]);},id),pick=async(u,r,n)=>{if(u)await pg.selectOption('.up-form [data-k=user]',u);if(r)await pg.selectOption('.up-form [data-k=role]',r);if(n)await pg.selectOption('.up-form [data-k=unit]',n);await pg.click('.up-save');await pg.waitForTimeout(500);};
+ const n0=await pg.evaluate(()=>JSON.stringify(DB.get('users',[])));await pg.selectOption('.up-form [data-k=user]','ua1');await pg.click('.up-save');await pg.waitForTimeout(150);ok(n0===await pg.evaluate(()=>JSON.stringify(DB.get('users',[]))),'all three must be chosen');
+ await pick('ua1','نقش آزمون 1','dorg:u1');await pick('ua1','نقش آزمون 2','dorg:u2');await pick('ua3','نقش آزمون 3','dorg:u2');await pick('ua2','نقش آزمون 1','-');
+ let v=await P('ua1');ok(v===JSON.stringify([[{role:'نقش آزمون 1',unit:'dorg:u1'},{role:'نقش آزمون 2',unit:'dorg:u2'}],['نقش آزمون 1','نقش آزمون 2'],['dorg:u1','dorg:u2']]),'two roles in two positions are kept as pairs '+v);
+ v=await P('ua2');ok(/"unit":""/.test(v)&&/نقش آزمون 3/.test(v),'role without a position; the earlier role stays '+v);
+ ok(await pg.locator('.tabulator-row').count()>=5,'one grid row for every combination');
+ await pick('ua1','نقش آزمون 1','dorg:u1');ok((await P('ua1')).match(/"role"/g).length===2,'a repeated combination is refused');
+ ok(await pg.evaluate(()=>{const c={startedBy:{id:'ua3'},vars:{},tasks:[]},n=r=>({roles:[r],assign:'starter'});const x=taskCands(c,n('نقش آزمون 2')),y=taskCands(c,n('نقش آزمون 1'));return x.list.map(u=>u.id).join()==='ua1'&&x.restrict===true&&!!y.fallback;}),'task assignment uses the pair: role 1 is held in another unit');
+ await pg.screenshot({path:SHOTS+'/usertabs_posts.png'});
+ // ویرایش و حذف
+ await pg.locator('.tabulator-row:has-text("علی"):has-text("فنی") .up-edit').click();await pg.waitForTimeout(400);ok(await pg.inputValue('.up-form [data-k=unit]')==='dorg:u2','edit loads the combination');await pg.selectOption('.up-form [data-k=unit]','dorg:u3');await pg.click('.up-save');await pg.waitForTimeout(500);
+ v=await P('ua1');ok(/dorg:u3/.test(v)&&!/dorg:u2/.test(v),'position changed '+v);
+ await pg.locator('.tabulator-row:has-text("علی"):has-text("اداری") .up-del').click();await pg.waitForTimeout(500);v=await P('ua1');ok(!/نقش آزمون 2|dorg:u3/.test(v),'removing a combination removes the role and the unit it carried '+v);
+ // سازگاری: دادهٔ قبلی، تغییر از راه دیگر، حذف واحد
+ const S=await pg.evaluate(()=>{const f=(u)=>userPosts({roles:['آ','ب'],units:['dorg:u1','dorg:u2'],...u}).map(p=>p.role+'@'+p.unit.replace('dorg:','')).join();return [f({}),f({posts:[{role:'آ',unit:'dorg:u1'},{role:'ب',unit:'dorg:u2'}]}),f({units:['dorg:u2'],posts:[{role:'آ',unit:'dorg:u1'},{role:'ب',unit:'dorg:u2'}]}),f({roles:['آ','ب','پ'],posts:[{role:'آ',unit:'dorg:u1'},{role:'ب',unit:'dorg:u2'}]}),f({units:[]}),f({roles:[]})];});
+ ok(S.join(' | ')==='آ@u1,آ@u2,ب@u1,ب@u2 | آ@u1,ب@u2 | آ@,ب@u2 | آ@u1,ب@u2,پ@u1,پ@u2 | آ@,ب@ | @u1,@u2','earlier data and outside changes: '+S.join(' | '));
+ ok(await pg.evaluate(()=>{const o=aclCtx,u={id:'z',roles:['همه‌بین','محدود'],units:['dorg:u1','dorg:u2'],posts:[{role:'محدود',unit:'dorg:u1'},{role:'همه‌بین',unit:'dorg:u2'}]};const c={m:new Map(),u,roles:[{id:'1',name:'محدود',recScope:'unit'},{id:'2',name:'همه‌بین',recScope:'own'}]};const c2={m:new Map(),u:{...u,posts:undefined},roles:c.roles};
+  window.aclCtx=()=>c;const x=[...myScopeUnits()].join();window.aclCtx=()=>c2;const y=[...myScopeUnits()].join();window.aclCtx=o;return x+' '+y;})==='dorg:u1 dorg:u1,dorg:u2','unit record scope follows the position of the role that has it; earlier data unchanged');
+ await pg.evaluate(()=>{location.hash='#/users/uunits';});await pg.waitForTimeout(400);ok(await pg.locator('.up-form').count()===1,'old address opens the new tab');
  // ویرایش کاربر نقش و جایگاه را پاک نمی‌کند
  await pg.evaluate(()=>{location.hash='#/users';});await pg.waitForTimeout(600);
  await pg.evaluate(()=>{const u=DB.get('users',[]).find(x=>x.id==='ua3');});
@@ -70,7 +55,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  await pg.locator('.tabulator-row:has-text("علی") button:has-text("ویرایش")').first().click();await pg.waitForSelector('dialog[open]');await pg.click('dialog[open] button:has-text("ذخیره")');await pg.waitForTimeout(500);
  ok(before===await pg.evaluate(()=>JSON.stringify([DB.get('users',[]).find(x=>x.id==='ua1').units,DB.get('users',[]).find(x=>x.id==='ua3').roles])),'editing a user keeps roles and org positions');
  // نام کاربری تکراری: فقط هنگام ساخت کاربر یا تغییر نام کاربری (1.37.0)
- await pg.evaluate(()=>{DB.set('users',[...DB.get('users',[]),{id:'ud1',name:'رضا قدیمی',username:'reza',active:true,roles:[]},{id:'ud2',name:'رضا دوم',username:'reza',active:true,roles:[]}]);location.hash='#/users/uroles';});await pg.waitForTimeout(200);
+ await pg.evaluate(()=>{DB.set('users',[...DB.get('users',[]),{id:'ud1',name:'رضا قدیمی',username:'reza',active:true,roles:[]},{id:'ud2',name:'رضا دوم',username:'reza',active:true,roles:[]}]);location.hash='#/users/uposts';});await pg.waitForTimeout(200);
  await pg.evaluate(()=>{location.hash='#/users';});await pg.waitForTimeout(600);
  const toastOf=async()=>{await pg.waitForTimeout(300);return await pg.evaluate(()=>[...document.querySelectorAll('.toast,#toast')].map(t=>t.textContent).join(' '));};
  await pg.locator('.tabulator-row:has-text("رضا قدیمی") button:has-text("ویرایش")').first().click();await pg.waitForSelector('dialog[open]');

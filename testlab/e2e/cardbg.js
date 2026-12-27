@@ -26,7 +26,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  ok(m2.open&&m2.h>=m2.full-2&&m2.btn==='کمتر','با زدن «بیشتر…» متن کامل نمایش داده می‌شود و دکمه «کمتر» می‌شود');
  await pg.click('.dcard .dc-more:not([hidden])');ok(await pg.evaluate(()=>![...document.querySelectorAll('.dcard .dc-clamp')].find(v=>v.textContent.length>100).classList.contains('open')),'«کمتر» دوباره متن را کوتاه می‌کند');
  // ---- ۲) طراحی کارت: تنظیم خطوط و چینش در پنجرهٔ عنصر ----
- await pg.evaluate(()=>{location.hash='#/cards/cN';});await pg.waitForSelector('.crd-des .fd-style',{timeout:10000});
+ await pg.evaluate(()=>{location.hash='#/cards/cN';});await pg.waitForSelector('.crd-des .fd-style',{timeout:10000});await pg.click('.crd-meta>summary');
  const nSty=await pg.$$eval('.crd-des .fd-style',a=>a.length);ok(nSty>=2,'نوار هر عنصر در طراح کارت دکمهٔ «زمینه و ظاهر» دارد');
  const iEdit=await pg.$$eval('.crd-des .fd-bar',a=>a.findIndex(x=>/شرح/.test(x.textContent)));
  await pg.click(`.crd-des .fd-bar >> nth=${iEdit} >> button[aria-label="ویرایش"]`);await pg.waitForSelector('.dc-ed-lines');

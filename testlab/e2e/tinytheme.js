@@ -12,12 +12,12 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  const base=`http://localhost:${app.address().port}/`;
  await pg.goto(base);await pg.waitForFunction(()=>typeof KV_READY!=='undefined'&&KV_READY);
  await pg.evaluate(()=>{DB.set('auth',{on:false});localStorage.setItem('fb.sample','1');});await pg.reload();await pg.waitForFunction(()=>KV_READY);
- const theme=t=>pg.evaluate(t=>{DB.set('settings',{...DB.get('settings',{}),theme:t});applySettings();},t);
+ const theme=t=>pg.evaluate(t=>{DB.set('settings',{...DB.get('settings',{}),theme:t});applySettings();window._pd={'روشن':'light','تیره':'dark'}[t]||'auto';},t); // از 1.151.0 ویرایشگر درون بوم از «روشنایی» پورتال پیروی می‌کند، نه تم برنامه
  const open=async()=>{await pg.evaluate(()=>{location.hash='#/portal';});await pg.waitForTimeout(500);
-   await pg.evaluate(()=>{const p=portalNewPage('خانه',true);p.blocks=[{id:'r1',t:'rich',html:'<p>متن نمونه <a href="#">پیوند</a></p>'}];p.layout=[{t:'f',id:'r1'}];portalSave([p]);portalDesigner(p,[]);});
+   await pg.evaluate(()=>{const p=portalNewPage('خانه',true);p.blocks=[{id:'r1',t:'rich',html:'<p>متن نمونه <a href="#">پیوند</a></p>'}];p.blocks.push({id:'th',t:'theme',def:window._pd,look:'none'});p.layout=[{t:'f',id:'r1'},{t:'f',id:'th'}];portalSave([p]);portalDesigner(p,[]);});
    await pg.waitForSelector('.fd-canvas .pg-inl-rich');await pg.click('.fd-canvas .pg-inl-rich');
    await pg.waitForSelector('.fd-canvas .pg-inl-ed .tox-tinymce',{timeout:15000});await pg.waitForTimeout(600);};
- const read=()=>pg.evaluate(()=>{const ed=tinymce.activeEditor,cs=getComputedStyle(document.documentElement),body=ed.getBody(),bb=getComputedStyle(body);
+ const read=()=>pg.evaluate(()=>{const ed=tinymce.activeEditor,cs=getComputedStyle(document.querySelector('.pg-cv')),body=ed.getBody(),bb=getComputedStyle(body);
    const tb=document.querySelector('.fd-canvas .tox .tox-toolbar__primary')||document.querySelector('.fd-canvas .tox .tox-toolbar');
    const skin=[...document.querySelectorAll('link[href*="skins/ui/"]')].map(l=>l.getAttribute('href')).join(' ');
    const norm=c=>{const d=document.createElement('div');d.style.color=c;document.body.append(d);const v=getComputedStyle(d).color;d.remove();return v;};
@@ -31,7 +31,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  await pg.screenshot({path:SHOTS+'/tinytheme-light.png'});
  // ۲) تغییر تم به «تیره» در حالی که ویرایشگر باز است ⇒ همان لحظه
  await theme('تیره');await pg.waitForTimeout(400);r=await read();
- ok(r.bodyBg===r.card&&r.bodyFg===r.fg&&r.tbBg===r.card&&r.dark,'switching the app to dark recolors the open editor at once ('+r.bodyBg+')');
+ ok(r.bodyBg===r.card&&r.bodyFg===r.fg&&r.tbBg===r.card&&!r.dark&&await pg.evaluate(()=>document.documentElement.dataset.theme)==='dark','switching the app to dark leaves the editor in the portal colors ('+r.bodyBg+')');
  // ۳) باز کردن دوباره در تم تیره ⇒ پوستهٔ oxide-dark
  await pg.evaluate(()=>pgInlineFlush());await open();r=await read();
  ok(/oxide-dark/.test(r.skin)&&r.bodyBg===r.card&&r.tbBg===r.card,'opening in dark theme ⇒ oxide-dark skin with the app dark colors');

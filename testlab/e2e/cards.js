@@ -38,7 +38,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  const pv=await pg.evaluate(()=>{const p=document.querySelector('.crd-prev');return {t:p.innerText,rows:p.querySelectorAll('.dc-rep tbody tr').length};});
  ok(/مریم احمدی|علی رضایی/.test(pv.t)&&/سمت/.test(pv.t),'live preview shows the selected record values');
  ok(pv.rows===1,'linked report shows only this record\'s rows (newest = علی: 1 row) → '+pv.rows);
- await pg.selectOption('.crd-side select','e1');await pg.waitForTimeout(100);
+ await pg.click('.crd-tabs [data-tab=prev]');await pg.selectOption('.crd-side select','e1');await pg.waitForTimeout(100);
  ok(await pg.evaluate(()=>document.querySelectorAll('.crd-prev .dc-rep tbody tr').length===2&&/مریم احمدی/.test(document.querySelector('.crd-prev').innerText)),'switching preview record updates values and related report rows (2)');
  ok(await pg.evaluate(()=>/«نام»|مریم احمدی/.test(document.querySelector('.crd-des .fd-canvas').innerText)),'designer blocks preview real values');
  if(SH)await pg.screenshot({path:SH+'/cards-edit.png',fullPage:true});

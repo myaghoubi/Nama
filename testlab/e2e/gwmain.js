@@ -14,7 +14,7 @@ function startPg(){
   let vs=[];try{vs=fs.readdirSync('/usr/lib/postgresql').map(Number).filter(n=>n>=13).sort((a,b)=>b-a);}catch{}
   const bin=vs.map(v=>`/usr/lib/postgresql/${v}/bin`).find(d=>fs.existsSync(d+'/postgres'));
   if(!bin||spawnSync('psql',['--version']).status!==0){PG_WHY='postgres/psql پیدا نشد';return null;}
-  const dir=path.join(TMP,'pg'),port=55500+Math.floor(Math.random()*90),root=process.getuid&&process.getuid()===0;
+  const dir=path.join(TMP,'pg'),port=22000+Math.floor(Math.random()*900),root=process.getuid&&process.getuid()===0;
   fs.mkdirSync(dir,{recursive:true});const as=c=>root?`su postgres -s /bin/sh -c ${JSON.stringify(c)}`:c;
   try{if(root){fs.chmodSync(TMP,0o755);execSync(`chown -R postgres ${dir}`);}
     execSync(as(`${bin}/initdb -D ${dir}/data -A trust -U postgres`),{stdio:'ignore'});
@@ -147,7 +147,7 @@ function pgModDir(){ // درایور واقعی pg (tests/package.json)؛ مسی
   await pg.waitForSelector('.maindb-qr svg',{timeout:10000}).catch(()=>{});
   ok(/\?maindb=[\w-]+$/.test(link)&&await pg.$('.maindb-qr svg'),'پیوند و بارکد راه‌اندازی دستگاه‌ها ساخته می‌شود');
   // دستگاه دیگر (بدون تنظیم) پیوند را باز می‌کند
-  const ctx2=await b.newContext();const p2=await ctx2.newPage();p2.on('pageerror',e=>errs.push(String(e)));await p2.route('**/fonts.googleapis.com/**',rt=>rt.abort());
+  const ctx2=await b.newContext();const p2=await ctx2.newPage();p2.on('pageerror',e=>errs.push('p2 '+String(e.stack||e).replace(/\s*\n\s*/g,' @ ').slice(0,700)));await p2.route('**/fonts.googleapis.com/**',rt=>rt.abort());
   let asked='';p2.on('dialog',d=>{asked=d.message();d.accept();});
   await p2.goto(link.replace(/^https?:\/\/[^/]+/,base));await p2.waitForFunction(()=>typeof KV_READY!=='undefined'&&KV_READY&&DIR.url!==SB_BUILTIN.url,null,{timeout:20000});
   const d2=await p2.evaluate(()=>({dir:DIR.url,src:mainDbSource(),q:location.search}));

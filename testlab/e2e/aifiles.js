@@ -1,0 +1,54 @@
+// 1.122.0: پیوست فایل در دستیار هوشمند — خواندن انواع فایل و قالب پیام هر سرویس
+const http=require('http'),fs=require('fs'),path=require('path'),{chromium}=require('playwright');
+const ROOT=process.env.ROOT||path.resolve(__dirname,'../..');
+const app=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';fs.readFile(path.join(ROOT,p),(e,b)=>{if(e){r.writeHead(404);r.end();}else{r.writeHead(200,{'content-type':{'.js':'text/javascript','.html':'text/html','.css':'text/css'}[path.extname(p)]||'application/octet-stream'});r.end(b);}});});
+const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
+(async()=>{await new Promise(r=>app.listen(0,r));const FX=path.join(ROOT,'tests/fixtures/ai/'),b=await chromium.launch(),errs=[],R=[];let fail=null,relay=[];
+ const cx=await b.newContext({viewport:{width:1200,height:900}});await cx.route('**/fonts.googleapis.com/**',r=>r.abort());await cx.route('**/rest/v1/**',r=>r.abort());await cx.addInitScript(()=>{try{localStorage.setItem('fb.sample','1');}catch{}});
+ const H={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
+ const ans=(u,body)=>{R.push({u,b:body});if(fail)return {status:fail,o:{error:{message:'image input is not supported'}}};if(/messages$/.test(u))return {status:200,o:{content:[{type:'text',text:'باشه'}],stop_reason:'end_turn',usage:{}}};if(/api\/chat/.test(u))return {status:200,o:{message:{content:'باشه'},done_reason:'stop'}};return {status:200,o:{choices:[{message:{content:'باشه'},finish_reason:'stop'}],usage:{}}};};
+ for(const h of ['https://oa.example/**','https://an.example/**','http://localhost:11434/**'])await cx.route(h,rt=>{const q=rt.request();if(q.method()==='OPTIONS')return rt.fulfill({status:204,headers:H});const a=ans(q.url(),JSON.parse(q.postData()||'{}'));return rt.fulfill({status:a.status,headers:H,contentType:'application/json',body:JSON.stringify(a.o)});});
+ await cx.route('**/functions/v1/fb-conn',rt=>{const q=rt.request();if(q.method()==='OPTIONS')return rt.fulfill({status:204,headers:H});if(q.method()==='GET')return rt.fulfill({status:405,headers:H,contentType:'application/json',body:'{"error":"method not allowed","max":1048576}'});relay.push(q.postData().length);const s=JSON.parse(q.postData()),a=ans(s.url,JSON.parse(s.body));return rt.fulfill({status:200,headers:H,contentType:'application/json',body:JSON.stringify({status:a.status,body:a.o})});});
+ const pg=await cx.newPage(),J=(f,a)=>pg.evaluate(f,a),W=n=>pg.waitForTimeout(n),shot=n=>process.env.SHOT?pg.screenshot({path:process.env.SHOT+'/'+n+'.png'}):null;pg.on('pageerror',e=>errs.push(String(e)));
+ await pg.goto(`http://localhost:${app.address().port}/`);await pg.waitForFunction(()=>KV_READY);
+ const prov=async(kind,base,x)=>{await J(([kind,base,x])=>{DB.set('auth',{on:false});const c=aiCfg();c.providers=[{id:'m',kind,base,key:'k',model:'mm',...x}];c.active='m';c.docs.logs=false;aiSave(c);},[kind,base,x||{}]);};
+ await prov('compat','https://oa.example/v1');await pg.reload();await pg.waitForFunction(()=>KV_READY);await W(300);await pg.click('#ai-btn');await pg.waitForSelector('.ai-attach');
+ const add=async(files)=>{await pg.setInputFiles('.ai-file',files.map(f=>typeof f==='string'?{name:path.basename(f),mimeType:'',buffer:fs.readFileSync(f)}:f));await pg.waitForFunction(()=>AIS.att.length&&AIS.att.every(a=>a.st!=='read'),null,{timeout:40000});};
+ const send=async t=>{const n=R.length;await pg.fill('.ai-in textarea',t||'');await pg.click('.ai-in .btn.primary');await pg.waitForFunction(()=>!AIS.busy,null,{timeout:20000});return R.slice(n)[0];};
+ const lastU=r=>r.b.messages.filter(m=>m.role==='user').pop().content;
+ // ---- اسناد
+ await add(['a.docx','a.xlsx','a.pptx','a.rtf','a.zip','cp1256.txt'].map(f=>FX+f));await shot('ai-att');
+ const T=await J(()=>Object.fromEntries(AIF));
+ ok(/# قرارداد نمونه/.test(T['a.docx'])&&/۱۲۳۴/.test(T['a.docx'])&&/\| رایانه \| 7 \|/.test(T['a.docx']),'Word: عنوان، متن، جدول');
+ ok(/برگهٔ «فروش» \(3 ردیف/.test(T['a.xlsx'])&&/"علی, رضایی",1500,2026-03-21/.test(T['a.xlsx'])&&/برگهٔ «دوم»/.test(T['a.xlsx']),'Excel: همهٔ برگه‌ها، CSV درست و تاریخ');
+ ok(/عنوان ارائه/.test(T['a.pptx'])&&/یادداشت گوینده/.test(T['a.pptx']),'PowerPoint با یادداشت');ok(/Hello سلام/.test(T['a.rtf'])&&!/Arial/.test(T['a.rtf']),'RTF');
+ ok(/متن درون زیپ/.test(T['a.zip'])&&/docs\/a\.docx/.test(T['a.zip'])&&/قرارداد نمونه/.test(T['a.zip']),'zip: فهرست و محتوا، حتی Word درون آن');ok(T['cp1256.txt']==='سلام دنيا از ويندوز','متن ویندوزی');
+ let r=await send('این‌ها چیست؟');ok(typeof lastU(r)==='string'&&/<file name="a\.docx"/.test(lastU(r))&&/این‌ها چیست/.test(lastU(r))&&r.b.tools.some(t=>t.function.name==='read_file'),'فقط متن ⇒ پیام متنی ساده؛ ابزار read_file');
+ ok(await pg.locator('.ai-msg.me .ai-att').count()===6&&await J(()=>AIS.att.length)===0,'فایل‌ها در پیام کاربر دیده می‌شوند');
+ // ---- تصویر، PDF، صدا، ویدئو — OpenAI
+ const png=await J(()=>{const c=document.createElement('canvas');c.width=3000;c.height=2000;const g=c.getContext('2d');for(let i=0;i<4000;i++){g.fillStyle=`hsl(${i*7%360} 80% 50%)`;g.fillRect(Math.random()*3000,Math.random()*2000,60,60);}return c.toDataURL('image/png').split(',')[1];});
+ const IMG={name:'عکس.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')},wav=Buffer.from(await J(async()=>{const o=new OfflineAudioContext(1,44100,44100),n=o.createOscillator();n.connect(o.destination);n.start();const d=(await o.startRendering()).getChannelData(0),u=new Uint8Array(44+d.length*2),v=new DataView(u.buffer);[...'RIFF'].forEach((c,i)=>u[i]=c.charCodeAt(0));v.setUint32(4,36+d.length*2,true);[...'WAVEfmt '].forEach((c,i)=>u[8+i]=c.charCodeAt(0));v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);[...'data'].forEach((c,i)=>u[36+i]=c.charCodeAt(0));v.setUint32(40,d.length*2,true);d.forEach((x,i)=>v.setInt16(44+i*2,x*3e4,true));return aifB64(u);}),'base64');
+ await add([IMG,FX+'a.pdf',FX+'scan.pdf',{name:'s.wav',mimeType:'audio/wav',buffer:wav}]);let st=await J(()=>AIS.att.map(a=>[a.name,a.st,a.kind,a.note,a.err]));ok(st.every(x=>x[1]==='ok'),'تصویر، PDF، PDF اسکن‌شده، صدا '+JSON.stringify(st));
+ r=await send('ببین');let u=lastU(r);const ims=u.filter(x=>x.type==='image_url').map(x=>x.image_url.url),tx=u.filter(x=>x.type==='text').map(x=>x.text).join('\n');
+ ok(ims.length===2&&ims.every(s=>/^data:image\/jpeg;base64,/.test(s)&&s.length<=1.4e6),'تصویر کوچک‌شده و صفحهٔ اسکن‌شده به‌صورت تصویر '+ims.map(s=>s.length));ok(/INV-77/.test(tx)&&/صفحهٔ 2/.test(tx)&&/متن ندارد/.test(tx),'متن PDF با شمارهٔ صفحه');
+ const au=u.find(x=>x.type==='input_audio');ok(au&&au.input_audio.format==='wav'&&au.input_audio.data.length<50000,'صدا ⇒ WAV ۱۶ کیلوهرتز');
+ ok(!u.some(x=>x.file||x.name||x.src),'بدون کلید داخلی در پیام');ok(!/data:image/.test(await J(()=>localStorage.getItem('fbx.ai.chat.'+AIS.loaded).replace(/"thumb":"[^"]*"/g,''))),'تصویر در تاریخچهٔ ماندگار نمی‌ماند');
+ {const vid=await J(()=>new Promise(res=>{const c=document.createElement('canvas');c.width=320;c.height=240;const g=c.getContext('2d'),m=new MediaRecorder(c.captureStream(20),{mimeType:'video/webm'}),B=[];m.ondataavailable=e=>B.push(e.data);m.onstop=async()=>res(aifB64(new Uint8Array(await new Blob(B).arrayBuffer())));m.start();let i=0;const t=setInterval(()=>{g.fillStyle=`hsl(${i*20} 90% 50%)`;g.fillRect(0,0,320,240);if(++i>40){clearInterval(t);m.stop();}},50);}));
+  await add([{name:'v.webm',mimeType:'video/webm',buffer:Buffer.from(vid,'base64')},{name:'x.dat',mimeType:'',buffer:Buffer.concat([Buffer.from([0,1,2,0,255]),Buffer.from('SECRET-HEADER-TEXT'),Buffer.alloc(50)])}]);st=await J(()=>AIS.att.map(a=>[a.st,a.kind,a.blocks&&a.blocks.filter(b=>b.type==='image').length,a.err]));ok(st[0][0]==='ok'&&st[0][2]>=2&&st[1][0]==='ok','ویدئو ⇒ تصویر نمونه؛ قالب ناشناخته پذیرفته می‌شود '+JSON.stringify(st));ok(/SECRET-HEADER-TEXT/.test(await J(()=>AIF.get('x.dat'))),'رشته‌های خوانای فایل ناشناخته');}
+ await pg.locator('.ai-att-x').first().click();await pg.locator('.ai-att-x').first().click();ok(await pg.locator('.ai-foot .ai-att').count()===0,'حذف پیوست');
+ // ---- متن بلند و ابزار
+ await add([{name:'long.txt',mimeType:'text/plain',buffer:Buffer.from('خط نمونه\n'.repeat(9000)+'پایان‌ویژه')}]);r=await send('');ok(lastU(r).length<45000&&/offset=30000/.test(lastU(r))&&/خلاصهٔ محتوا/.test(lastU(r)),'فایل بلند کوتاه فرستاده می‌شود؛ بدون متن هم می‌شود فرستاد');
+ ok(/پایان‌ویژه/.test(await J(()=>AI_FILE_TOOL.run({name:'long.txt',query:'پایان‌ویژه'})))&&/offset=35000/.test(await J(()=>AI_FILE_TOOL.run({name:'long.txt'}))),'read_file: ادامه و جستجو');
+ // ---- خطای مدل بی‌تصویر
+ fail=400;await add([IMG]);await send('عکس');ok(/Vision/.test(await pg.locator('.ai-err').last().textContent()),'راهنما وقتی مدل تصویر نمی‌پذیرد');fail=null;r=await send('ادامه');ok(typeof lastU(r)==='string','گفتگو قفل نمی‌شود');
+ // ---- Anthropic
+ await J(()=>{AIS.msgs=[];AIS.items=[];});await prov('anthropic','https://an.example');await add([IMG,FX+'a.pdf']);r=await send('ببین');u=lastU(r);ok(u.some(x=>x.type==='image'&&x.source.media_type==='image/jpeg')&&u.some(x=>x.type==='document'&&x.source.media_type==='application/pdf')&&u.every(x=>!('file' in x)&&!('name' in x)),'Anthropic: image و document');
+ await add([{name:'s.wav',mimeType:'audio/wav',buffer:wav}]);ok(/صوتی نمی‌پذیرد/.test(await J(()=>AIS.att[0].err)),'صدا برای Anthropic پیام روشن دارد');await J(()=>{AIS.att=[];AIS.msgs=[];AIS.items=[];});
+ // ---- Ollama
+ await prov('ollama','');await add([IMG]);r=await send('ببین');u=r.b.messages.filter(m=>m.role==='user').pop();ok(typeof u.content==='string'&&u.images.length===1&&!/^data:/.test(u.images[0]),'Ollama: images');await J(()=>{AIS.msgs=[];AIS.items=[];});
+ // ---- از طریق سرور برنامه با سقف ۱ مگابایت
+ await prov('compat','https://oa.example/v1',{relay:true});await add([IMG,{...IMG,name:'b.png'},{...IMG,name:'c.png'},{...IMG,name:'d.png'},FX+'scan.pdf']);r=await send('ببین');ok(relay.length&&relay.every(n=>n<1048576)&&lastU(r).filter(x=>x.type==='image_url').length>=2,'سقف سرور رعایت می‌شود: '+relay);
+ // ---- رها کردن و چسباندن
+ await J(()=>{const d=new DataTransfer();d.items.add(new File(['سلام'],'drop.txt',{type:'text/plain'}));const p=document.querySelector('.ai-foot').parentElement;p.dispatchEvent(new DragEvent('drop',{dataTransfer:d,bubbles:true,cancelable:true}));});await W(500);ok(await J(()=>AIS.att.some(a=>a.name==='drop.txt'&&a.st==='ok')),'کشیدن و رها کردن');
+ await pg.setViewportSize({width:390,height:800});await W(300);await shot('ai-att-m');ok(await J(()=>document.documentElement.scrollWidth<=391),'موبایل');
+ ok(!errs.length,'بدون خطای صفحه '+errs.slice(0,3).join(' | '));await b.close();app.close();})().catch(e=>{console.error('FAIL',e);process.exit(1);});

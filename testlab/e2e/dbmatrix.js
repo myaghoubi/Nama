@@ -9,6 +9,8 @@ const ROOT=process.env.ROOT||path.resolve(__dirname,'../..'),SRC=path.resolve(__
 const {Psql}=require('../support/psql.cjs');
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
 const TMP=fs.mkdtempSync(path.join(os.tmpdir(),'dbm-'));
+// نگهبان SQL در حالت warn: هر دستور برنامه که در فهرست مجاز نباشد اینجا دیده می‌شود (فقط پرس‌وجوی خود آزمون از فهرست شاخص‌ها مجاز است)
+const WARN=[],cw=console.warn;console.warn=(...a)=>/allow-list/.test(a[0])?WARN.push(String(a[0])):cw(...a);
 // ---------- PostgreSQL محلی ----------
 let PG=null,PG_WHY='';
 function startPg(){
@@ -16,7 +18,7 @@ function startPg(){
   const bin=vs.map(v=>`/usr/lib/postgresql/${v}/bin`).find(d=>fs.existsSync(d+'/postgres'));
   if(!bin||spawnSync('psql',['--version']).status!==0){PG_WHY='postgres/psql پیدا نشد';return null;}
   const v=Number((spawnSync('psql',['--version']).stdout+'').match(/(\d+)\./)[1]);if(v<16){PG_WHY='psql '+v;return null;} // \bind
-  const dir=path.join(TMP,'pg'),port=55400+Math.floor(Math.random()*90),root=process.getuid&&process.getuid()===0;
+  const dir=path.join(TMP,'pg'),port=21000+Math.floor(Math.random()*900),root=process.getuid&&process.getuid()===0;
   fs.mkdirSync(dir,{recursive:true});const as=c=>root?`su postgres -s /bin/sh -c ${JSON.stringify(c)}`:c;
   try{if(root){fs.chmodSync(TMP,0o755);execSync(`chown -R postgres ${dir}`);}
     execSync(as(`${bin}/initdb -D ${dir}/data -A trust -U postgres`),{stdio:'ignore'});
@@ -54,6 +56,20 @@ async function scenario(desc){
   await step('تغییر نوع فیلد ← ستون تازه، ستون قدیمی نگه داشته می‌شود',async()=>{f.fields[1].type='text';await dbWriteItems(d,[{coll:'forms',id:f.id,data:f}]);const r=await trow('fm1','r1'),k=Object.keys(r);return String(r['مبلغ'])==='99'&&k.some(x=>/_old_/.test(x));});
   await step('خواندن دوباره (رفت‌وبرگشت JSON و متن فارسی/ویژه)',async()=>{const all=await dbReadAll(d,'');const x=all.find(r=>r.coll==='records'&&r.id==='fm1/r1');return x&&x.data.rec.data.t===txt&&JSON.stringify(x.data.rec.data.s)==='["الف","ب"]';});
   await step('حذف رکورد ← حذف سطر جدول فرم',async()=>{await dbWriteItems(d,[{coll:'records',id:'fm1/r1',deleted:true}]);return !(await trow('fm1','r1'))&&await cnt('records')===0;});
+  // 1.110.0: نوع دلخواه ستون، کلید مرکب، یکتا و شاخص
+  const ixs=async()=>(await dbq(d,qs(d,"SELECT {field_id}, {col_name}, {label} FROM {fb_form_cols} WHERE {form_id} = ? ORDER BY {field_id}"),['@ix/fm2'])).rows;
+  const real=async()=>(await dbq(d,d.dialect==='pg'?"SELECT indexname AS n FROM pg_indexes WHERE tablename = 'frm_fm2' AND indexname LIKE 'ix%'":"SELECT name AS n FROM sqlite_master WHERE type = 'index' AND tbl_name = 'frm_fm2' AND name LIKE 'ix%'")).rows.map(x=>x.n).sort();
+  const g={id:'fm2',title:'نوع‌ها',fields:[{id:'k1',label:'کد',type:'text',key:true,dbt:{t:'str',n:5}},{id:'k2',label:'سال',type:'number',key:true,dbt:{t:'int'}},{id:'u',label:'ایمیل',type:'email',uniq:true},{id:'i',label:'مبلغ',type:'money',idx:true,dbt:{t:'dec',n:10,s:2}},
+    {id:'j',label:'تاریخ',type:'jdate',dbt:{t:'date'}},{id:'j2',label:'زمان',type:'date',dbt:{t:'dt'}},{id:'h',label:'ساعت',type:'time',dbt:{t:'time'}},{id:'b',label:'فعال',type:'boolean',dbt:{t:'int'}},{id:'n',label:'شماره',type:'text',dbt:{t:'big'}},{id:'e',label:'نسبت',type:'number',dbt:{t:'float'}}]};
+  const D8=v=>v instanceof Date?v.toISOString().slice(0,10):String(v).slice(0,10);
+  await step('نوع دلخواه ستون: مقدارها با نوع درست ذخیره می‌شوند',async()=>{const w=await dbWriteItems(d,[{coll:'forms',id:'fm2',data:g},{coll:'records',id:'fm2/a',data:{formId:'fm2',rec:{id:'a',createdAt:Date.now(),data:{k1:'ABCDEFGH',k2:1403.4,u:'a@b.c',i:1234.567,j:'1403-01-01',j2:'2026-12-03',h:'14:30',b:true,n:'۱۲۳۴۵۶۷۸۹۰۱',e:0.25}}}}]);if(w.length)throw new Error(w.join(' | '));
+    const r=await trow('fm2','a');return [r['کد']==='ABCDE'&&Number(r['سال'])===1403&&Number(r['مبلغ'])===1234.57&&D8(r['تاریخ'])==='2024-03-20'&&/2026-12-03/.test(String(r['زمان'] instanceof Date?r['زمان'].toISOString():r['زمان']))&&/^14:30/.test(r['ساعت'])&&Number(r['فعال'])===1&&Number(r['شماره'])===12345678901&&Number(r['نسبت'])===0.25,JSON.stringify(r)];});
+  await step('مقدار ناسازگار با نوع ⇒ خالی، سطر از دست نمی‌رود',async()=>{const w=await dbWriteItems(d,[{coll:'records',id:'fm2/b',data:{formId:'fm2',rec:{id:'b',createdAt:Date.now(),data:{k1:'x',k2:9e12,i:1e12,j:'1403-13-40',h:'99:99',n:'abc'}}}}]);if(w.length)throw new Error(w[0]);const r=await trow('fm2','b');return r&&['سال','مبلغ','تاریخ','ساعت','شماره'].every(k=>r[k]==null);});
+  await step('شاخص‌ها: کلید مرکب + یکتا + شاخص، واقعاً در پایگاه',async()=>{const x=await ixs(),q=await real();return [x.map(y=>y.field_id).join()==='@key,i,u'&&x[0].label==='k1:'+dbColOf(d,g.fields[0])+'+k2:'+dbColOf(d,g.fields[1])&&JSON.stringify(q)===JSON.stringify(x.map(y=>y.col_name).sort()),JSON.stringify(x)+' / '+q];});
+  await step('ذخیرهٔ دوباره شاخص تازه نمی‌سازد؛ برداشتن شاخص آن را حذف می‌کند',async()=>{const q0=await real();await dbWriteItems(d,[{coll:'forms',id:'fm2',data:g}]);const q1=await real();delete g.fields[3].idx;await dbWriteItems(d,[{coll:'forms',id:'fm2',data:g}]);const q2=await real();return [String(q0)===String(q1)&&q2.length===2,q0+' → '+q2];});
+  await step('دو بار تغییر نوع ستون: پشتیبان‌ها هم‌نام نمی‌شوند و شاخص با ستون تازه بازساخته می‌شود',async()=>{g.fields[2].label='نشانی الکترونیکی بسیار بلند برای آزمون نام ستون';for(const t of [{t:'str',n:80},{t:'str',n:90}]){g.fields[2].dbt=t;const w=await dbWriteItems(d,[{coll:'forms',id:'fm2',data:g}]);if(w.length)throw new Error(w[0]);}
+    const c=(await cols('fm2')).find(x=>x.field_id==='u'),r=await trow('fm2','a'),x=(await ixs()).find(y=>y.field_id==='u');return [r[c.col_name]==='a@b.c'&&/90/.test(c.col_type)&&/90/.test(x.label)&&(await real()).length===2,c.col_type];});
+  await step('حذف فرم ← ردیف شاخص‌ها هم پاک می‌شود',async()=>{await dbWriteItems(d,[{coll:'forms',id:'fm2',deleted:true}]);return (await ixs()).length===0;});
   await step('صفحه‌بندی (۱۰۵۰ ردیف)',async()=>{const it=[];for(let i=0;i<1050;i++)it.push({coll:'zz',id:'z'+i,data:{i}});await dbWriteItems(d,it);const all=await dbReadAll(d,'');return all.filter(r=>r.coll==='zz').length===1050;});
   await step('گزارش پایگاه (جدول‌ها، کاربران، حجم)',async()=>{const s=await dbStats(d);return [s.tables>=3&&s.users===1&&s.size>0,`جدول‌ها ${s.tables}، کاربران ${s.users}، فرم‌ها ${s.forms}، حجم ${s.size} بایت، باقی‌مانده ${s.free==null?'نامعلوم':s.free}`];});
   await step('حذف فرم ← حذف جدول فرم',async()=>{await dbWriteItems(d,[{coll:'forms',id:'fm1',deleted:true}]);try{await dbq(d,`SELECT * FROM ${dq(d,dbTbl('fm1'))}`);return false;}catch{return (await cols('fm1')).length===0;}});
@@ -67,13 +83,13 @@ async function scenario(desc){
   fs.cpSync(path.join(__dirname,'../support/psql.cjs'),path.join(gwDir,'psql.cjs'));
   fs.rmSync(path.join(gwDir,'node_modules/mysql2'),{recursive:true,force:true}); // دروازه: فقط pg (آزمایشی)؛ mysql2/mssql/oracledb نصب نیست
   const {createGateway}=await import(path.join(gwDir,'server.mjs'));
-  const gw=createGateway({GATEWAY_SECRET:'s3cret',SUPABASE_URL:base,SUPABASE_ANON_KEY:'k',ALLOW_SQLITE:'1',DATA_DIR:path.join(TMP,'gwdata')});const gwPort=await listen(gw),gwUrl=`http://127.0.0.1:${gwPort}`;
+  const gw=createGateway({GATEWAY_SECRET:'s3cret',SUPABASE_URL:base,SUPABASE_ANON_KEY:'k',ALLOW_SQLITE:'1',GATEWAY_SQL:'warn',DATA_DIR:path.join(TMP,'gwdata')});const gwPort=await listen(gw),gwUrl=`http://127.0.0.1:${gwPort}`;
   const reg=async(who,type,conn)=>{const r=await fetch(gwUrl+'/register',{method:'POST',headers:{authorization:'Bearer adm-'+who,'content-type':'application/json'},body:JSON.stringify({type,conn})});const j=await r.json();if(!r.ok)throw new Error(j.error);return {k:'gateway',url:gwUrl,instance:j.instance,key:j.key,type};};
   // Worker واقعی (worker-sql/worker.js با ماژول آزمایشی pg)
   const wkDir=path.join(TMP,'worker');fs.mkdirSync(wkDir);fs.cpSync(path.join(SRC,'worker-sql/worker.js'),path.join(wkDir,'worker.mjs'));fs.cpSync(path.join(__dirname,'../support/fake_modules'),path.join(wkDir,'node_modules'),{recursive:true});fs.cpSync(path.join(gwDir,'psql.cjs'),path.join(wkDir,'psql.cjs'));
   const worker=(await import(path.join(wkDir,'worker.mjs'))).default;
   const wkSrv=http.createServer(async(q,r)=>{const ch=[];for await(const c of q)ch.push(c);const res=await worker.fetch(new Request('http://w'+q.url,{method:q.method,headers:q.headers,body:q.method==='POST'?Buffer.concat(ch):undefined}),
-    {TOKEN:'wt',DB_TYPE:'pg',HYPERDRIVE:{connectionString:`postgres://postgres@127.0.0.1:${PG?PG.port:1}/wk_t`}});r.writeHead(res.status,Object.fromEntries(res.headers));r.end(Buffer.from(await res.arrayBuffer()));});
+    {TOKEN:'wt',DB_TYPE:'pg',SQL_GUARD:'warn',HYPERDRIVE:{connectionString:`postgres://postgres@127.0.0.1:${PG?PG.port:1}/wk_t`}});r.writeHead(res.status,Object.fromEntries(res.headers));r.end(Buffer.from(await res.arrayBuffer()));});
   const wkUrl=`http://127.0.0.1:${await listen(wkSrv)}/`;
   // شبیه‌ساز HTTP نئون روی PostgreSQL واقعی
   const neonPg=PG?new Psql({port:PG.port,database:'neon_t'}):null,seenNeon=[];
@@ -115,6 +131,7 @@ async function scenario(desc){
   }
   if(PG)ok(seenNeon.length>0&&seenNeon.every(x=>!/json/i.test(x.ct)&&/^postgresql:/.test(x.cs)),'Neon: بدون Content-Type و با Neon-Connection-String');
   if(process.env.DBM_REPORT)fs.writeFileSync(process.env.DBM_REPORT,JSON.stringify(report,null,1));
+  {const bad=WARN.filter(x=>!/pg_indexes|sqlite_master WHERE type = 'index'/.test(x));ok(WARN.length>0&&!bad.length,'نگهبان SQL: همهٔ دستورهای برنامه در فهرست مجاز است '+[...new Set(bad)].slice(0,5).join(' | '));}
   ok(!errs.length,'no page errors '+errs.join(' | '));
   await b.close();app.close();gw.close();await gw.closeAll();wkSrv.close();neonPg&&neonPg.end();PG&&PG.stop();
   process.exit(process.exitCode||0);

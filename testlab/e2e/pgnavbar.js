@@ -86,7 +86,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  await pg.click('dialog[open] .pg-nb-addsub');await pg.waitForTimeout(100);
  ok(await pg.$$eval('dialog[open] .pg-nb-ed .pg-ed-row',r=>r.length)===2&&await pg.$('dialog[open] .pg-nb-lv1')!==null,'«＋ زیرمنو» یک ردیف تورفته زیر مورد افزود');
  await pg.evaluate(()=>{const r=document.querySelector('dialog[open] .pg-nb-lv1');r.querySelector('input').value='آموزش';r.querySelector('input').dispatchEvent(new Event('input'));
-   const s=[...r.querySelectorAll('select')].pop();s.value='p2';s.dispatchEvent(new Event('change'));});
+   const s=[...r.querySelectorAll('select:not(.pg-to)')].pop();s.value='p2';s.dispatchEvent(new Event('change'));});
  await pg.click('dialog[open] .pg-nb-lv1 .pg-nb-addsub');await pg.waitForTimeout(100); // زیرمنوی سطح سوم خالی ⇒ هنگام ذخیره حذف می‌شود
  ok(await pg.$('dialog[open] .pg-nb-lv2 .pg-nb-addsub')===null,'سطح سوم دکمهٔ «＋ زیرمنو» ندارد (حداکثر سه سطح)');
  await pg.selectOption('dialog[open] [data-k="align"]','end');

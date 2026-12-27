@@ -139,7 +139,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  ok(N.dbs.length===1&&N.dbs[0].name==='پایگاه تازه'&&cnt('acme-c.turso.io','users')===1&&cnt('acme-c.turso.io','forms')===1&&cnt('acme-c.turso.io','records')>=1,'migration: all data moved to the new DB, which replaces the old ones');
  // نوع پایگاهِ سازمانِ دارای پایگاه دلخواه قفل است؛ تغییر به «پایگاه مشترک» شناسهٔ سازمان می‌خواهد؛ پیکربندی پیشین از تاریخچه برمی‌گردد
  const before=JSON.stringify(ORGS.get('acme').db);
- await A.evaluate(()=>{location.hash='#/org';});await A.waitForSelector('.card:has-text("محل پایگاه دادهٔ سازمان") select',{timeout:15000});
+ await A.evaluate(()=>{location.hash='#/org/db';});await A.waitForSelector('.card:has-text("محل پایگاه دادهٔ سازمان") select',{timeout:15000});
  const lk=await A.evaluate(()=>{const c=[...document.querySelectorAll('.card')].find(x=>/محل پایگاه دادهٔ سازمان/.test(x.textContent));return {dis:c.querySelector('select').disabled,btn:/تغییر نوع پایگاه/.test(c.textContent)};});
  ok(lk.dis&&lk.btn,'DB kind is locked while the org has its own databases');
  A.removeAllListeners('dialog');let ans='wrong';A.on('dialog',d=>d.type()==='prompt'?d.accept(ans):d.accept());

@@ -44,7 +44,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  ok(await pg.locator('.tabulator-row:has-text("خانه") .badge:has-text("پیش‌فرض")').count()===1&&await pg.locator('.tabulator-row:has-text("خانه") .pg-mkhome').count()===0,'default page marked; no «set default» on it');
  await pg.click('.tabulator-row:has-text("اخبار") .pg-mkhome');await pg.waitForTimeout(700);
  ok(await pg.evaluate(()=>portalPages().find(p=>p.home).title)==='اخبار','«set as default» works from the table');
- await pg.click('.tabulator-row:has-text("تماس") .pg-delpage');await pg.waitForTimeout(700);
+ await pg.click('.tabulator-row:has-text("تماس") .pg-delpage');await pg.click('dialog[open] .btn.danger');await pg.waitForTimeout(700);
  ok(await pg.evaluate(()=>portalPages().length)===2,'delete page from the table');
  await pg.click('.tabulator-row:has-text("اخبار") .pg-open');await pg.waitForTimeout(700);
  ok(await pg.locator('.pg-design').count()===1,'«طراحی» opens the page designer');

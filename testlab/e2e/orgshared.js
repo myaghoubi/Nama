@@ -75,7 +75,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  ok(n('users')===1&&n('roles')===1&&n('forms')===1&&await A.evaluate(()=>rmOn()),'existing local users/data uploaded once to the shared org DB');
  ok(await login(A,'boss','boss1234')==='boss','sign-in checked against users in the org DB');
  // مدیر خود سازمان (بدون حساب پایگاه اصلی) بارکد عضویت سازمان را می‌سازد
- await A.evaluate(()=>{location.hash='#/org';});await A.waitForSelector('.org-qr-card .org-qr svg',{timeout:10000});
+ await A.evaluate(()=>{location.hash='#/org/qr';});await A.waitForSelector('.org-qr-card .org-qr svg',{timeout:10000});
  JOIN=await A.inputValue('.org-qr-card input[readonly]');console.log(JOIN);
  ok(/#\/join\?o=acme&t=\d+&s=[0-9a-f]{64}$/.test(JOIN)&&await A.evaluate(()=>!dirSess()&&!!document.querySelector('.org-qr-card')&&/ورود به پایگاه اصلی/.test(document.body.innerText)),'org admin (org user, no main-DB account) creates the org membership barcode');
  // کاربر تازه روی دستگاه A ← در پایگاه سازمان
@@ -90,23 +90,23 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  ok(await B.evaluate(()=>Store.forms.some(f=>f.id==='f1')),'org data synced to the other device');
  ok(await B.evaluate(()=>DB.get('users',[]).length>=2&&DB.get('users',[]).every(u=>!u.salt&&(u.hash==='*'||!u.hash))),'password hashes never reach other devices (only a "server password" marker)');
  // مدیریت کامل سازمان خودش بدون حساب پایگاه اصلی، فقط از «دستگاه مدیر»
- await A.evaluate(()=>{location.hash='#/home';});await A.evaluate(()=>{location.hash='#/org';});
- await A.waitForSelector('.org-page .tbl tbody tr',{timeout:10000});
- const pA=await A.evaluate(()=>({t:document.querySelector('.org-page').innerText,rows:document.querySelectorAll('.org-page .tbl tbody tr').length,adm:[...document.querySelectorAll('.org-page .tbl tbody input[type=checkbox]')].map(x=>x.checked),
-   sel:document.querySelectorAll('.org-page select').length,nw:/سازمان تازه|ایجاد سازمان/.test(document.querySelector('.org-page').innerText)}));
+ const txt=async t=>{await A.evaluate(t=>{location.hash='#/home';location.hash='#/org/'+t;},t);await A.waitForTimeout(900);return A.evaluate(()=>document.querySelector('.org-page').innerText);};
+ const tList=await txt('list'),tDb=await txt('db'),tInfo=await txt('info');await txt('devices');await A.waitForSelector('.org-page .tabulator-row',{timeout:10000});
+ const pA=await A.evaluate(()=>({rows:document.querySelectorAll('.org-page .tabulator-row').length,adm:[...document.querySelectorAll('.org-page .dev-adm')].map(x=>x.checked),
+   sel:document.querySelectorAll('.org-page select').length,nw:false}));pA.t=tDb+tInfo;pA.nw=/سازمان جدید/.test(tList)||await A.locator('.org-create,button:has-text("سازمان جدید")').count()>0;
  console.log(JSON.stringify({...pA,t:undefined}));
  ok(pA.rows===2&&pA.adm.join()==='true,false'&&/محل پایگاه داده/.test(pA.t)&&/لوگوی سازمان/.test(pA.t)&&!pA.nw,'org admin device: full management of its own org (devices, name/logo, DB) without a main-DB account; no org creation, no other orgs');
- await A.fill('.org-page input[data-noi18n]','آکمه نو');await A.evaluate(()=>{const b=[...document.querySelectorAll('.org-page .jd-wrap .btn')][0];b.click();});
+ await txt('info');await A.fill('.org-page input[data-noi18n]','آکمه نو');await A.evaluate(()=>{const b=[...document.querySelectorAll('.org-page .jd-wrap .btn')][0];b.click();});
  await A.waitForFunction(()=>true);await new Promise(r=>setTimeout(r,800));ok(ORGS.get('acme').name==='آکمه نو','rename via device credential');
  // دستگاه دوم مدیر نیست
  await B.evaluate(()=>{location.hash='#/org';});await B.waitForFunction(()=>/دستگاه مدیر.? سازمان نیست|«دستگاه مدیر» سازمان نیست/.test(document.body.innerText),null,{timeout:10000}).catch(()=>{});
- ok(await B.evaluate(()=>/«دستگاه مدیر» سازمان نیست/.test(document.body.innerText)&&!document.querySelector('.org-page .tbl')),'non-admin device cannot manage the org');
+ ok(await B.evaluate(()=>/«دستگاه مدیر» سازمان نیست/.test(document.body.innerText)&&!document.querySelector('.org-page .tabulator-row,.org-page .tbl')),'non-admin device cannot manage the org');
  const rej=await B.evaluate(async()=>{const e=orgCur();try{await dirRpc('fb_org_devices_list_dev',{d:e.dev,tok:e.tok});return 'ok';}catch(x){return x.message;}});ok(/not admin/.test(rej),'server rejects management RPCs from a non-admin device');
  // دستگاه A، دستگاه B را مدیر می‌کند
- await A.evaluate(()=>{const c=[...document.querySelectorAll('.org-page .tbl tbody input[type=checkbox]')][1];c.click();});await new Promise(r=>setTimeout(r,600));
+ await txt('devices');await A.waitForSelector('.org-page .dev-adm:not(:checked)');await A.locator('.org-page .dev-adm:not(:checked)').first().click();await new Promise(r=>setTimeout(r,600));
  ok([...DEV.values()].filter(x=>x.admin).length===2,'admin device can make another device an admin device');
- await B.evaluate(()=>{location.hash='#/home';});await B.evaluate(()=>{location.hash='#/org';});
- ok(await B.waitForSelector('.org-page .tbl tbody tr',{timeout:10000}).then(()=>true,()=>false),'promoted device now manages the org');
+ await B.evaluate(()=>{location.hash='#/home';});await B.evaluate(()=>{location.hash='#/org/devices';});
+ ok(await B.waitForSelector('.org-page .tabulator-row',{timeout:10000}).then(()=>true,()=>false),'promoted device now manages the org');
  ok(!calls.some(c=>/fb_items|fb_org_items/.test(c)),'no direct table access (device RPCs only)');
  // کاربر عادی (بدون «مدیریت کاربران») روی دستگاه B: سرور نقش را اعمال می‌کند، نه فقط برنامه
  await A.evaluate(async()=>{upsert('roles',{id:'r2',name:'اپراتور',perms:['records','reports']});upsert('users',{id:'u3',name:'رضا',username:'reza',roles:['اپراتور'],active:true,...(await makeCred('reza1234'))});await sbSync({why:'manual'}).catch(()=>{});});

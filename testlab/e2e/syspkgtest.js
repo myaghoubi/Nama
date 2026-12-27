@@ -34,7 +34,7 @@ print(json.dumps({'files':z.namelist(),'comp':[i.compress_type for i in z.infoli
  const inp=async pg=>{await (await pg.$('.sys-imp input[type=file]')).setInputFiles(zp);await pg.waitForTimeout(900);};
  await inp(B);
  const pv=await B.evaluate(()=>{const d=document.querySelector('dialog[open]');return {txt:d.innerText,chart:d.querySelectorAll('.sc-row').length,cb:d.querySelector('input[type=checkbox]').checked,name:d.querySelector('input[type=text]').value};});
- console.log('preview name',pv.name,'chart rows',pv.chart);ok(pv.chart===4&&pv.cb&&/(حجم فایل|File size)/.test(pv.txt),'preview shows chart, size, data option');
+ console.log('preview name',pv.name,'chart rows',pv.chart);ok(pv.chart===8&&pv.cb&&/(حجم فایل|File size)/.test(pv.txt),'preview shows chart, size, data option');
  await B.screenshot({path:`${process.env.SHOTS||require('os').tmpdir()}/syspkg_import_${LANG}.png`});
  await B.evaluate(()=>[...document.querySelectorAll('dialog[open] .btn')].find(b=>/^(نصب|Install)$/.test(b.textContent.trim())).click());await B.waitForTimeout(1200);
  const res=await B.evaluate(()=>{const sc=DB.get('syscustom',[]);const sid=sc[0].id;const fs=Store.forms.filter(f=>f.sys===sid),ps=DB.get('processes',[]).filter(p=>p.sys===sid),rp=DB.get('reports',[]).filter(r=>r.sys===sid);
@@ -71,7 +71,7 @@ print(json.dumps({'files':z.namelist(),'comp':[i.compress_type for i in z.infoli
  console.log('A',JSON.stringify(before),JSON.stringify(after));ok(after.f===before.f&&after.r.records===before.r.records&&after.dup===after.ids,'import on source device keeps originals; no id clashes');
  // 8) export without data
  const sidB=await B.evaluate(()=>DB.get('syscustom',[])[0].id);await B.evaluate(s=>location.hash='#/packages/'+s,sidB);await B.waitForTimeout(900);
- await B.evaluate(()=>[...document.querySelectorAll('.btn')].find(b=>/دریافت بسته|Download package/.test(b.textContent)).click());await B.waitForTimeout(300);
+ await B.evaluate(()=>[...document.querySelectorAll('.btn')].find(b=>/دریافت بسته|Download package/.test(b.textContent)).click());await B.waitForTimeout(300);await B.uncheck('dialog[open] .sys-exp-data');
  const [dl2]=await Promise.all([B.waitForEvent('download'),B.evaluate(()=>[...document.querySelectorAll('dialog[open] .btn')].find(b=>/دریافت zip|Download zip/.test(b.textContent)).click())]);
  const z2=path.join(OUT,'nodata.zip');await dl2.saveAs(z2);const f2=execFileSync('python3',['-c','import zipfile,sys;print(zipfile.ZipFile(sys.argv[1]).namelist())',z2]).toString();
  ok(!f2.includes('data.json'),'export without data has no data.json');

@@ -1,0 +1,59 @@
+// الگوی صفحهٔ پورتال و «جایگاه محتوا» (1.150.0)
+const http=require('http'),fs=require('fs'),path=require('path'),{chromium}=require('playwright');
+const ROOT=process.env.ROOT||path.resolve(__dirname,'../..'),SH=process.env.SHOTS||require('os').tmpdir();
+const app=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';fs.readFile(path.join(ROOT,p),(e,b)=>{if(e){r.writeHead(404);r.end();}else{r.writeHead(200,{'content-type':{'.js':'text/javascript','.html':'text/html','.css':'text/css'}[path.extname(p)]||'application/octet-stream'});r.end(b);}});});
+const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(c?'':' '+JSON.stringify(x===undefined?'':x).slice(0,900)));if(!c)process.exitCode=1;};
+(async()=>{await new Promise(r=>app.listen(0,r));const b=await chromium.launch(),cx=await b.newContext({viewport:{width:1300,height:1000},serviceWorkers:'block'}),pg=await cx.newPage(),errs=[];pg.setDefaultTimeout(12000);pg.on('pageerror',e=>errs.push(String(e.stack||e)));pg.on('dialog',d=>d.accept());await cx.route(/googleapis|supabase/,r=>r.abort());
+ const J=(f,a)=>pg.evaluate(f,a),W=n=>pg.waitForTimeout(n);await pg.goto(`http://localhost:${app.address().port}/`);await pg.waitForFunction(()=>typeof KV_READY!=='undefined'&&KV_READY);await J(()=>{DB.set('auth',{on:false});DB.set('portal',[]);});await pg.reload();await pg.waitForFunction(()=>typeof KV_READY!=='undefined'&&KV_READY);await W(400);
+ await J(()=>{const p=portalNewPage('خانه',true);p.blocks=[{id:'h1',t:'text',text:'سلام'}];p.layout=[{t:'f',id:'h1'}];portalSave([p]);location.hash='#/portal';});await W(900);
+ // زبانه‌ها و ساختن الگو
+ ok((await pg.locator('.pg-admtabs .fl-tab').allTextContents()).map(x=>x.trim().split(' ')[0]).join()==='صفحات,الگوها,تنظیمات','tabs: pages, templates, settings');
+ await pg.click('.pg-admtabs [data-tab=tpls]');await W(300);await pg.locator('button:visible',{hasText:'الگوی جدید'}).last().click();await pg.fill('.pg-newt','صفحهٔ خبر');await pg.click('.pg-newgo');await W(400);
+ ok(await pg.locator('.pg-tplnote').count()===1&&await pg.locator('.pg-privsel').count()===0&&await pg.locator('.fd-pi[data-k=ph]').count()===1,'template designer: note, no visibility setting, «placeholder» tool');
+ const tid=await J(()=>pgTpls()[0].id);
+ await J(id=>{const all=portalPages(),P=all.find(p=>p.id===id);P.blocks=[{id:'lg',t:'text',text:'سربرگ مشترک',st:{bg:'#ff0000'}},{id:'ft',t:'text',text:'پاورقی'}];P.bg={bg:'#eeeeee'};
+   P.layout=[{t:'heading',text:'عنوان خبر',level:2},{t:'f',id:'lg'},{t:'row',cols:[{w:8,wt:8,wm:12,items:[]},{w:4,wt:4,wm:12,items:[{t:'f',id:'ft'}]}]}];portalSave(all);portalDesigner(portalPage(id),[]);},tid);await W(300);
+ await pg.locator('.fd-row .fd-zone').first().click();await pg.click('.fd-pi[data-k=ph]');await W(200);await pg.locator('.fd-phn [aria-label="ویرایش"]').click();await pg.locator('dialog[open] input').fill('متن اصلی');await pg.locator('dialog[open] .btn.primary').click();await W(200);
+ let r=await J(id=>{const P=portalPage(id),h=pgPhs(P.layout);let inCol=false;fdWalk(P.layout,n=>{if(n.t==='row')inCol=n.cols[0].items.some(x=>x.t==='ph');});return {n:h.length,l:h[0]&&h[0].label,inCol,tid:P.layout.some(n=>n.t==='heading'&&n.tid)};},tid);ok(r.n===1&&r.l==='متن اصلی'&&r.inCol&&r.tid,'placeholder can be dropped inside a column and named',r);
+ // الگو نمایش داده نمی‌شود
+ r=await J(async id=>{const s=await pgSnapPages(portalPages());return {pub:s.some(p=>p.id===id),real:pgReal().length,link:pgToCols('zz').length};},tid);ok(!r.pub&&r.real===1,'template is not published',r);
+ await J(id=>{location.hash='#/site/'+id;},tid);await W(500);ok(/پیدا نشد/.test(await pg.textContent('#app')),'template address shows «not found»');
+ // صفحه با این الگو
+ await J(()=>{location.hash='#/portal';});await W(600);ok(await pg.locator('.pg-admtabs .fl-tab.on').getAttribute('data-tab')==='tpls','returns to the templates tab');await pg.locator('.pg-tplnew').first().click();ok(await pg.locator('.pg-newtpl').inputValue()===tid,'template preselected');await pg.fill('.pg-newt','خبر یک');await pg.click('.pg-newgo');await W(400);
+ const pid=await J(()=>pgReal().find(p=>p.title==='خبر یک').id);await pg.screenshot({path:SH+'/pgtpl-page.png',fullPage:true});
+ r=await J(()=>{const L=[...document.querySelectorAll('.fd-canvas .fd-lk')];return {lk:L.length,del:L.filter(e=>e.querySelector(':scope>.fd-bar [aria-label="حذف"],:scope>.fd-bar [aria-label="تکثیر"],:scope>.fd-bar .fd-grip,:scope>.fd-bar .fd-style')).length,bg:!!document.querySelector('.pg-pagebg'),rz:document.querySelectorAll('.fd-canvas .fd-resize-i').length,ph:!!document.querySelector('.fd-pi[data-k=ph]')};});
+ ok(r.lk===5&&!r.del&&!r.bg&&!r.rz&&!r.ph,'template items are locked: no move, copy, delete, style or resize',r);
+ // مقدار
+ await pg.locator('.fd-canvas textarea').first().fill('سربرگ این خبر');await pg.locator('.fd-canvas textarea').first().blur();await W(100);await pg.locator('.fd-heading [aria-label="ویرایش"]').click();await pg.locator('dialog[open] input').fill('زلزله');await pg.locator('dialog[open] .btn.primary').click();await W(300);
+ // محتوای تازه فقط در جایگاه
+ await pg.locator('.fd-heading').click();await pg.click('.fd-pi[data-k=text]');await W(300);await pg.locator('.fd-phbox textarea').fill('متن آزاد');await pg.locator('.fd-phbox textarea').blur();await W(200);
+ await pg.locator('.fd-phbox .fd-zone').first().click({position:{x:3,y:3}});await pg.click('.fd-pi[data-k=row2]');await W(200);ok(await pg.locator('.fd-phbox .fl-row').count()===1,'new content and layout land inside the placeholder only');
+ r=await J(id=>{const w=DB.get('portal',[]).find(p=>p.id===id),c=portalPage(id);return {raw:w.layout.length+'/'+w.blocks.length,tv:JSON.stringify(w.tv),tn:Object.values(w.tn).join(),t:c.blocks.map(b=>b.text).join('|'),st:c.blocks[0].st&&c.blocks[0].st.bg,bg:c.bg.bg};},pid);
+ ok(r.raw==='0/1'&&r.tv==='{"lg":{"text":"سربرگ این خبر"}}'&&r.tn==='زلزله'&&r.t==='سربرگ این خبر|پاورقی|متن آزاد'&&r.st==='#ff0000'&&r.bg==='#eeeeee','only changed values and own content are stored; style comes from the template',r);
+await pg.screenshot({path:SH+'/pgtpl-page2.png',fullPage:true});
+ // کشیدن محتوای خود صفحه به ناحیهٔ قفل
+ const g=await pg.locator('.fd-phbox .fd-f .fd-grip').first().boundingBox(),z=await pg.locator('.fd-row .fl-col').nth(1).boundingBox();await pg.mouse.move(g.x+4,g.y+4);await pg.mouse.down();await pg.mouse.move(z.x+30,z.y+30,{steps:6});await pg.mouse.up();await W(200);
+ ok(await pg.locator('.fd-phbox .fd-f').count()===1,'own content cannot be dragged into a template area');
+ // نمایش
+ await J(id=>{location.hash='#/site/'+id;},pid);await W(600);r=await pg.textContent('.pg-pub');ok(/زلزله/.test(r)&&/سربرگ این خبر/.test(r)&&/متن آزاد/.test(r)&&/پاورقی/.test(r),'page renders template and own content',r);
+ // تغییر الگو
+ await J(id=>{const all=portalPages(),P=all.find(p=>p.id===id);P.blocks[1].text='پاورقی تازه';P.blocks[0].text='سربرگ دیگر';portalSave(all);},tid);r=await J(id=>portalPage(id).blocks.map(b=>b.text).join('|'),pid);ok(r==='سربرگ این خبر|پاورقی تازه|متن آزاد','template change reaches pages, except values changed by the page',r);
+ await J(id=>portalDesigner(portalPage(id),[]),pid);await W(300);await pg.locator('.pg-tplback').first().click();await W(200);r=await J(id=>[Object.keys(portalPage(id).tv).length,portalPage(id).blocks[0].text],pid);ok(r[0]===0&&r[1]==='سربرگ دیگر','«back to template value»',r);
+ await pg.locator('.fd-head .btn',{hasText:'برگرداندن'}).click();await W(200);ok(await J(id=>portalPage(id).blocks[0].text,pid)==='سربرگ این خبر','undo works on values');
+ // جایگاه حذف‌شده
+ await J(id=>{const all=portalPages(),P=all.find(p=>p.id===id);window._L=JSON.stringify(P.layout);fdWalk(P.layout,n=>{if(n.t==='row')n.cols[0].items=[];});portalSave(all);},tid);await J(id=>portalDesigner(portalPage(id),[]),pid);await W(300);
+ r=await J(id=>({t:portalPage(id).blocks.map(b=>b.text).join('|'),o:(portalPage(id)._orph||[]).length,pal:!!document.querySelector('.fd-pal'),note:!!document.querySelector('.pg-orph')}),pid);ok(!/آزاد/.test(r.t)&&r.o===1&&!r.pal&&r.note,'placeholder removed from the template: content is kept, hidden and reported; no toolbox',r);
+ await J(id=>{const all=portalPages(),P=all.find(p=>p.id===id);P.layout.push({t:'ph',pid:'new1',label:'دیگر'});portalSave(all);},tid);await J(id=>portalDesigner(portalPage(id),[]),pid);await W(300);await pg.click('.pg-orphmv');await W(300);r=await J(id=>[portalPage(id).blocks.map(b=>b.text).join('|'),(portalPage(id)._orph||[]).length],pid);ok(/آزاد/.test(r[0])&&!r[1],'orphan content moves to the first placeholder',r);
+ // zip
+ r=await J(async([pid,tid])=>{const f=await portalExportZip([pid,tid]),k=await portalImportParse(new File([f],'a.zip'));const n=portalImportApply(k,[pid,tid],'copy');const P=portalPages().filter(p=>p.title==='خبر یک').pop(),solo=await portalImportParse(new File([await portalExportZip([pid])],'b.zip'));
+   return {n,own:P.id!==pid&&P.tplId!==tid&&!!portalPage(P.tplId),t:P.blocks.map(b=>b.text).join('|'),solo:!solo.pages[0].tplId&&solo.pages[0].blocks.length,homes:portalPages().filter(p=>p.home).length};},[pid,tid]);ok(r.n===2&&r.own&&r.t==='سربرگ این خبر|پاورقی تازه|متن آزاد'&&r.solo===3&&r.homes===1,'zip: page with its template, or independent when the template is not included',r);
+ // تبدیل صفحهٔ معمولی، جدا کردن
+ r=await J(tid=>{const h=portalHome(),a=pgSetTpl(h.id,tid),x=portalPage(h.id),t1=x.blocks.map(b=>b.text).join('|'),hm=x.home;const c=pgSetTpl(h.id,'');const y=portalPage(h.id);return {a,t1,hm,c,t2:y.blocks.map(b=>b.text).join('|'),tb:y.blocks.some(b=>b._tb),l:y.layout.length};},tid);ok(r.a&&r.hm&&r.t1==='سربرگ دیگر|پاورقی تازه|سلام'&&r.c&&r.t2===r.t1&&!r.tb&&r.l===4,'existing page takes a template and can be detached',r);
+ // انتشار و دستیار
+ r=await J(async pid=>{const s=(await pgSnapPages(portalPages())).find(p=>p.id===pid);return {b:s.blocks.length,x:['tplId','tv','phs','tn','_orph'].filter(k=>k in s),tb:s.blocks.some(b=>b._tb)};},pid);ok(r.b===3&&!r.x.length&&!r.tb,'published copy is complete and clean',r);
+ r=await J(async pid=>{const P=portalPage(pid),e=(f)=>{try{f();return '';}catch(x){return x.message;}};const a=aiPageBuild({page:pid,blocks:[{id:P.blocks[0].id,text:'از دستیار'},{t:'text',text:'تازه'}]});const all=portalPages();all[all.findIndex(p=>p.id===pid)]=a.P;portalSave(all);return {t:portalPage(pid).blocks.map(b=>b.text).join('|'),l:!!e(()=>aiPageBuild({page:pid,layout:[]})),d:!!e(()=>aiPageBuild({page:pid,remove:[P.blocks[0].id]}))};},pid);ok(r.t==='از دستیار|پاورقی تازه|متن آزاد|تازه'&&r.l&&r.d,'assistant: values and placeholder content yes, layout no',r);
+ // الگو از روی صفحه؛ حذف الگو
+ await J(()=>{location.hash='#/home';});await W(300);await J(()=>{_pgTab='tpls';location.hash='#/portal';});await W(700);await pg.screenshot({path:SH+'/pgtpl-tab.png'});await pg.locator('button:visible',{hasText:'الگوی جدید'}).last().click();await pg.fill('.pg-newt','از خانه');await pg.selectOption('.pg-newsrc',{label:'خانه'});await pg.click('.pg-newgo');await W(300);r=await J(()=>{const T=pgTpls().find(p=>p.title==='از خانه'),H=portalHome();return T.blocks.length===H.blocks.length&&!T.home&&!T.blocks.some(b=>H.blocks.some(x=>x.id===b.id));});ok(r,'template from a copy of a page');
+ r=await J(tid=>{const P=delPlan('portal',[tid]),L=delLines(P).join(' ');delApply(P);return [L,!!portalPage(tid),pgReal().filter(p=>p.home).length];},tid);ok(/مستقل شدن صفحه‌های دارای این الگو/.test(r[0])&&/خبر یک/.test(r[0])&&!r[1]&&r[2]===1,'delete dialog names the pages that become independent',r);
+ r=await J(id=>{const P=portalPage(id);return [!P.tplId,P.blocks.map(b=>b.text).join('|')];},pid);ok(r[0]&&r[1]==='از دستیار|پاورقی تازه|متن آزاد|تازه','deleting a template leaves its pages independent with their content',r);
+ ok(!errs.length,'no page errors '+errs.join('|'));await b.close();app.close();})().catch(e=>{console.error(e);process.exit(1);});

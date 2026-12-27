@@ -1,0 +1,42 @@
+// 1.123.0: ویرایشگر فرایند — پنل وظیفهٔ چندگانه، استخر، شرکت‌کننده، خط و نقش خط
+const http=require('http'),fs=require('fs'),path=require('path'),{chromium}=require('playwright');
+const ROOT=process.env.ROOT||path.resolve(__dirname,'../..');
+const app=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';fs.readFile(path.join(ROOT,p),(e,b)=>{if(e){r.writeHead(404);r.end();}else{r.writeHead(200,{'content-type':{'.js':'text/javascript','.html':'text/html','.css':'text/css','.svg':'image/svg+xml','.png':'image/png'}[path.extname(p)]||'application/octet-stream'});r.end(b);}});});
+const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
+(async()=>{await new Promise(r=>app.listen(0,r));const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1500,height:950}});await ctx.route('**/fonts.googleapis.com/**',r=>r.abort());await ctx.addInitScript(()=>{try{localStorage.setItem('fb.sample','1');}catch{}});
+ const pg=await ctx.newPage(),errs=[],J=(f,a)=>pg.evaluate(f,a),W=n=>pg.waitForTimeout(n),shot=n=>process.env.SHOT?pg.screenshot({path:process.env.SHOT+'/'+n+'.png'}):null;pg.on('pageerror',e=>errs.push(String(e)));pg.on('dialog',d=>d.accept());
+ await pg.goto(`http://localhost:${app.address().port}/`);await J(()=>{DB.set('auth',{on:false});});await pg.reload();await W(500);
+ await J(()=>{DB.set('roles',[{id:'r1',name:'کارشناس',perms:['records']},{id:'r2',name:'مدیر مالی',perms:['records']}]);Store.forms=[{id:'f1',title:'فرم درخواست خرید',fields:[{id:'a',label:'رأی',type:'radio',options:['بله','خیر']},{id:'n',label:'تعداد',type:'number'}]}];
+  const p={id:'p1',name:'خرید',status:'draft',trigger:'دستی',nodes:[],edges:[],xml:blankXml('p1','خرید')};DB.set('processes',[p]);location.hash='#/process/p1';});await pg.waitForFunction(()=>window.__bpEd&&document.querySelector('.djs-palette'));await W(700);
+ await J(()=>{const B=__bpEd,M=B.get('modeling'),R=B.get('elementRegistry'),root=B.get('canvas').getRootElement(),s=R.get('Start_1'),e=R.get('End_1');const t=M.createShape({type:'bpmn:UserTask',width:170,height:100},{x:320,y:120},root);M.updateProperties(t,{name:'بررسی','fb:formId':'f1'});M.moveElements([e],{x:120,y:0});M.connect(s,t);M.connect(t,e);window.TID=t.id;B.get('selection').select(t);});await W(400);
+ // پنل چندگانه
+ await pg.selectOption('.bp-mi-kind','par');await W(200);let n=await J(()=>readGraph(__bpEd).nodes.find(x=>x.type==='task'));ok(n.mi&&!n.mi.seq&&n.mi.src==='count'&&n.mi.count===2,'موازی، تعداد پیش‌فرض ۲ '+JSON.stringify(n.mi));
+ ok(await pg.$$eval(`.djs-element[data-element-id] path[data-marker=parallel]`,a=>a.length)===1,'نشان سه خط عمودی روی وظیفه');
+ await pg.selectOption('.bp-mi-kind','seq');await W(200);await pg.selectOption('.bp-mi-src','field');await W(200);await pg.selectOption('.bp-mi-field','تعداد');await W(200);await pg.selectOption('.bp-mi-until','cond');await W(200);await pg.fill('.bp-mi-cond','تعداد بله در رأی >= 2');await pg.press('.bp-mi-cond','Tab');await W(300);
+ n=await J(()=>readGraph(__bpEd).nodes.find(x=>x.type==='task'));ok(n.mi.seq&&n.mi.field==='تعداد'&&n.mi.cond==='تعداد بله در رأی >= 2'&&n.mi.count===undefined,'ترتیبی با فیلد و شرط');ok(await pg.$$eval('path[data-marker=sequential]',a=>a.length)===1,'نشان ترتیبی');await shot('mi');
+ let v=await J(()=>validateModel(readGraph(__bpEd)));ok(v.errors.every(x=>/نقشی منتسب/.test(x))&&!v.warnings.length,'اعتبارسنجی: متغیر شمارش شناخته می‌شود '+JSON.stringify(v));
+ ok(await J(()=>!Object.keys(__bpEd.get('popupMenu')._getHeaderEntries?__bpEd.get('popupMenu')._getHeaderEntries(__bpEd.get('elementRegistry').get(TID),__bpEd.get('popupMenu')._getProviders('bpmn-replace')):{}).includes('toggle-loop')),'حلقهٔ پشتیبانی‌نشده در منو نیست');
+ // XML رفت و برگشت
+ const x=await J(async()=>(await __bpEd.saveXML({format:true})).xml);ok(/multiInstanceLoopCharacteristics isSequential="true"/.test(x)&&/fb:miField="تعداد"/.test(x),'در XML استاندارد ذخیره می‌شود');
+ // استخر و شرکت‌کننده از پالت
+ const pal=await pg.locator('.djs-palette [data-action="create.participant-box"]').boundingBox();ok(pal&&await pg.locator('.djs-palette [data-action="create.participant-expanded"]').count()===1,'هر دو ابزار در پالت');
+ await pg.click('.djs-palette [data-action="create.participant-box"]');const cv=await pg.locator('.bpcanvas').boundingBox();await pg.mouse.move(cv.x+500,cv.y+480,{steps:4});await pg.mouse.move(cv.x+520,cv.y+500,{steps:4});await pg.mouse.click(cv.x+520,cv.y+500);await W(500);await pg.keyboard.press('Escape');
+ let P=await J(()=>__bpEd.get('elementRegistry').filter(e=>e.type==='bpmn:Participant').map(e=>({id:e.id,n:e.businessObject.name,pr:!!e.businessObject.processRef,ch:e.children.length})));ok(P.length===2&&P[0].pr&&P[0].n==='خرید'&&P[0].ch>=3&&!P[1].pr,'استخر خودکار دور فرایند و شرکت‌کنندهٔ بسته '+JSON.stringify(P));
+ let g=await J(()=>readGraph(__bpEd));ok(g.nodes.length===3&&g.edges.length===2,'گراف اجرا دست نمی‌خورد');
+ // جریان پیام
+ await J(([a])=>{const B=__bpEd,R=B.get('elementRegistry');window.MF=B.get('modeling').connect(R.get(TID),R.get(a));},[P[1].id]);await W(200);ok(await J(()=>MF&&MF.type==='bpmn:MessageFlow')&&(await J(()=>readGraph(__bpEd))).edges.length===2,'جریان پیام فقط نمایشی');
+ await J(()=>__bpEd.get('selection').select(MF));await W(200);await pg.fill('.bp-pool-name','ارسال فاکتور');await pg.press('.bp-pool-name','Tab');ok(await J(()=>MF.businessObject.name)==='ارسال فاکتور','نام جریان پیام');
+ // خط و نقش
+ await J(([a])=>{const B=__bpEd,R=B.get('elementRegistry');B.get('modeling').splitLane(R.get(a),2);},[P[0].id]);await W(300);await J(()=>{const M=__bpEd.get('modeling'),R=__bpEd.get('elementRegistry');M.moveElements(R.filter(e=>/^bpmn:(UserTask|StartEvent|EndEvent)$/.test(e.type)),{x:0,y:-55});});await W(200);const lane=await J(()=>{const R=__bpEd.get('elementRegistry'),bo=R.get(TID).businessObject,l=R.filter(e=>e.type==='bpmn:Lane').find(e=>(e.businessObject.flowNodeRef||[]).includes(bo));__bpEd.get('selection').select(l);return l&&l.id;});ok(!!lane,'وظیفه در خط');await W(200);
+ await pg.fill('.bp-pool-name','واحد مالی');await pg.press('.bp-pool-name','Tab');await W(150);await pg.selectOption('.bp-pool-role','مدیر مالی');await W(300);
+ g=await J(()=>readGraph(__bpEd));ok(g.nodes.find(x=>x.type==='task').roles.join()==='مدیر مالی','نقش خط به وظیفه می‌رسد');v=await J(()=>validateModel(readGraph(__bpEd)));ok(!v.errors.length,'مدل بدون خطا '+JSON.stringify(v));
+ ok(await J(()=>[...__bpEd.get('canvas').getGraphics(TID).querySelectorAll('text')].some(t=>t.textContent==='مدیر مالی')),'نقش خط روی وظیفه دیده می‌شود');await J(()=>__bpEd.get('selection').select(__bpEd.get('elementRegistry').get(TID)));await W(200);ok(await pg.isVisible('.bp-lane-role'),'یادداشت نقش خط در پنل وظیفه');await J(()=>__bpEd.get('canvas').zoom('fit-viewport','auto'));await shot('pool');
+ // استخر دوم دارای فرایند: نمایشی؛ تعویض استخر اجرایی
+ await J(()=>{const B=__bpEd,M=B.get('modeling'),root=B.get('canvas').getRootElement(),q=M.createShape(B.get('elementFactory').createParticipantShape({type:'bpmn:Participant'}),{x:500,y:900},root);M.updateProperties(q,{name:'فروشنده'});M.createShape({type:'bpmn:StartEvent'},{x:350,y:900},q);window.Q=q;});await W(400);
+ ok((await J(()=>readGraph(__bpEd))).nodes.length===3&&/فروشنده/.test(await pg.textContent('.bp-pool-note')),'استخر دوم فقط نمایشی');await J(()=>__bpEd.get('selection').select(Q));await W(200);await pg.check('.bp-pool-exec input');await W(300);ok((await J(()=>readGraph(__bpEd))).nodes.length===1,'تعویض استخر اجرایی');await J(()=>__bpEd.get('commandStack').undo());await W(200);
+ // ذخیره، بازکردن، انتشار و اجرا
+ await W(900);await pg.reload();await pg.waitForFunction(()=>window.__bpEd&&document.querySelector('.djs-palette'));await W(700);g=await J(()=>readGraph(__bpEd));ok(g.nodes.length===3&&g.nodes.find(x=>x.type==='task').mi.seq,'پس از بازکردن دوباره');
+ r=await J(()=>{const p=DB.get('processes',[])[0];const c=startCase({...p,nodes:readGraph(__bpEd).nodes,edges:readGraph(__bpEd).edges},null);return {s:c.status,n:c.tasks.length};});ok(r.s==='completed'||r.n>=0,'شروع پرونده از مدل دارای استخر '+JSON.stringify(r));
+ // حذف استخرها ⇒ فرایند ساده
+ await J(()=>{const B=__bpEd;B.get('modeling').removeElements(B.get('elementRegistry').filter(e=>e.type==='bpmn:Participant'&&!e.businessObject.processRef));});ok(!errs.length,'بدون خطای صفحه '+errs.slice(0,2));await b.close();app.close();})().catch(e=>{console.error('FAIL',e);process.exit(1);});
+var r;

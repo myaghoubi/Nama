@@ -40,6 +40,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  // ۵) سطر دو ستونه + انتخاب ستون اول + افزودن «متن ساده» از جعبه‌ابزار
  await tap('.fd-pi[data-k="row2"]');
  ok(await pg.evaluate(()=>document.querySelectorAll('.fd-row>.fl-col').length===2&&document.querySelectorAll('.fd-row .fd-resize-i').length===2),'سطر ۲ ستونه با گریپ تغییر عرض مستقل برای هر ستون');
+ ok(await pg.$$eval('.fd-canvas .fd-resize-i',a=>a.length>0&&a.every(e=>{const c=x=>{const r=x.getBoundingClientRect();return r.y+r.height/2;};return Math.abs(c(e)-c(e.parentElement.querySelector(':scope>.fd-zone')))<=1;})),'گریپ عرض ستون هم‌مرکز کادر همان ستون است (نه بالاتر، به‌خاطر دکمهٔ «نام»)');
  await pg.evaluate(()=>document.querySelector('.fd-row>.fl-col .fd-zone .fd-ph').click());await pg.waitForTimeout(150);
  await tap('.fd-pi[data-k="text"]');
  await pg.waitForTimeout(150);

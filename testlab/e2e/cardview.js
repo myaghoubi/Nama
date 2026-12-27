@@ -15,7 +15,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  const recView=async fid=>{await pg.evaluate(f=>{location.hash='#/forms';},fid);await pg.waitForTimeout(150);await pg.evaluate(f=>{location.hash='#/records/'+f;},fid);await pg.waitForTimeout(600);return pg.evaluate(()=>({sel:document.querySelector('.rec-viewsel select')?.value||null,opts:[...document.querySelectorAll('.rec-viewsel option')].map(o=>o.textContent),cards:document.querySelectorAll('.rec-cards .dcard').length,list:document.querySelectorAll('details.card.rec').length,txt:document.querySelector('.rec-cards')?.textContent||''}));};
  let V=await recView('cp');console.log(JSON.stringify(V));
  ok(V.sel==='kA'&&V.cards===3&&!V.list&&/علی/.test(V.txt),'no default chosen ⇒ the first card of the form is the default and shows the records');
- ok(V.opts.length===3&&/فهرست/.test(V.opts[0])&&/پیش‌فرض/.test(V.opts[1]),'dropdown: list view plus every card of the form (default marked)');
+ ok(V.opts.length===5&&/فهرست/.test(V.opts[0])&&V.opts[1]==='تقویم'&&/گانت/.test(V.opts[2])&&/پیش‌فرض/.test(V.opts[3]),'dropdown: list, calendar and gantt views plus every card of the form (default marked)');
  V=await recView('cq');ok(V.sel==='kC'&&V.cards===1,'a single card is the default automatically');
  // صفحهٔ کارت‌ها: پیش‌فرض کردن
  await pg.evaluate(()=>{location.hash='#/cards';});await pg.waitForTimeout(600);
@@ -36,7 +36,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  await pg.evaluate(()=>{setSession('uA');});V=await recView('cp');ok(V.sel==='kA','user A keeps their own last choice');
  ok(await pg.evaluate(()=>!!localStorage.getItem('fbx.recview.uA')&&!localStorage.getItem('fbx.recview.uB')),'the choice is stored per user');
  // ویرایشگر کارت: گزینهٔ پیش‌فرض
- await pg.evaluate(()=>{location.hash='#/cards/kA';});await pg.waitForTimeout(800);
+ await pg.evaluate(()=>{location.hash='#/cards/kA';});await pg.waitForTimeout(800);await pg.click('.crd-meta>summary');
  ok(await pg.locator('.crd-defrow input').count()===1&&!(await pg.locator('.crd-defrow input').isChecked()),'card editor has a «default card of this form» checkbox');
  await pg.check('.crd-defrow input');await pg.click('main button:has-text("ذخیرهٔ کارت")');await pg.waitForTimeout(500);
  ok(await pg.evaluate(()=>crdDefaultFor('cp').id==='kA'&&!crdById('kB').def),'saving with the checkbox makes it the only default');

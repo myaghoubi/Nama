@@ -50,6 +50,7 @@ const live=()=>[...DB.values()].filter(x=>!x.deleted);
  // فایل‌ها در حالت سرور: فقط در حافظه
  const fm=await B.pg.evaluate(async()=>{await FS.put({id:'f_mem1',name:'a.txt',type:'text/plain',size:1,blob:new Blob(['x'])});const g=await FS.get('f_mem1');const ik=await FS.idbKeys();return {got:!!(g&&g.blob),idb:ik.includes('f_mem1'),keys:(await FS.keys()).includes('f_mem1')};});
  ok(fm.got&&fm.keys&&!fm.idb,'files in server mode are kept in memory only (not in IndexedDB)');
+ await idle(B.pg); // همگام‌سازیِ در جریان lastSync را پس از صفر کردن دوباره پر نکند
  // ۵) دریافت تازه با رفتن به صفحهٔ دیگر
  DB.set('domains/d_srv_new',{coll:'domains',id:'d_srv_new',data:{id:'d_srv_new',name:'دامنهٔ تازه از سرور',items:[]},deleted:false,updated_at:iso()});
  await B.pg.evaluate(()=>{sbSet({lastSync:0});location.hash='#/domains';});
