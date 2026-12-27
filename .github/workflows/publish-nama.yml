@@ -1,0 +1,80 @@
+# انتشار خودکار و رایگان: این workflow در مخزن عمومی Nama اجرا می‌شود (Actions روی مخزن عمومی رایگان است).
+# هر چند دقیقه نسخهٔ مخزن خصوصی DBMS-pwa را بررسی می‌کند؛ اگر نسخهٔ جدیدی باشد، آن را با بالاترین سطح
+# مبهم می‌سازد و در همین مخزن (Nama) کامیت و پوش می‌کند.
+#
+# راه‌اندازی یک‌باره: یک توکن «فقط‌خواندنی» برای مخزن خصوصی DBMS-pwa بساز و آن را به‌نام
+#   SRC_READ_TOKEN  در  Settings → Secrets and variables → Actions  همین مخزن (Nama) ثبت کن.
+#   توکن پیشنهادی: Fine-grained PAT، فقط روی مخزن myaghoubi/DBMS-pwa، با مجوز Contents: Read-only.
+name: publish-nama
+
+on:
+  schedule:
+    - cron: '*/20 * * * *'   # هر ۲۰ دقیقه بررسی نسخهٔ جدید
+  workflow_dispatch:          # اجرای دستی از تب Actions
+
+concurrency:
+  group: publish-nama
+  cancel-in-progress: false
+
+permissions:
+  contents: write             # برای کامیت/پوش در همین مخزن (Nama) با توکن پیش‌فرض
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: چک‌اوت Nama
+        uses: actions/checkout@v4
+
+      - name: نصب Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: کلون سورس خصوصی DBMS-pwa (فقط‌خواندنی)
+        env:
+          SRC_READ_TOKEN: ${{ secrets.SRC_READ_TOKEN }}
+        run: |
+          if [ -z "${SRC_READ_TOKEN}" ]; then
+            echo "::error::سکرت SRC_READ_TOKEN تنظیم نشده؛ راهنمای بالای فایل workflow را ببین." ; exit 1
+          fi
+          git clone --depth 1 "https://x-access-token:${SRC_READ_TOKEN}@github.com/myaghoubi/DBMS-pwa" "${RUNNER_TEMP}/src"
+
+      - name: ساخت و انتشار در صورت وجود نسخهٔ جدید
+        run: |
+          set -euo pipefail
+          SRC="${RUNNER_TEMP}/src"
+          NEW=$(node -p "require('${SRC}/version.json').version")
+          CUR=$( (grep -oE "APP_VERSION[[:space:]]*=[[:space:]]*'[^']+'" version.js 2>/dev/null || true) | grep -oE "[0-9][0-9.]*" | head -1 || true )
+          echo "نسخهٔ فعلی Nama: ${CUR:-نامشخص} · نسخهٔ منبع: ${NEW}"
+          if [ "${NEW}" = "${CUR}" ]; then echo "نسخهٔ جدیدی نیست؛ خروج."; exit 0; fi
+
+          # ابزارهای ساخت (در node_modules کلون سورس)
+          ( cd "${SRC}" && { node -e "require('esbuild')" 2>/dev/null || npm i esbuild --no-save --no-audit --no-fund; } )
+          ( cd "${SRC}" && { node -e "require('javascript-obfuscator')" 2>/dev/null || npm i javascript-obfuscator --no-save --no-audit --no-fund; } )
+
+          # ساخت نسخهٔ مبهم (gateway خام، version.js خام)
+          ( cd "${SRC}" && node tools/obfuscate.mjs )
+
+          # دروازهٔ ایمنی: تجزیهٔ همهٔ ماژول‌های مبهم
+          gate=$( cd "${SRC}" && ROOT=dist-nama node tests/e2e/syntax.js 2>&1 ) || true
+          if printf '%s\n' "$gate" | grep -q '^FAIL' || ! printf '%s\n' "$gate" | grep -q '^PASS'; then
+            printf '%s\n' "$gate" | grep -E '^FAIL' || true
+            echo "::error::آزمون نحوی روی خروجی مبهم شکست خورد؛ انتشار متوقف شد."; exit 1
+          fi
+          echo "✓ آزمون نحوی سبز"
+
+          # پیام کامیت از changelog
+          MSG=$( cd "${SRC}" && node tools/changelog-msg.mjs "${NEW}" )
+
+          # جایگزینی کامل محتوای Nama با خروجی مبهم (حفظ .git و .github و README.md)
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name README.md -exec rm -rf {} +
+          cp -a "${SRC}"/dist-nama/. ./
+
+          git config user.name  "Nama Publisher"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "تغییری برای انتشار نیست"; exit 0; fi
+          git commit -q -F "${MSG}"
+          git push
+          echo "✓ منتشر شد: نسخهٔ ${NEW} → $(git rev-parse --short HEAD)"
