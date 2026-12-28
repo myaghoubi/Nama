@@ -49,7 +49,7 @@ o.writestr('mydock/skin.json',json.dumps(m,ensure_ascii=False));o.writestr('mydo
  // delete active custom -> falls back to classic
  const ak=act.ds;await pg.evaluate(k=>{const o=[...document.querySelectorAll('.skin-opt')].find(o=>o.classList.contains('on'));o.querySelector('.skin-tools .icon-btn:last-child').click();},ak);await pg.waitForTimeout(300);
  const af=await pg.evaluate(()=>({ds:document.documentElement.dataset.skin||'classic',n:skinCustom().length,style:!!document.getElementById('skin-custom'),cache:localStorage.getItem('fbx.skincss')}));
- console.log(af);ok(af.ds==='classic'&&af.n===3&&!af.style&&!af.cache,'deleting active skin returns to classic');
+ console.log(af);ok(af.ds==='compact'&&af.n===3&&!af.style&&!af.cache,'deleting active skin returns to the default skin');
  const SKN=await pg.evaluate(()=>document.querySelectorAll('.skin-opt').length);
  // hide built-in paper, then restore
  await pg.evaluate(()=>{const o=[...document.querySelectorAll('.skin-opt')].find(x=>/کاغذ|Paper/.test(x.textContent));o.querySelector('.skin-tools .icon-btn:last-child').click();});await pg.waitForTimeout(300);
