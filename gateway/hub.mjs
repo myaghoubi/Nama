@@ -8,7 +8,8 @@
    POST /ticket  ⇒ {ticket (یک‌بارمصرف، ۶۰ ثانیه), token (امضاشده، ۱ ساعت؛ در X-Room)}   — با X-Room معتبر، بلیت تازه بدون اعتبارنامه
    GET  /events?ticket=…&client=…  ⇒ SSE: hello، change {seq, at, items:[{c,id}], tables, more}
    POST /notify (X-Room، X-Client) {items:[{c,id}]} ⇒ به بقیهٔ همان اتاق
-   فقط نوع و شناسهٔ مورد فرستاده می‌شود، نه داده؛ پیام ازدست‌رفته بازپخش نمی‌شود ⇒ کلاینت پس از هر hello یک بار همگام می‌شود. */
+   POST /signal (X-Room، X-Client) {ch, c} ⇒ رویداد signal به بقیهٔ همان اتاق، بی‌درنگ و بدون ذخیره؛ c رمزشده است (js/17j-chatnet.js، از 1.172.0)
+   در change فقط نوع و شناسهٔ مورد فرستاده می‌شود، نه داده؛ پیام ازدست‌رفته بازپخش نمی‌شود ⇒ کلاینت پس از هر hello یک بار همگام می‌شود. */
 function createHub(o) {
   const { crypto, secret, verifyInstance, verifyOrg, verifyUser } = o, log = o.log || (() => {});
   const cf = { enabled: true, heartbeatSec: 25, debounceMs: 250, maxClients: 2000, ticketMs: 60000, tokenMs: 3600000, ...(o.push || {}) };
@@ -29,7 +30,7 @@ function createHub(o) {
     if (typeof b.db === 'string' && /^[0-9a-f]{64}$/.test(b.db)) return 'db:' + b.db;
     throw E(401, 'Credentials are required.');
   }
-  const body = req => new Promise((ok, no) => { const ch = []; let k = 0; req.on('data', c => { k += c.length; if (k > 65536) { no(E(413, 'Request too large')); req.destroy(); } else ch.push(c); }); req.on('end', () => { try { const j = ch.length ? JSON.parse(Buffer.concat(ch).toString()) : {}; ok(j && typeof j === 'object' ? j : {}); } catch { no(E(400, 'Invalid JSON')); } }); req.on('error', no); });
+  const body = (req, max = 65536) => new Promise((ok, no) => { const ch = []; let k = 0; req.on('data', c => { k += c.length; if (k > max) { no(E(413, 'Request too large')); req.destroy(); } else ch.push(c); }); req.on('end', () => { try { const j = ch.length ? JSON.parse(Buffer.concat(ch).toString()) : {}; ok(j && typeof j === 'object' ? j : {}); } catch { no(E(400, 'Invalid JSON')); } }); req.on('error', no); });
   const cleanItems = a => (Array.isArray(a) ? a : []).slice(0, 50).filter(x => x && typeof x.c === 'string').map(x => ({ c: x.c.slice(0, 40), id: String(x.id == null ? '' : x.id).slice(0, 200) }));
   function flush(room) {
     const p = pend.get(room); pend.delete(room); const set = rooms.get(room); if (!p || !set) return;
@@ -52,7 +53,7 @@ function createHub(o) {
   const hb = setInterval(() => { const now = Date.now(); for (const [k, t] of tickets) if (t.exp < now) tickets.delete(k); for (const s of rooms.values()) for (const c of s) try { c.res.write(': hb\n\n'); } catch {} }, cf.heartbeatSec * 1000); hb.unref();
   // true ⇒ درخواست مال همین بخش بود
   async function handle(req, res, url, send) {
-    const p = url.pathname.replace(/\/+$/, ''); if (!['/ticket', '/events', '/notify'].includes(p)) return false;
+    const p = url.pathname.replace(/\/+$/, ''); if (!['/ticket', '/events', '/notify', '/signal'].includes(p)) return false;
     if (!cf.enabled) throw E(404, 'Push notifications are disabled on this gateway.');
     const cl = s => String(s || '').slice(0, 64);
     if (req.method === 'POST' && p === '/ticket') {
@@ -63,6 +64,12 @@ function createHub(o) {
     if (req.method === 'POST' && p === '/notify') {
       const b = await body(req), room = await roomOf(req, b);
       announce(room, cl(req.headers['x-client']), { items: b.items, more: b.more }); send(res, 200, { ok: true, online: (rooms.get(room) || new Set()).size }); return true;
+    }
+    if (req.method === 'POST' && p === '/signal') {
+      const b = await body(req, 400000), room = await roomOf(req, b), me = cl(req.headers['x-client']); if (typeof b.c !== 'string' || typeof b.ch !== 'string') throw E(400, 'ch and c are required.');
+      const m = `event: signal\ndata: ${JSON.stringify({ ch: b.ch.slice(0, 80), c: b.c })}\n\n`; let k = 0;
+      for (const c of rooms.get(room) || []) { if (me && c.client === me) continue; if (c.res.writableLength > 2e6) continue; try { c.res.write(m); k++; } catch {} } // کلاینت کند این پیام را نمی‌گیرد
+      send(res, 200, { ok: true, sent: k }); return true;
     }
     if (req.method === 'GET' && p === '/events') {
       const k = url.searchParams.get('ticket') || '', t = tickets.get(k); tickets.delete(k);
