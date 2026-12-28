@@ -49,9 +49,9 @@ jobs:
           echo "نسخهٔ فعلی Nama: ${CUR:-نامشخص} · نسخهٔ منبع: ${NEW}"
           if [ "${NEW}" = "${CUR}" ]; then echo "نسخهٔ جدیدی نیست؛ خروج."; exit 0; fi
 
-          # ابزارهای ساخت (در node_modules کلون سورس)
-          ( cd "${SRC}" && { node -e "require('esbuild')" 2>/dev/null || npm i esbuild --no-save --no-audit --no-fund; } )
-          ( cd "${SRC}" && { node -e "require('javascript-obfuscator')" 2>/dev/null || npm i javascript-obfuscator --no-save --no-audit --no-fund; } )
+          # ابزارهای ساخت (در node_modules کلون سورس) — هر دو با یک دستور نصب شوند
+          # (نصب جداگانه باعث prune شدن بستهٔ قبلی توسط npm می‌شود)
+          ( cd "${SRC}" && { node -e "require('esbuild');require('javascript-obfuscator')" 2>/dev/null || npm i esbuild javascript-obfuscator --no-save --no-audit --no-fund; } )
 
           # ساخت نسخهٔ مبهم (gateway خام، version.js خام)
           ( cd "${SRC}" && node tools/obfuscate.mjs )
