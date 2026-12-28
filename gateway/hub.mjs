@@ -9,6 +9,7 @@
    GET  /events?ticket=…&client=…  ⇒ SSE: hello، change {seq, at, items:[{c,id}], tables, more}
    POST /notify (X-Room، X-Client) {items:[{c,id}]} ⇒ به بقیهٔ همان اتاق
    POST /signal (X-Room، X-Client) {ch, c} ⇒ رویداد signal به بقیهٔ همان اتاق، بی‌درنگ و بدون ذخیره؛ c رمزشده است (js/17j-chatnet.js، از 1.172.0)
+   رویداد left {client} ⇒ اتصال یک کلاینت همین اتاق بسته شد (حضور در گفتگوی همکاران، از 1.175.0)
    در change فقط نوع و شناسهٔ مورد فرستاده می‌شود، نه داده؛ پیام ازدست‌رفته بازپخش نمی‌شود ⇒ کلاینت پس از هر hello یک بار همگام می‌شود. */
 function createHub(o) {
   const { crypto, secret, verifyInstance, verifyOrg, verifyUser } = o, log = o.log || (() => {});
@@ -78,7 +79,7 @@ function createHub(o) {
       res.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache, no-transform', connection: 'keep-alive', 'x-accel-buffering': 'no', 'access-control-allow-origin': '*' });
       req.socket.setTimeout(0); req.socket.setNoDelay(true);
       const c = { res, client: cl(url.searchParams.get('client')) }; if (!rooms.has(t.room)) rooms.set(t.room, new Set()); rooms.get(t.room).add(c); n++;
-      const bye = () => { const s = rooms.get(t.room); if (s && s.delete(c)) { n--; if (!s.size) rooms.delete(t.room); } }; res.on('close', bye); res.on('error', bye);
+      const bye = () => { const s = rooms.get(t.room); if (s && s.delete(c)) { n--; if (!s.size) rooms.delete(t.room); else if (c.client && ![...s].some(x => x.client === c.client)) for (const x of s) try { x.res.write(`event: left\ndata: ${JSON.stringify({ client: c.client })}\n\n`); } catch {} } }; res.on('close', bye); res.on('error', bye);
       res.write(`event: hello\ndata: ${JSON.stringify({ seq, heartbeat: cf.heartbeatSec })}\n\n`); return true;
     }
     throw E(405, 'Method not allowed');

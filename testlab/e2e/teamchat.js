@@ -13,7 +13,7 @@ const wf=(p,f,a,t=15000)=>p.waitForFunction(f,a,{timeout:t}).then(()=>true,()=>f
   await A.fill('.ch-in textarea','سلام همکاران، گزارش آماده است https://x.example/a');await A.press('.ch-in textarea','Enter');
   ok(await wf(B,()=>/گزارش آماده است/.test(document.querySelector('.ch-body').textContent),null,3000)&&await B.locator('.ch-x a[href="https://x.example/a"]').count()===1,mode+': پیام بی‌درنگ می‌رسد');
   ok(await wf(B,()=>chAll().length===1,null,12000),mode+': پیام در پایگاه ماندگار است');
-  if(mode==='hub'){ok(!W.errs.length,'hub: بدون خطای صفحه',W.errs);await W.close();continue;}
+  if(mode==='hub'){ok(await A.evaluate(()=>CN.via==='hub'&&!CN.ws),'hub: بدون Supabase، از سرور ربات');await B.close();ok(await wf(A,()=>!cnUsers().length,null,12000),'hub: رفتن همکار را سرور خبر می‌دهد');ok(!W.errs.length,'hub: بدون خطای صفحه',W.errs);await W.close();continue;}
   ok(!M.length,'دستیار بدون مخاطب شدن هیچ درخواستی نمی‌فرستد');
   // نام بردن و نشان
   await B.evaluate(()=>aiClose());await A.click('.ch-in textarea');await A.keyboard.type('@سا');await A.waitForSelector('.ch-sug button');ok(/سارا/.test(await A.textContent('.ch-sug')),'پیشنهاد نام پس از @');await A.keyboard.press('Enter');await A.keyboard.type('لطفاً ببین');await A.keyboard.press('Enter');
