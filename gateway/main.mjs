@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import dns from 'node:dns/promises';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -93,6 +94,23 @@ function jwtVerify(tok, secret) {
 // ---------- SSRF (fb-conn) ----------
 const PRIVATE = [/^localhost$/i, /^0\.0\.0\.0$/, /^127\./, /^10\./, /^192\.168\./, /^172\.(1[6-9]|2\d|3[01])\./, /^169\.254\./, /^::1$/i, /^fe80:/i, /^fc00:/i, /^fd/i, /\.local$/i, /^metadata\./i];
 const BAD_HDR = /^(host|content-length|connection|proxy-|cookie$)/i;
+
+const PAGE_MAX = 3145728;
+// خواندن صفحهٔ وب برای دستیار (page: true؛ همتای readPage در supabase/functions/fb-conn)
+async function readPage(r) {
+  const type = r.headers.get('content-type') || '', out = { status: r.status, body: '', type, location: r.headers.get('location') || undefined, cut: false };
+  if (!r.body || (type && !/text|html|xml|json|javascript/i.test(type))) { if (r.body) await r.body.cancel(); return out; }
+  const rd = r.body.getReader(), parts = []; let n = 0;
+  while (n < PAGE_MAX) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; }
+  if (n >= PAGE_MAX) { out.cut = true; rd.cancel().catch(() => {}); }
+  const all = Buffer.concat(parts), cs = (type.match(/charset=["']?([\w-]+)/i) || all.subarray(0, 4096).toString('latin1').match(/<meta[^>]+charset=["']?([\w-]+)/i) || [])[1] || 'utf-8';
+  let dec; try { dec = new TextDecoder(cs); } catch { dec = new TextDecoder(); }
+  out.body = dec.decode(all.subarray(0, PAGE_MAX)); return out;
+}
+// دروازه درون شبکهٔ سازمان است: نامی که به نشانی خصوصی می‌رسد هم برای خواندن صفحه بسته است
+async function hostPrivate(h) {
+  try { return (await dns.lookup(h, { all: true })).some(a => PRIVATE.some(re => re.test(a.address.replace(/^::ffff:/i, '')))); } catch { return false; }
+}
 
 export async function createMain(env = process.env) {
   if (!env.MAIN_DB_URL) throw new Error('MAIN_DB_URL تنظیم نشده است');
@@ -360,6 +378,7 @@ export async function createMain(env = process.env) {
       if (target.protocol !== 'https:') return json(res, 400, { error: 'only https is allowed' });
       const h = target.hostname.toLowerCase().replace(/^\[|\]$/g, ''), self = String(req.headers.host || '').split(':')[0].toLowerCase();
       if (!h || h === self || PRIVATE.some(re => re.test(h)) || (env.MAIN_PUBLIC_HOST && h === env.MAIN_PUBLIC_HOST.toLowerCase())) return json(res, 403, { error: 'host not allowed' });
+      if (spec.page === true && await hostPrivate(h)) return json(res, 403, { error: 'host not allowed' });
       const headers = {}; if (spec.headers && typeof spec.headers === 'object') for (const [k, v] of Object.entries(spec.headers)) if (!BAD_HDR.test(k) && typeof v === 'string') headers[k] = v;
       const opt = { method, headers, redirect: 'manual', signal: AbortSignal.timeout(Math.min(120000, Math.max(5000, Number(spec.timeout) || 30000))) };
       if (method !== 'GET' && method !== 'HEAD' && spec.body != null) { opt.body = typeof spec.body === 'string' ? spec.body : JSON.stringify(spec.body); if (!headers['content-type'] && !headers['Content-Type']) headers['content-type'] = 'application/json'; }
@@ -367,7 +386,7 @@ export async function createMain(env = process.env) {
       // پاسخ دیر: پس از ۸ ثانیه وضعیت ۲۰۰ و هر ۸ ثانیه یک فاصلهٔ خالی، تا شبکه اتصال بی‌داده را نبندد (مانند supabase/functions/fb-conn)
       let live = false; const beat = setInterval(() => { if (!live) { live = true; res.writeHead(200, { ...CORS, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store, no-transform', 'x-accel-buffering': 'no' }); } res.write(' \n'); }, Number(env.CONN_BEAT_MS) || 8000);
       const out = (st, o) => { clearInterval(beat); return live ? void res.end(JSON.stringify(o)) : json(res, st, o); };
-      try { const r = await fetch(target, opt), txt = await r.text(); let b = txt; try { b = txt ? JSON.parse(txt) : ''; } catch {} return out(200, { status: r.status, body: b }); }
+      try { const r = await fetch(target, opt); if (spec.page === true) return out(200, await readPage(r)); const txt = await r.text(); let b = txt; try { b = txt ? JSON.parse(txt) : ''; } catch {} return out(200, { status: r.status, body: b }); }
       catch (e) { return out(502, { error: 'upstream fetch failed: ' + (e.name === 'TimeoutError' ? 'upstream timeout' : e.message) }); }
     }
     if (name === 'bale-relay') {
