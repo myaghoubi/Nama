@@ -17,7 +17,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
    idb:await kvTx('readonly',s=>s.getAllKeys())}));
  console.log(JSON.stringify({...st,idb:st.idb}));
  ok(st.on&&st.forms[0]==='فرم قدیمی'&&st.recs===3000,'data migrated from localStorage (incl. compressed) and readable');
- ok(st.lsForms===null&&st.lsRecs===null&&st.idb.includes('fb.forms')&&st.idb.includes('fb.records'),'moved keys removed from localStorage and stored in IndexedDB');
+ ok(st.lsForms===null&&st.lsRecs===null&&st.idb.includes('fb.forms')&&st.idb.includes('fb.records/old')&&!st.idb.includes('fb.records'),'moved keys removed from localStorage and stored in IndexedDB');
  // ۲) دادهٔ بزرگ‌تر از سقف localStorage
  const big=await pg2.evaluate(async()=>{const R=Store.records;R.old=Array.from({length:20000},(_,i)=>({id:'b'+i,createdAt:1,data:{a:'x'.repeat(400)+i}}));let err=null;try{Store.records=R;}catch(e){err=e.message;}
    await new Promise(r=>setTimeout(r,1500));return {err,len:JSON.stringify(R).length,pend:KV_PEND};});
