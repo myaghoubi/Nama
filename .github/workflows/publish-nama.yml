@@ -9,7 +9,7 @@ name: publish-nama
 
 on:
   schedule:
-    - cron: '*/20 * * * *'   # هر ۲۰ دقیقه بررسی نسخهٔ جدید
+    - cron: '0 * * * *'   # هر یک ساعت بررسی نسخهٔ جدید
   workflow_dispatch:          # اجرای دستی از تب Actions
 
 concurrency:
