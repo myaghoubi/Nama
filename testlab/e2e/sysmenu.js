@@ -111,6 +111,6 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  const nopen=await pg.evaluate(()=>{DB.set('auth',{on:true});DB.set('roles',[{id:'x',name:'اپراتور',perms:['records','reports']}]);DB.set('users',[{id:'u1',name:'علی',username:'ali',roles:['اپراتور'],active:true,hash:'h'}]);setSession('u1');buildDrawer();
    const r={pen:!!document.querySelector('.sysm-head button'),items:[...document.querySelectorAll('#drawer .sysm-list .dr-item[data-href]')].map(a=>a.getAttribute('href'))};clearSession();DB.set('auth',{on:false});return r;});
  console.log(JSON.stringify(nopen));ok(!nopen.pen&&nopen.items.includes('#/records/f1'),'users without settings permission see the menu but cannot edit it');
- await pg.evaluate(()=>{buildDrawer();});await pg.click('#drawer .sysm-back');await pg.waitForTimeout(300);
+ await pg.evaluate(()=>{buildDrawer();});ok(await pg.evaluate(()=>!document.querySelector('.sysm-back')),'no back row in the system menu');await pg.click('#sysm-btn');await pg.click('#sysm-pop .sysm-tile:has-text("منوی اصلی")');await pg.waitForTimeout(300);
  ok(await pg.evaluate(()=>!document.querySelector('.sysm-head')&&!!document.querySelector('#drawer .dr-item[data-id="forms"]')&&sysFilter===''),'back to main menu');
  console.log(errs);ok(!errs.length,'no page errors');await b.close();app.close();})();

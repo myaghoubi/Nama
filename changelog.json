@@ -1,5 +1,89 @@
 [
   {
+    "version": "1.186.1",
+    "date": "1405/10/08",
+    "notes": [
+      "در پیش‌نمایش فرم و پیش‌نمایش صفحهٔ پورتال، دکمه‌های دسکتاپ، تبلت و موبایل به سر پنجره و کنار دکمهٔ بستن منتقل شدند و با پیمایش صفحه یا پنجره از دید خارج نمی‌شوند.",
+      "عنوان‌های بلند در سر پیش‌نمایش کوتاه نمایش داده می‌شوند تا دکمه‌ها در گوشی هم همیشه جا داشته باشند.",
+      "آیکون تبلت و موبایل در این دکمه‌ها اندازهٔ متفاوت گرفت و نام هر دکمه با نگه داشتن نشانگر دیده می‌شود."
+    ],
+    "en": [
+      "In the form preview and the portal page preview, the desktop, tablet and mobile buttons moved to the window header beside the close button and no longer scroll out of view.",
+      "Long titles in the preview header are shortened so that the buttons always fit on phones too.",
+      "The tablet and mobile icons on these buttons now differ in size, and the name of each button appears on hover."
+    ]
+  },
+  {
+    "version": "1.186.0",
+    "date": "1405/10/08",
+    "notes": [
+      "اشتراک صفحه در مرورگر اندروید: چون مرورگرهای گوشی امکان اشتراک صفحه ندارند، خود برنامه تصویر زندهٔ صفحه‌هایش را می‌سازد و برای همکار می‌فرستد؛ صدا و کنترل برنامه با اجازه هم مانند رایانه کار می‌کند.",
+      "در اشتراک از گوشی فقط همین برنامه دیده می‌شود، نه برنامه‌های دیگر گوشی. گذرواژه‌ها در تصویر نمی‌آیند، پنل خودکار کنار می‌رود و صفحهٔ گوشی تا پایان اشتراک روشن می‌ماند. درخواست اشتراک صفحه از همکارِ با گوشی هم ممکن شد.",
+      "پنل دستیار: دستیار، گروه همکاران و هر همکار زبانهٔ خود را دارند؛ همکاران آنلاین با نقطهٔ سبز دیده می‌شوند و گفتگوی تازه با دکمهٔ + کنار زبانه‌ها آغاز می‌شود.",
+      "شمار پیام‌های تازه کنار نام هر زبانه می‌آید، حتی هنگام گفتگو با دستیار؛ نوشتهٔ نیمه‌کارهٔ هر زبانه با رفتن به زبانهٔ دیگر می‌ماند.",
+      "«خودترمیمی و توسعه» و «تنظیمات هوش مصنوعی» از پنل برداشته شد و به جای آن‌ها یک آیکون تنظیمات کنار دکمهٔ بستن آمد؛ خودترمیمی از زبانه‌های همان صفحهٔ تنظیمات باز می‌شود."
+    ],
+    "en": [
+      "Screen sharing in Android browsers: mobile browsers have no screen sharing, so the app itself produces a live picture of its pages and sends it to the colleague; voice and control of the app with permission work as on a computer.",
+      "Sharing from a phone shows only this app, not other apps on the phone. Passwords never appear in the picture, the panel moves aside automatically and the phone screen stays on until sharing ends. A colleague on a phone can now be asked to share too.",
+      "Assistant panel: the assistant, the colleagues group and each colleague have their own tab; online colleagues have a green dot, and a new chat starts with the + button beside the tabs.",
+      "The number of new messages appears beside the name of each tab, even while chatting with the assistant; unfinished text in each tab is kept when you switch to another tab.",
+      "“Self-repair and development” and “AI settings” were removed from the panel and replaced by one settings icon beside the close button; self-repair opens from the tabs of that settings page."
+    ]
+  },
+  {
+    "version": "1.185.0",
+    "date": "1405/10/08",
+    "notes": [
+      "مرتب کردن ظاهر فرایند: دکمهٔ تازه در طراح فرایند نمودار را خودکار می‌چیند؛ وظیفه‌ها روی هم نمی‌افتند و فاصلهٔ کافی دارند، خط‌ها از روی هیچ شکلی رد نمی‌شوند و نوشته‌ها روی خط نمی‌نشینند.",
+      "کادر کل نمودار متوازن می‌ماند: فرایند دراز به چند ردیف شکسته می‌شود. فاصله‌ها (کم، معمولی، زیاد) و شکل کلی (متوازن، جمع‌وجورتر، یک ردیف) قابل انتخاب است و با یک کلیک برمی‌گردد.",
+      "استخر، مسیر، زیرفرایند، تایمر روی وظیفه، یادداشت و دادهٔ پیوست هم درست چیده می‌شوند و خود مدل، شرط‌ها و فرم‌ها تغییری نمی‌کند.",
+      "کمک دستیار: دستیار مسیر اصلی فرایند را تشخیص می‌دهد تا در یک خط راست قرار گیرد. فرایندهایی که دستیار می‌سازد هم خودکار مرتب می‌شوند.",
+      "در منوی سیستم‌های اطلاعاتی ردیف «منوی اصلی» حذف شد و عنوان سیستم زیر عنوان برنامه چسبیده می‌ماند. بازگشت به منوی اصلی از دکمهٔ سیستم‌ها در نوار بالاست."
+    ],
+    "en": [
+      "Tidy layout: a new button in the process designer arranges the diagram automatically; tasks do not overlap and have enough space, lines do not cross any shape, and texts do not sit on lines.",
+      "The overall frame of the diagram stays balanced: a long process is broken into several rows. Spacing (small, normal, large) and overall shape (balanced, more compact, one row) can be chosen, and one click reverts it.",
+      "Pools, lanes, subprocesses, timers on tasks, annotations and attached data are arranged correctly too, and the model itself, its conditions and forms do not change.",
+      "Assistant help: the assistant identifies the main path of the process so that it sits on a straight line. Processes created by the assistant are tidied automatically too.",
+      "In the information systems menu the “Main menu” row was removed and the system title stays docked under the app title. Return to the main menu with the systems button in the top bar."
+    ]
+  },
+  {
+    "version": "1.184.0",
+    "date": "1405/10/08",
+    "notes": [
+      "چیدمان انگلیسی قرینهٔ فارسی شد: پنل ویژگی و پالت طراحی فرایند، جعبه‌ابزار طراح فرم، صفحهٔ پورتال و کارت، و نوشته‌های روی وظیفه‌ها اکنون در سمت درست هر زبان هستند.",
+      "حدود ۱۹۰۰ متن ترجمه‌نشده به انگلیسی برگردانده شد: راهنمای پنل ویژگی فرایند، طراح پورتال و اسلایدر، سازمان‌ها، کانکتورها، اجرای آزمایشی، آموزش‌های فرایند و پیام‌های خطا.",
+      "تاریخچهٔ تغییرات در صفحهٔ بروزرسانی به زبان برنامه نمایش داده می‌شود و فایل دریافتی انگلیسی هم دارد.",
+      "فهرست‌های کشویی در هر دو زبان یک‌شکل شدند: پیکان با فاصلهٔ درست از لبه، و جهت فهرست بازشده برابر جهت همان کادر. باز نشدن فهرست چندانتخابی با کلیک روی پیکان هم رفع شد.",
+      "شمارهای درون پرانتز در زبانه‌ها و عنوان‌ها (مانند زبانه‌های پورتال سازمان) به نشان رنگی تبدیل شدند.",
+      "پاک کردن سابقهٔ گفتگوی همکاران و گفتگوی خصوصی فقط از همین دستگاه؛ پیام‌ها برای دیگران می‌ماند و با «نمایش دوباره» برمی‌گردد."
+    ],
+    "en": [
+      "The English layout now mirrors the Persian one: the properties panel and palette of the process designer, the toolbox of the form, portal page and card designers, and the labels on tasks are on the correct side for each language.",
+      "About 1,900 untranslated texts are now in English: help in the process properties panel, the portal and slider designer, organizations, connectors, test run, process training and error messages.",
+      "The change history on the Update page is shown in the app language, and an English download file is available.",
+      "Drop-down lists look the same in both languages: the arrow has proper spacing from the edge, and the open list follows the direction of its box. Multi-select lists that did not open when their arrow was clicked were fixed.",
+      "Numbers in parentheses in tabs and headings (such as the organization portal tabs) became colored badges.",
+      "Clearing the history of the colleagues' chat and private chats on this device only; the messages stay for others and return with “Show again”."
+    ]
+  },
+  {
+    "version": "1.183.1",
+    "date": "1405/10/08",
+    "notes": [
+      "زبانه‌های صفحهٔ «تحلیل فرایندها» هم‌شکل زبانه‌های صفحهٔ سازمان‌ها و دسترسی نقش‌ها شد: خط زیر زبانهٔ فعال به جای دکمهٔ رنگی.",
+      "هر زبانه آیکون خود را دارد: فرایندها، بار کاری، پیش‌بینی، پیشنهاد و گزارش، و تقویم کاری.",
+      "در گوشی، زبانهٔ فعال خودکار به میدان دید می‌آید تا برچسب آن بریده نشود."
+    ],
+    "en": [
+      "The tabs of the “Process analytics” page now look like the tabs of the Organizations and role access pages: a line under the active tab instead of a colored button.",
+      "Each tab has its own icon: processes, workload, forecast, suggestions and report, and work calendar.",
+      "On phones the active tab scrolls into view automatically so that its label is not cut."
+    ]
+  },
+  {
     "version": "1.183.0",
     "date": "1405/10/08",
     "notes": [
@@ -9,6 +93,14 @@
       "پیشنهادهای بهبود: گلوگاه، دوباره‌کاری، مهلت‌های رعایت‌نشده، نقش تک‌نفره، مرحلهٔ بی‌استفاده و کند شدن فرایند با عدد و راهکار نشان داده می‌شود. نظر دستیار هوشمند هم با یک دکمه افزوده می‌شود.",
       "گزارش دوره‌ای هفتگی یا ماهانه با مقایسه با دورهٔ قبل، خبر در مرکز اعلان‌ها و چاپ یا PDF.",
       "دستیار هوشمند در گفتگو به پرسش‌های آماری دربارهٔ فرایندها پاسخ می‌دهد."
+    ],
+    "en": [
+      "Case completion forecast: the “Forecast” tab in process analytics shows the likely finish time of every open case and the risk of missing the target or due time. The same forecast is shown on the case page.",
+      "A time target can be set for each process, and the forecast error on past cases is shown. No forecast is given when there are too few samples.",
+      "Change simulation: the effect of case volume, people per role, work time or removing a step on case time, without changing the model or data.",
+      "Improvement suggestions: bottlenecks, rework, missed due times, single-person roles, unused steps and processes that have slowed down are shown with numbers and a remedy. The AI assistant's opinion can be added with one button.",
+      "Weekly or monthly periodic report compared with the previous period, announced in the notification center, with print or PDF.",
+      "The AI assistant answers statistical questions about processes in chat."
     ]
   },
   {
@@ -21,6 +113,14 @@
       "دوباره‌کاری: برای هر مرحله شمار پرونده‌های دارای تکرار، تکرارهای اضافه و زمان صرف‌شده در آن‌ها.",
       "مقایسهٔ دو بازهٔ زمانی یا دو نسخهٔ مدل، و روند ماهانهٔ پرونده‌های شروع‌شده و پایان‌یافته.",
       "رفع خطا: در پرونده‌های تجمیعی یک وظیفه دو بار در گزارش بار کاری شمرده می‌شد."
+    ],
+    "en": [
+      "Process heat map: in “Process performance” the “Map and paths” button colors the model diagram by time, wait, work time, open tasks, overdue tasks or rework; tap a step to open its tasks.",
+      "Case counts on the diagram lines: busy lines are thicker, and a path no case has taken is dashed. Each model version has its own map.",
+      "Actual paths: finished cases are grouped by the order of their steps, with share, median time, highlight on the map and a list of cases.",
+      "Rework: for each step, the number of cases with repeats, extra repeats and the time spent on them.",
+      "Comparison of two time ranges or two model versions, and the monthly trend of started and finished cases.",
+      "Fix: in merged cases a task was counted twice in the workload report."
     ]
   },
   {
@@ -33,6 +133,14 @@
       "تقویم کاری سازمان با ساعت هر روز و تعطیلات: زمان‌ها و دیرکرد در تحلیل‌ها فقط در ساعت کاری شمرده می‌شود. مهلت وظیفه‌ها در کارتابل تغییری نکرده است.",
       "آمار کار من: هر کاربر از صفحهٔ کارتابل آمار خودش را می‌بیند؛ آمار افراد فقط برای مدیر کاربران یا طراح فرایند است.",
       "رفع خطا: میانگین زمان پرونده در «تحلیل فرایندها» خالی می‌ماند، چون پرونده‌های پایان‌یافته شمرده نمی‌شدند."
+    ],
+    "en": [
+      "Workload on the “Process analytics” page: open, overdue, suspended and completed tasks by user, role, unit or step, with median response time, on-time percentage, the task list of each row and CSV export.",
+      "Unbalanced load warning: if one person has far more open tasks than others in the same role, the name and count are shown. A weekly chart of arrived and completed tasks was added too.",
+      "Wait time and work time are now separate: from this version on, the moment a task reaches a person and is first opened is recorded.",
+      "Organization work calendar with daily hours and holidays: times and delays in analytics count only working hours. Task due times in the inbox have not changed.",
+      "My work statistics: every user sees their own statistics from the inbox page; statistics of people are only for user managers and process designers.",
+      "Fix: the average case time in “Process analytics” stayed empty because finished cases were not counted."
     ]
   },
   {
@@ -43,6 +151,12 @@
       "دو صدا (امیر و گنجی) در تنظیمات هوش مصنوعی کنار صداهای مرورگر قابل انتخاب است و سرعت خواندن روی آن‌ها هم اثر دارد.",
       "اگر مرورگر صدای فارسی نداشته باشد یا صدای آنلاین آن وصل نشود، صدای آفلاین خودکار جایگزین می‌شود و زیر پیام نوشته می‌شود کدام صدا می‌خواند.",
       "فایل‌ها (حدود ۳۰ مگابایت برای هر صدا) فقط با نخستین استفاده دریافت و در دستگاه نگه داشته می‌شوند و هنگام بروزرسانی برنامه دوباره دریافت نمی‌شوند."
+    ],
+    "en": [
+      "Offline Persian voice for reading assistant messages: speech is made on this device, no text is sent to any server, and after the first use no internet is needed.",
+      "Two voices (Amir and Ganji) can be chosen in the AI settings next to the browser voices, and the reading speed applies to them too.",
+      "If the browser has no Persian voice or its online voice cannot connect, the offline voice takes over automatically and the voice in use is written under the message.",
+      "The files (about 30 MB per voice) are downloaded only on first use, stay on the device and are not downloaded again when the app is updated."
     ]
   },
   {
@@ -53,58 +167,12 @@
       "موردهای بایگانی با جستجو، از پیوند پرونده یا از یادداشت بالای فهرست و گزارش برمی‌گردند. اگر همکاری یکی از آن‌ها را ویرایش کند خودش به دادهٔ جاری برمی‌گردد. بایگانی خودکار هم هست و پیش‌فرض خاموش است.",
       "رکوردی که دادهٔ جاری به آن اشاره دارد، تغییر همگام‌نشده، فرم دارای فیلد کلید یا غیرتکراری و فرم به‌کاررفته در پورتال بایگانی نمی‌شود. پشتیبان‌ها بایگانی را هم در بر دارند.",
       "رکوردهای هر فرم در حافظهٔ مرورگر جدا ذخیره می‌شود؛ ثبت یک رکورد دیگر همهٔ رکوردهای برنامه را از نو نمی‌نویسد. انتقال از قالب قبلی خودکار است."
-    ]
-  },
-  {
-    "version": "1.178.0",
-    "date": "1405/10/07",
-    "notes": [
-      "فهرست رکوردها با دادهٔ زیاد بسیار سریع‌تر باز می‌شود: ردیف‌ها صدتاصدتا با پیمایش ساخته می‌شوند و هنگام بازگشت به فهرست همان تعداد دوباره نشان داده می‌شود. صندوق کار، پرونده‌ها و نمای کارتی هم همین‌طور.",
-      "کادر جستجو در صفحهٔ رکوردها: همهٔ فیلدهای همهٔ رکوردها را می‌گردد، حتی ردیف‌هایی که هنوز نمایش داده نشده‌اند. خروجی، چاپ و حذف جمعی مانند قبل همهٔ رکوردها را در بر می‌گیرد.",
-      "رکوردها در حافظه فرم‌به‌فرم نگه داشته می‌شوند؛ باز کردن یک صفحه یا ثبت یک رکورد دیگر همهٔ رکوردهای برنامه را از نو نمی‌خواند.",
-      "پیدا کردن تغییرها پیش از همگام‌سازی سبک‌تر شد: فقط فرم‌هایی که عوض شده‌اند دوباره بررسی می‌شوند."
-    ]
-  },
-  {
-    "version": "1.177.0",
-    "date": "1405/10/07",
-    "notes": [
-      "گفتگوی خصوصی با یک همکار مشخص: از دکمهٔ «گفتگوی خصوصی…» یا منوی هر همکار آنلاین آغاز می‌شود، خوانده‌نشده و اعلان جدا دارد و میان گروه و گفتگوهای خصوصی با یک کلیک جابه‌جا می‌شوید.",
-      "متن، نام و محتوای فایل‌های گفتگوی خصوصی رمز سرتاسری دارد؛ فقط دستگاه‌های همان دو نفر کلید دارند و دستیار، همکاران دیگر و پشتیبان‌ها متن را نمی‌بینند.",
-      "اشتراک صفحه از درون گفتگوی خصوصی فقط برای همان همکار است و دیگران نه نشان آن را می‌بینند و نه می‌توانند واردش شوند.",
-      "صدا همراه اشتراک صفحه: میکروفون هر دو طرف با اجازهٔ مرورگر روشن می‌شود و بینندگان هم صدای یکدیگر را می‌شنوند؛ هر کس با «قطع صدای من» فقط صدای خودش را قطع می‌کند و طرف مقابل نشان آن را می‌بیند.",
-      "خواندن پیام با صدا: وضعیت پخش یا علت پخش نشدن زیر همان پیام نوشته می‌شود.",
-      "رنگ دکمه‌های نوار اشتراک صفحه و سر پنجرهٔ مشاهده با خود نوار هماهنگ و گوشه‌هایشان گردتر شد."
-    ]
-  },
-  {
-    "version": "1.176.1",
-    "date": "1405/10/07",
-    "notes": [
-      "رفع بی‌صدا ماندن «آزمایش صدا» و دکمهٔ بلندگو: فرمان توقف بی‌جا پیش از پخش حذف شد، برنامه تا رسیدن فهرست صداهای مرورگر صبر می‌کند و جمله‌ها یکی‌یکی پخش می‌شوند.",
-      "اگر صدای آنلاین مرورگر وصل نشود یا پخش آغاز نشود، برنامه خودش صدای فارسی دیگری را امتحان می‌کند.",
-      "علت خطا و نام صدای به‌کاررفته زیر دکمهٔ «آزمایش صدا» نوشته می‌شود؛ نبود اتصال، اجازه ندادن مرورگر و نبود خروجی صدا از هم جدا گزارش می‌شوند.",
-      "صداهای فارسی گوشی‌های اندروید که زبانشان به شکل fa_IR نوشته شده بود اکنون شناخته می‌شوند."
-    ]
-  },
-  {
-    "version": "1.176.0",
-    "date": "1405/10/07",
-    "notes": [
-      "فهرست مدل‌ها در تنظیمات هوش مصنوعی اکنون فهرست کشویی واقعی با جستجو است: با دکمهٔ کنار کادر «مدل» یا پس از دریافت فهرست باز می‌شود و همهٔ مدل‌ها را نشان می‌دهد، حتی وقتی نام مدلی در کادر نوشته شده باشد.",
-      "کنترل صفحه به دست دستیار سریع‌تر شد: پس از هر گام فقط تغییرهای صفحه به مدل فرستاده می‌شود، شمارهٔ دکمه‌ها و فیلدها ثابت می‌ماند، دیدهای کهنهٔ صفحه حذف می‌شود و مکث‌های ثابت جای خود را به صبر تا آرام شدن صفحه داده‌اند.",
-      "در تنظیمات هوش مصنوعی می‌توان برای گام‌های کنترل صفحه یک مدل کوچک و سریع جدا برگزید؛ اگر آن مدل پاسخ ندهد کار با مدل فعال ادامه پیدا می‌کند.",
-      "خواندن پاسخ دستیار با صدای فارسی مرورگر: دکمهٔ بلندگو زیر هر پاسخ، خواندن خودکار از بالای گفتگو (پیش‌فرض خاموش) و انتخاب صدا و سرعت در تنظیمات هر دستگاه."
-    ]
-  },
-  {
-    "version": "1.175.1",
-    "date": "1405/10/07",
-    "notes": [
-      "جستجوی وب دستیار با سرویس‌های واسط سازگارتر شد: چند شیوهٔ دیگر برای درگاه‌های Gemini آزموده می‌شود و خطای یک شیوه (مثلاً 403 یا صفحهٔ نامربوط) دیگر مانع آزمودن بقیه نیست.",
-      "اگر سرویس مدل جستجو نداشته باشد و کلید Tavily یا Brave هم وارد نشده باشد، دستیار به‌جای خطا از ویکی‌پدیا جستجو می‌کند و روشن می‌گوید که جستجوی عمومی وب فعال نیست.",
-      "وقتی جستجو یا باز کردن نشانی خطا بدهد، علت زیر همان ضربدر قرمز نوشته می‌شود و مدیر دکمهٔ «تنظیم جستجوی وب» را می‌بیند.",
-      "دکمهٔ «آزمایش جستجو» روش‌های آزموده‌شده و پاسخ سرویس برای هر کدام را نشان می‌دهد."
+    ],
+    "en": [
+      "Archiving old data (Backup and restore ← Archive): finished cases and old records of the forms you choose leave the current data of this device and are read only when needed. The server and other devices do not change.",
+      "Archived items come back through search, from a case link or from the note above lists and reports. If a colleague edits one, it returns to the current data by itself. Automatic archiving is available too and is off by default.",
+      "A record that current data refers to, an unsynced change, a form with a key or unique field and a form used in the portal are not archived. Backups include the archive.",
+      "Records of each form are stored separately in browser storage; saving one record no longer rewrites all the records of the app. The move from the previous format is automatic."
     ]
   }
 ]

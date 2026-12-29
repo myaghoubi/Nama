@@ -20,7 +20,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  let R=await pg.evaluate(()=>({run:BalePoll.running,sub:DB.get('tgsubs',[]).find(s=>s.id==='b:222'),calls:__calls.filter(c=>c.method==='sendMessage'),cmds:__calls.some(c=>c.p==='bale'&&c.method==='setMyCommands'),st:DB.get('balestate',{}).offset,on:DB.get('balecollector',{}).on}));
  console.log(JSON.stringify({run:R.run,sub:R.sub,st:R.st,on:R.on,send:R.calls.map(c=>[c.p,c.body.chat_id])}));
  ok(R.run&&R.on&&R.sub&&R.sub.p==='bale'&&R.st===8&&R.calls.length&&R.calls.every(c=>c.p==='bale'&&c.body.chat_id==='222')&&R.cmds,'Bale polling: subscriber joined with /start, replies routed to the Bale API');
- ok(await pg.locator('#app button:has-text("توقف دریافت")').count()===1&&/مشترکین بله \(۱\)/.test(await pg.textContent('#app')),'Bale collector card shows status and subscribers');
+ ok(await pg.locator('#app button:has-text("توقف دریافت")').count()===1&&/مشترکین بله ۱/.test(await pg.textContent('#app')),'Bale collector card shows status and subscribers');
  const lastKb=()=>pg.evaluate(()=>{const c=__calls.filter(x=>x.method==='sendMessage').pop();return c?{chat:c.body.chat_id,text:c.body.text,kb:((c.body.reply_markup||{}).inline_keyboard||[]).flat().map(b=>[b.text,b.callback_data])}:null;});
  ok(!(await lastKb()).kb.some(b=>/^k[ip]:/.test(b[1])),'subscriber with the default role: no cartable in the menu');
  // نقش‌ها: مریم (بله) مدیر واحد، علی (تلگرام) کارمند

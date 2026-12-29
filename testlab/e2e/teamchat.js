@@ -8,7 +8,7 @@ const wf=(p,f,a,t=15000)=>p.waitForFunction(f,a,{timeout:t}).then(()=>true,()=>f
   const A=await W.dev('ali',pre),B=await W.dev('sara',pre);
   ok(await wf(A,()=>CN.st==='on'&&cnUsers().some(u=>u.nm==='سارا'),null,30000)&&await wf(B,()=>cnUsers().some(u=>u.nm==='علی رضایی'),null,20000),mode+': هر دو همدیگر را آنلاین می‌بینند',[await A.evaluate(()=>[CN.st,CN.err,CN.topic,[...CN.peers]]),await B.evaluate(()=>[CN.st,CN.err,CN.topic,[...CN.peers]])]);
   if(mode==='sb')ok(W.wire.length&&!W.wire.some(s=>/سارا|علی|"u[12]"/.test(s)),'نام و شناسهٔ کاربران در کانال رمز شده است');
-  await B.evaluate(()=>chGo());ok(await B.isVisible('.ch-body')&&!await B.locator('.ai-nav a:has-text("دستیار")').count(),mode+': کاربر بدون دسترسی دستیار هم گفتگو دارد');
+  await B.evaluate(()=>chGo());ok(await B.isVisible('.ch-body')&&!await B.locator('.ai-nav .ai-tb[data-r="ai"]').count(),mode+': کاربر بدون دسترسی دستیار هم گفتگو دارد');
   await A.evaluate(()=>{CHT.tab='team';aiOpen();});await A.waitForSelector('.ch-in textarea');
   await A.fill('.ch-in textarea','سلام همکاران، گزارش آماده است https://x.example/a');await A.press('.ch-in textarea','Enter');
   ok(await wf(B,()=>/گزارش آماده است/.test(document.querySelector('.ch-body').textContent),null,3000)&&await B.locator('.ch-x a[href="https://x.example/a"]').count()===1,mode+': پیام بی‌درنگ می‌رسد');

@@ -10,7 +10,7 @@ const wf=(p,f,a,t=15000)=>p.waitForFunction(f,a,{timeout:t}).then(()=>true,()=>f
  await wf(A,()=>new Set(dmRaw(/^__k:/).map(r=>r.data.u)).size===3,null,30000);
  // آغاز با انتخاب همکار
  await A.evaluate(()=>chGo());await C.evaluate(()=>chGo());await A.click('.dm-new');await A.fill('dialog[open] input[type=search]','سار');ok(await A.locator('.dm-list button').count()===1,'جستجوی همکار');await A.click('.dm-list button');
- ok(await A.evaluate(()=>CHT.room==='u2')&&/فقط شما و سارا/.test(await A.textContent('.dm-h')),'گفتگوی خصوصی با سارا باز شد');
+ ok(await A.evaluate(()=>CHT.room==='u2')&&/خصوصی/.test(await A.textContent('.dm-h'))&&/سارا/.test(await A.textContent('.ai-tb.on')),'گفتگوی خصوصی با سارا باز شد');
  await A.fill('.ch-in textarea','رمز کار: پرتقال');await A.press('.ch-in textarea','Enter');
  ok(await wf(B,()=>dmRows('u1').some(r=>/پرتقال/.test(r.data.x||'')),null,12000),'سارا پیام را می‌خواند',await B.evaluate(()=>[DM.err,DM.keys.size,dmRaw(/^__/).map(r=>r.id),dmRows('u1')]));
  ok(await wf(B,()=>/[۱]/.test((document.querySelector('#ai-btn .ch-n')||{}).textContent||''),null,8000),'شمار خوانده‌نشده');ok(await wf(B,()=>ntfList().some(i=>/پیام خصوصی از علی/.test(i.t)&&!i.b&&i.h==='#/chat/u1'),null,8000),'اعلان بدون متن پیام');
@@ -20,6 +20,10 @@ const wf=(p,f,a,t=15000)=>p.waitForFunction(f,a,{timeout:t}).then(()=>true,()=>f
  // پاسخ از نشانی اعلان
  await B.evaluate(()=>{location.hash='#/chat/u1';});await B.waitForSelector('.dm-h');ok(await wf(B,()=>/پرتقال/.test(document.querySelector('.ch-body').textContent)&&!document.querySelector('#ai-btn .ch-n'),null,8000),'باز کردن از اعلان و خوانده شدن');
  await B.fill('.ch-in textarea','دیدم');await B.press('.ch-in textarea','Enter');ok(await wf(A,()=>/دیدم/.test(document.querySelector('.ch-body').textContent),null,8000),'پاسخ');
+ // پاک کردن سابقه فقط روی همین دستگاه (1.184.0)
+ await A.evaluate(()=>{window.confirm=t=>{window.__cf=t;return true;};});const n0=await A.evaluate(()=>[dmRows('u2').length,dmAll().length]);await A.click('.ch-clr');ok(await A.evaluate(()=>!dmRows('u2').length&&!!document.querySelector('.ch-cut')&&!document.querySelector('.ch-body .ch-msg')&&/سارا/.test(__cf))&&await A.evaluate(()=>dmAll().length)===n0[1],'سابقهٔ خصوصی از این دستگاه پاک شد و رکوردها ماند');
+ await A.evaluate(()=>sbSync({why:'push'}).catch(()=>{}));await W.sleep(1500);ok(await B.evaluate(()=>dmRows('u1').some(r=>/پرتقال/.test(r.data.x||''))),'نزد همکار می‌ماند');ok(await A.evaluate(()=>!chCut('')&&chCut('u2')>0),'گفتگوهای دیگر دست نمی‌خورند');
+ await A.click('.ch-cut .btn');ok(await A.evaluate(()=>dmRows('u2').length)===n0[0],'نمایش دوباره');
  // فایل رمزشده
  await A.setInputFiles('.ch-file',{name:'حقوق.txt',mimeType:'text/plain',buffer:Buffer.from('محرمانه‌ترین')});await A.waitForSelector('.ch-pre .s-ok');await A.click('.ch-send');ok(await wf(B,()=>!!document.querySelector('.dm-f')&&/حقوق\.txt/.test(document.querySelector('.dm-f').textContent),null,12000),'فایل با نامش نزد گیرنده');
  const enc=await A.evaluate(async()=>{const r=dmAll().find(x=>x.data.f),b=await FS.get(r.data.f[0].id),m=DM.dec.get(r.id).d.f[0];return {raw:await b.blob.text(),plain:await(await dmOpenFile(m,r)).text(),row:JSON.stringify(r)};});ok(!/محرمانه/.test(enc.raw)&&enc.plain==='محرمانه‌ترین'&&!/حقوق/.test(enc.row),'محتوا و نام فایل در انبار رمز است',enc.row);
@@ -27,7 +31,7 @@ const wf=(p,f,a,t=15000)=>p.waitForFunction(f,a,{timeout:t}).then(()=>true,()=>f
  const B2=await W.dev('sara',pre);ok(await wf(B2,()=>typeof dmRows==='function'&&dmRows('u1').some(r=>/پرتقال/.test(r.data.x||'')),null,40000),'دستگاه دوم همان کاربر، پیام‌های پیشین را هم می‌خواند',await B2.evaluate(()=>[DM.err,DM.keys.size]));await B2.close();
  // حذف، پیش‌نویس هر گفتگو
  await A.locator('.ch-m.me .ch-del').first().click();ok(await wf(B,()=>/این پیام حذف شد/.test(document.querySelector('.ch-body').textContent)&&!/پرتقال/.test(document.querySelector('.ch-body').textContent),null,12000),'حذف برای هر دو');
- await A.fill('.ch-in textarea','نیمه');await A.click('.ch-rm-b[data-r=""]');ok(await A.inputValue('.ch-in textarea')===''&&!/دیدم/.test(await body(A)),'گروه جداست');await A.click('.ch-rm-b[data-r="u2"]');ok(await A.inputValue('.ch-in textarea')==='نیمه','پیش‌نویس هر گفتگو می‌ماند');
+ await A.fill('.ch-in textarea','نیمه');await A.click('.ai-tb[data-r=""]');ok(await A.inputValue('.ch-in textarea')===''&&!/دیدم/.test(await body(A)),'گروه جداست');await A.click('.ai-tb[data-r="u2"]');ok(await A.inputValue('.ch-in textarea')==='نیمه','پیش‌نویس هر گفتگو می‌ماند');
  if(process.env.SHOT)await A.locator('#ai-panel').screenshot({path:process.env.SHOT+'/dm.png'});
  // ---- اشتراک صفحهٔ خصوصی با صدا
  await A.click('.cb-tab');await A.waitForSelector('#cb-bar');ok(/فقط با سارا/.test(await A.textContent('#cb-bar')),'اشتراک فقط با همین همکار');ok(await B.waitForSelector('.cb-see',{timeout:15000}).then(()=>true,()=>false),'سارا دکمهٔ مشاهده دارد');

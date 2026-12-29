@@ -149,6 +149,6 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  ok(ORGS.get('acme').db.kind==='shared'&&HIST[0]&&JSON.stringify(HIST[0].db)===before,'switch confirmed by typing the org id; previous config kept in history');
  // صفحه پس از تغییر پایگاه به‌صورت ناهمگام دوباره ساخته می‌شود (orgCheck)؛ برای پایداری یک بار دیگر و پس از آرام شدن صفحه ساخته شود
  await A.waitForTimeout(800);await A.evaluate(()=>viewOrg());await A.waitForSelector('details.org-dbh',{timeout:15000});await A.evaluate(()=>{const d=document.querySelector('details.org-dbh');d.open=true;d.dispatchEvent(new Event('toggle'));});
- await A.waitForSelector('details.org-dbh button:has-text("بازگرداندن")',{timeout:10000});await A.click('details.org-dbh button:has-text("بازگرداندن")');await A.waitForTimeout(800);
+ await A.waitForSelector('details.org-dbh button:has-text("بازگرداندن")',{timeout:10000});await A.evaluate(()=>{const b=[...document.querySelectorAll('details.org-dbh button')].find(x=>/بازگرداندن/.test(x.textContent));b.click();});await A.waitForTimeout(800); // کلیک درون صفحه: زیر بار، بازساخت صفحه دکمه را میان کلیک عوض می‌کرد
  ok(JSON.stringify(ORGS.get('acme').db)===before,'previous DB configuration restored from history');
  console.log(A.errs,B.errs);ok(!A.errs.length&&!B.errs.length,'no page errors');await b.close();app.close();})();

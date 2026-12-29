@@ -75,6 +75,6 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  const lt=await pg.textContent('#app');ok(/فعال‌سازی ورود به سیستم/.test(lt)&&/ورود و ثبت‌نام با گوگل/.test(lt),'login settings tab has both cards');
  // مشترکین
  await pg.click('.us-tabs .fl-tab:has-text("مشترکین")');await pg.waitForTimeout(500);
- ok(/مشترک یک/.test(await pg.textContent('#app'))&&/مشترک دو/.test(await pg.textContent('#app'))&&/\(۲\)/.test(await pg.textContent('.us-tabs')),'messenger subscribers tab lists subscribers');
+ ok(/مشترک یک/.test(await pg.textContent('#app'))&&/مشترک دو/.test(await pg.textContent('#app'))&&await pg.textContent('.us-tabs .badge.cnt')==='۲','messenger subscribers tab lists subscribers');
  await pg.screenshot({path:SHOTS+'/usertabs_subs.png'});
  console.log('errs',errs);ok(!errs.length,'no page errors');await b.close();app.close();})();
