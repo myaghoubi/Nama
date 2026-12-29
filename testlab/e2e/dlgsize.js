@@ -19,7 +19,7 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  ok(await pg.locator('.lk-add').count()===2,'دکمهٔ رکورد جدید کنار هر فیلد');await pg.locator('.lk-add').first().click();await pg.click('.lk-new-ok');ok(await pg.isVisible('.lk-new'),'اعتبارسنجی فرم مقصد');await pg.locator('.lk-new input').first().fill('دوم');await shot('lk');await pg.click('.lk-new-ok');await W(200);
  ok((await pg.locator('.chip').allTextContents()).some(t=>/دوم/.test(t))&&await J(()=>recordsOf('cu').length)===2,'ثبت و انتخاب شد');
  await pg.locator('.lk-acts button',{hasText:'انتخاب رکورد'}).last().click();await pg.locator('dialog .lk-add').click();await pg.locator('.lk-new input').first().fill('سوم');await pg.click('.lk-new-ok');await W(150);ok(await pg.locator('dialog tbody input:checked').count()===1&&await pg.locator('dialog tbody tr').count()===3,'در پنجرهٔ انتخاب: رکورد تازه تیک خورده');await pg.locator('dialog .dlg-foot .btn.primary').click();await W(100);
- ok((await pg.locator('.chip').allTextContents()).some(t=>/سوم/.test(t)),'انتخاب چندتایی');
+ ok((await pg.locator('.chip, .sf-tbl .sf-tr').allTextContents()).some(t=>/سوم/.test(t)),'انتخاب چندتایی');
  // دسترسی
  const acc=await J(()=>{const cu=getForm('cu'),o={a:lkCanAdd(cu)};const f0=window.formAcc;const S=(u,r)=>{DB.set('roles',[r]);DB.set('users',[{id:'u1',name:'کاربر',username:'a',hash:'x',roles:['ن'],active:true}]);};
    DB.set('auth',{on:true});S(0,{id:'r',name:'ن',perms:['records'],acl:{v:2,forms:{cu:'read'}}});try{sessionStorage.setItem('fb.session',JSON.stringify({id:'u1'}));localStorage.setItem('fb.session',JSON.stringify({id:'u1'}));}catch{}

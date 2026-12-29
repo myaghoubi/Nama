@@ -1,5 +1,15 @@
 Change history of all versions (versions before 1.176.0 are in Persian)
 
+Version 1.187.0 — 1405/10/08
+------------------------------
+• Subforms and multi-item Lookup fields have small icon buttons beside the field title that switch between dialog, table and slide views while you work; entered data is kept when the view changes.
+• The chosen view is remembered per user and field on that device, and also works when viewing a record and in the Lookup picker window.
+• Chosen Lookup records appear as a table with the field's columns in table view.
+• The direction of the previous and next slide buttons in subforms and Lookup fields is now correct for right-to-left layout.
+• Several coordinators can be defined and the device connects to all of them at once; if one goes down, chat and live change messages continue through the others.
+• A coordinator added by the organization administrator is set on all devices of the organization and only the administrator can remove it; every user can also add and remove a personal address on their own device.
+• The Sync page is in the menu for all users and shows the status of each coordinator separately.
+
 Version 1.186.1 — 1405/10/08
 ------------------------------
 • In the form preview and the portal page preview, the desktop, tablet and mobile buttons moved to the window header beside the close button and no longer scroll out of view.

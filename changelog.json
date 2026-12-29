@@ -1,5 +1,27 @@
 [
   {
+    "version": "1.187.0",
+    "date": "1405/10/08",
+    "notes": [
+      "در زیرفرم‌ها و فیلدهای Lookup چندموردی، کنار عنوان فیلد دکمه‌های کوچک آیکونی هست که نمایش را هنگام کار بین دیالوگی، جدولی و اسلایدی عوض می‌کند؛ داده‌های واردشده با تغییر نمایش می‌مانند.",
+      "انتخاب نمایش برای هر کاربر و هر فیلد روی همان دستگاه به خاطر سپرده می‌شود و در مشاهدهٔ رکورد و پنجرهٔ انتخاب Lookup هم کار می‌کند.",
+      "موردهای انتخاب‌شدهٔ Lookup در نمایش جدولی به شکل جدول با ستون‌های فیلد دیده می‌شوند.",
+      "جهت دکمه‌های قبلی و بعدی اسلاید در زیرفرم و Lookup برای چینش فارسی درست شد.",
+      "چند هماهنگ‌کننده تعریف‌شدنی است و دستگاه به همه هم‌زمان وصل می‌شود؛ با قطع یکی، گفتگو و پیام زندهٔ تغییرات از بقیه ادامه دارد.",
+      "هماهنگ‌کننده‌ای که مدیر سازمان می‌افزاید روی همهٔ دستگاه‌های سازمان تنظیم می‌شود و فقط مدیر می‌تواند آن را حذف کند؛ هر کاربر هم می‌تواند نشانی شخصی روی دستگاه خودش بیفزاید و حذف کند.",
+      "صفحهٔ همگام‌سازی برای همهٔ کاربران در منو هست و وضعیت هر هماهنگ‌کننده را جدا نشان می‌دهد."
+    ],
+    "en": [
+      "Subforms and multi-item Lookup fields have small icon buttons beside the field title that switch between dialog, table and slide views while you work; entered data is kept when the view changes.",
+      "The chosen view is remembered per user and field on that device, and also works when viewing a record and in the Lookup picker window.",
+      "Chosen Lookup records appear as a table with the field's columns in table view.",
+      "The direction of the previous and next slide buttons in subforms and Lookup fields is now correct for right-to-left layout.",
+      "Several coordinators can be defined and the device connects to all of them at once; if one goes down, chat and live change messages continue through the others.",
+      "A coordinator added by the organization administrator is set on all devices of the organization and only the administrator can remove it; every user can also add and remove a personal address on their own device.",
+      "The Sync page is in the menu for all users and shows the status of each coordinator separately."
+    ]
+  },
+  {
     "version": "1.186.1",
     "date": "1405/10/08",
     "notes": [
@@ -157,22 +179,6 @@
       "Two voices (Amir and Ganji) can be chosen in the AI settings next to the browser voices, and the reading speed applies to them too.",
       "If the browser has no Persian voice or its online voice cannot connect, the offline voice takes over automatically and the voice in use is written under the message.",
       "The files (about 30 MB per voice) are downloaded only on first use, stay on the device and are not downloaded again when the app is updated."
-    ]
-  },
-  {
-    "version": "1.179.0",
-    "date": "1405/10/07",
-    "notes": [
-      "بایگانی داده‌های قدیمی (پشتیبان‌گیری و بازیابی ← بایگانی): پرونده‌های پایان‌یافته و رکوردهای قدیمی فرم‌های دلخواه از دادهٔ جاری این دستگاه بیرون می‌روند و فقط هنگام نیاز خوانده می‌شوند. سرور و دستگاه‌های دیگر تغییری نمی‌کنند.",
-      "موردهای بایگانی با جستجو، از پیوند پرونده یا از یادداشت بالای فهرست و گزارش برمی‌گردند. اگر همکاری یکی از آن‌ها را ویرایش کند خودش به دادهٔ جاری برمی‌گردد. بایگانی خودکار هم هست و پیش‌فرض خاموش است.",
-      "رکوردی که دادهٔ جاری به آن اشاره دارد، تغییر همگام‌نشده، فرم دارای فیلد کلید یا غیرتکراری و فرم به‌کاررفته در پورتال بایگانی نمی‌شود. پشتیبان‌ها بایگانی را هم در بر دارند.",
-      "رکوردهای هر فرم در حافظهٔ مرورگر جدا ذخیره می‌شود؛ ثبت یک رکورد دیگر همهٔ رکوردهای برنامه را از نو نمی‌نویسد. انتقال از قالب قبلی خودکار است."
-    ],
-    "en": [
-      "Archiving old data (Backup and restore ← Archive): finished cases and old records of the forms you choose leave the current data of this device and are read only when needed. The server and other devices do not change.",
-      "Archived items come back through search, from a case link or from the note above lists and reports. If a colleague edits one, it returns to the current data by itself. Automatic archiving is available too and is off by default.",
-      "A record that current data refers to, an unsynced change, a form with a key or unique field and a form used in the portal are not archived. Backups include the archive.",
-      "Records of each form are stored separately in browser storage; saving one record no longer rewrites all the records of the app. The move from the previous format is automatic."
     ]
   }
 ]
