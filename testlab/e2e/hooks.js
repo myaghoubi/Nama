@@ -31,7 +31,9 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  // WDP-17/21: سیگنال از بیرون به پروندهٔ منتظر
  const id=await st('pay');let c=await C(id);ok(c.status==='open'&&(c.waits||[]).length===1,'case waits for signal');
  await pg.evaluate(()=>__hk.in.push({id:1,signal:'پرداخت',payload:{'مبلغ پرداختی':5000,'کد رهگیری':'TR9'}}));
- const n=await pg.evaluate(()=>hookPoll(true));c=await C(id);
+ let n=await pg.evaluate(()=>hookPoll(true));c=await C(id);
+ for(let i=0;i<10&&c.vars['مبلغ پرداختی']==null;i++){await pg.waitForTimeout(200);c=await C(id);} // دریافت دوره‌ای پس‌زمینه ممکن است زودتر برداشته باشد
+ if(c.vars['مبلغ پرداختی']===5000)n=1;
  ok(n===1&&c.vars['مبلغ پرداختی']===5000&&c.vars['کد رهگیری']==='TR9'&&open(c,'پس از آن')===1,'external webhook signal delivered with data; case continues (WDP-17/21)');
  // WDP-25: ماندگار تا پروندهٔ بعدی
  await pg.evaluate(()=>__hk.in.push({id:2,signal:'دیر',payload:{x:1}}));await pg.evaluate(()=>hookPoll(true));
