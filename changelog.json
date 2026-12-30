@@ -1,5 +1,25 @@
 [
   {
+    "version": "1.189.0",
+    "date": "1405/10/09",
+    "notes": [
+      "آیکون «ساختار سازمانی» در منوی اصلی با آیکون «دامنه‌ها و مقادیر دامنه» یکسان شد.",
+      "در ویرایش درخت، دکمه‌های ویرایش و افزودن در سمت چپ نوار ابزار و ردیف‌ها هم‌تراز شدند. برای نام‌های بلند فضای جداگانه در نظر گرفته شد.",
+      "در نمایش و ویرایش، خط نازکی ردیف‌ها را جدا می‌کند و فقط ردیف زیر نشانگر ماوس به رنگ آبی ملایم درمی‌آید.",
+      "در پنجره‌های ساختار سازمانی، عنوان‌های «ذخیره» و «انصراف» کنار آیکون‌ها دیده می‌شوند. دکمهٔ ذخیره رنگ اصلی پوسته را دارد.",
+      "در نوار بالا جای روبیک و دستیار عوض شد. هلال ماه حالت تیره و خورشید حالت روشن را فعال می‌کند. این تغییر فوری است و با اعمال دوبارهٔ تنظیمات، حالت ذخیره‌شده برمی‌گردد.",
+      "راهنمای توسعه‌دهنده برای درخت و نوار بالا به‌روز شد. این تغییرات را دستیار هوشمند برنامه انجام داد (خانوادهٔ مدل: GPT از OpenAI)."
+    ],
+    "en": [
+      "The organization tree now uses the same main menu icon as Domains and domain values.",
+      "Edit and add buttons align on the left of the toolbar and tree rows, with space reserved for long names.",
+      "Thin separators and a light blue hover highlight distinguish rows in view and edit modes.",
+      "Organization dialogs show Save and Cancel labels alongside icons. Save uses the primary theme color.",
+      "The Rubik and assistant buttons swapped positions. The moon switches to dark mode and the sun to light mode until settings are reapplied.",
+      "The developer guide now covers the tree and top bar changes. These changes were made by the in-app assistant (model family: OpenAI GPT)."
+    ]
+  },
+  {
     "version": "1.188.0",
     "date": "1405/10/09",
     "notes": [
@@ -159,26 +179,6 @@
       "Rework: for each step, the number of cases with repeats, extra repeats and the time spent on them.",
       "Comparison of two time ranges or two model versions, and the monthly trend of started and finished cases.",
       "Fix: in merged cases a task was counted twice in the workload report."
-    ]
-  },
-  {
-    "version": "1.181.0",
-    "date": "1405/10/07",
-    "notes": [
-      "بار کاری در صفحهٔ «تحلیل فرایندها»: کار باز، دیرکرده، معلق و انجام‌شده به تفکیک کاربر، نقش، واحد یا مرحله، با میانهٔ زمان پاسخ، درصد به‌موقع، فهرست کارهای هر ردیف و خروجی CSV.",
-      "هشدار بار نامتوازن: اگر یک نفر بسیار بیشتر از هم‌نقش‌هایش کار باز داشته باشد نام و تعداد نوشته می‌شود. نمودار هفتگی کار رسیده و انجام‌شده هم اضافه شد.",
-      "زمان انتظار و زمان انجام جدا شد: لحظهٔ رسیدن کار به مسئول و نخستین باز کردن آن از این نسخه به بعد ثبت می‌شود.",
-      "تقویم کاری سازمان با ساعت هر روز و تعطیلات: زمان‌ها و دیرکرد در تحلیل‌ها فقط در ساعت کاری شمرده می‌شود. مهلت وظیفه‌ها در کارتابل تغییری نکرده است.",
-      "آمار کار من: هر کاربر از صفحهٔ کارتابل آمار خودش را می‌بیند؛ آمار افراد فقط برای مدیر کاربران یا طراح فرایند است.",
-      "رفع خطا: میانگین زمان پرونده در «تحلیل فرایندها» خالی می‌ماند، چون پرونده‌های پایان‌یافته شمرده نمی‌شدند."
-    ],
-    "en": [
-      "Workload on the “Process analytics” page: open, overdue, suspended and completed tasks by user, role, unit or step, with median response time, on-time percentage, the task list of each row and CSV export.",
-      "Unbalanced load warning: if one person has far more open tasks than others in the same role, the name and count are shown. A weekly chart of arrived and completed tasks was added too.",
-      "Wait time and work time are now separate: from this version on, the moment a task reaches a person and is first opened is recorded.",
-      "Organization work calendar with daily hours and holidays: times and delays in analytics count only working hours. Task due times in the inbox have not changed.",
-      "My work statistics: every user sees their own statistics from the inbox page; statistics of people are only for user managers and process designers.",
-      "Fix: the average case time in “Process analytics” stayed empty because finished cases were not counted."
     ]
   }
 ]
