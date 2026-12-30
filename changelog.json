@@ -1,5 +1,21 @@
 [
   {
+    "version": "1.188.0",
+    "date": "1405/10/09",
+    "notes": [
+      "فیلد کلید از نوع عدد یا متن کوتاه می‌تواند «افزایش خودکار» داشته باشد: در ویژگی‌های فیلد ← «کلید، شاخص و نوع ستون پایگاه داده»، با امکان تعیین شمارهٔ شروع.",
+      "شماره هنگام ثبت رکورد داده می‌شود (بزرگ‌ترین شمارهٔ موجود + ۱) و فیلد در فرم فقط خواندنی است؛ در فرم، ربات، پورتال، فرایند، اکسل، کانکتور، دستیار و افزونه یکسان عمل می‌کند.",
+      "اگر فیلد کلید عبارت باقاعده داشته باشد (مانند ^ST-\\d{4}$)، فقط بخش عددی آن خودکار زیاد می‌شود (ST-0001، ST-0002 …) و در ویژگی‌های فیلد شمارهٔ رکورد بعدی دیده می‌شود؛ الگو باید متن ثابت و یک بخش عددی داشته باشد.",
+      "رکوردهای قبلیِ بدون شماره تغییر نمی‌کنند؛ ردیف‌های زیرفرم شماره نمی‌گیرند؛ شمارهٔ حذف‌شدهٔ آخرین رکورد دوباره استفاده می‌شود و ثبت آفلاین هم‌زمان دو دستگاه ممکن است شمارهٔ تکراری بسازد."
+    ],
+    "en": [
+      "A number or short-text key field can now auto-increment: field properties → key, index and database column type, with an optional starting number.",
+      "The number is assigned when the record is saved (highest existing number + 1) and the field is read-only in the form; this applies to forms, bots, the portal, processes, Excel import, connectors, the assistant and plugins.",
+      "If the key field has a regular expression (such as ^ST-\\d{4}$), only its numeric part is incremented (ST-0001, ST-0002, …) and the field properties show the next number; the pattern needs fixed text and one numeric part.",
+      "Existing records without a number are not changed; subform rows are not numbered; the number of a deleted last record is reused, and two devices saving offline at the same time may produce a duplicate."
+    ]
+  },
+  {
     "version": "1.187.0",
     "date": "1405/10/08",
     "notes": [
@@ -163,22 +179,6 @@
       "Organization work calendar with daily hours and holidays: times and delays in analytics count only working hours. Task due times in the inbox have not changed.",
       "My work statistics: every user sees their own statistics from the inbox page; statistics of people are only for user managers and process designers.",
       "Fix: the average case time in “Process analytics” stayed empty because finished cases were not counted."
-    ]
-  },
-  {
-    "version": "1.180.0",
-    "date": "1405/10/07",
-    "notes": [
-      "صدای فارسی آفلاین برای خواندن پیام‌های دستیار: صدا روی همین دستگاه ساخته می‌شود، متن به هیچ سروری فرستاده نمی‌شود و پس از بار نخست به اینترنت نیاز ندارد.",
-      "دو صدا (امیر و گنجی) در تنظیمات هوش مصنوعی کنار صداهای مرورگر قابل انتخاب است و سرعت خواندن روی آن‌ها هم اثر دارد.",
-      "اگر مرورگر صدای فارسی نداشته باشد یا صدای آنلاین آن وصل نشود، صدای آفلاین خودکار جایگزین می‌شود و زیر پیام نوشته می‌شود کدام صدا می‌خواند.",
-      "فایل‌ها (حدود ۳۰ مگابایت برای هر صدا) فقط با نخستین استفاده دریافت و در دستگاه نگه داشته می‌شوند و هنگام بروزرسانی برنامه دوباره دریافت نمی‌شوند."
-    ],
-    "en": [
-      "Offline Persian voice for reading assistant messages: speech is made on this device, no text is sent to any server, and after the first use no internet is needed.",
-      "Two voices (Amir and Ganji) can be chosen in the AI settings next to the browser voices, and the reading speed applies to them too.",
-      "If the browser has no Persian voice or its online voice cannot connect, the offline voice takes over automatically and the voice in use is written under the message.",
-      "The files (about 30 MB per voice) are downloaded only on first use, stay on the device and are not downloaded again when the app is updated."
     ]
   }
 ]

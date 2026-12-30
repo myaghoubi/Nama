@@ -1,5 +1,12 @@
 Change history of all versions (versions before 1.176.0 are in Persian)
 
+Version 1.188.0 — 1405/10/09
+------------------------------
+• A number or short-text key field can now auto-increment: field properties → key, index and database column type, with an optional starting number.
+• The number is assigned when the record is saved (highest existing number + 1) and the field is read-only in the form; this applies to forms, bots, the portal, processes, Excel import, connectors, the assistant and plugins.
+• If the key field has a regular expression (such as ^ST-\d{4}$), only its numeric part is incremented (ST-0001, ST-0002, …) and the field properties show the next number; the pattern needs fixed text and one numeric part.
+• Existing records without a number are not changed; subform rows are not numbered; the number of a deleted last record is reused, and two devices saving offline at the same time may produce a duplicate.
+
 Version 1.187.0 — 1405/10/08
 ------------------------------
 • Subforms and multi-item Lookup fields have small icon buttons beside the field title that switch between dialog, table and slide views while you work; entered data is kept when the view changes.
