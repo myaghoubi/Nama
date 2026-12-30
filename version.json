@@ -1,25 +1,19 @@
 {
-  "version": "1.189.0",
+  "version": "1.190.0",
   "date": "1405/10/09",
   "changelog": [
     {
-      "version": "1.189.0",
+      "version": "1.190.0",
       "date": "1405/10/09",
       "notes": [
-        "آیکون «ساختار سازمانی» در منوی اصلی با آیکون «دامنه‌ها و مقادیر دامنه» یکسان شد.",
-        "در ویرایش درخت، دکمه‌های ویرایش و افزودن در سمت چپ نوار ابزار و ردیف‌ها هم‌تراز شدند. برای نام‌های بلند فضای جداگانه در نظر گرفته شد.",
-        "در نمایش و ویرایش، خط نازکی ردیف‌ها را جدا می‌کند و فقط ردیف زیر نشانگر ماوس به رنگ آبی ملایم درمی‌آید.",
-        "در پنجره‌های ساختار سازمانی، عنوان‌های «ذخیره» و «انصراف» کنار آیکون‌ها دیده می‌شوند. دکمهٔ ذخیره رنگ اصلی پوسته را دارد.",
-        "در نوار بالا جای روبیک و دستیار عوض شد. هلال ماه حالت تیره و خورشید حالت روشن را فعال می‌کند. این تغییر فوری است و با اعمال دوبارهٔ تنظیمات، حالت ذخیره‌شده برمی‌گردد.",
-        "راهنمای توسعه‌دهنده برای درخت و نوار بالا به‌روز شد. این تغییرات را دستیار هوشمند برنامه انجام داد (خانوادهٔ مدل: GPT از OpenAI)."
+        "در گروه همکاران و گفتگوی خصوصی، مانند دستیار، متن تمام عرض کادر را می‌گیرد و دکمه‌های پیوست و ارسال در ردیف پایین همان کادر قرار دارند.",
+        "در دستیار، دکمه‌ها و نمادهای کادر تایپ به اندازهٔ پیش‌فرض برگشتند. توقف و ارسال هم‌ارتفاع شدند و شمار توکن‌ها پایین ردیف قرار گرفت.",
+        "پس‌زمینهٔ پنل سیستم‌های اطلاعاتی (روبیک) مانند نوار بالا ۱۲٪ شفاف است و محتوای پشت آن به اندازهٔ ۱۲ پیکسل محو می‌شود. متن و نمادها واضح می‌مانند."
       ],
       "en": [
-        "The organization tree now uses the same main menu icon as Domains and domain values.",
-        "Edit and add buttons align on the left of the toolbar and tree rows, with space reserved for long names.",
-        "Thin separators and a light blue hover highlight distinguish rows in view and edit modes.",
-        "Organization dialogs show Save and Cancel labels alongside icons. Save uses the primary theme color.",
-        "The Rubik and assistant buttons swapped positions. The moon switches to dark mode and the sun to light mode until settings are reapplied.",
-        "The developer guide now covers the tree and top bar changes. These changes were made by the in-app assistant (model family: OpenAI GPT)."
+        "Team and private chats now match the assistant: full-width text with Attach and Send below it inside the composer.",
+        "Assistant buttons and icons are back to their default size. Stop and Send have equal heights, and token counts align to the bottom of the row.",
+        "The systems panel (Rubik) matches the top bar with 12% transparency and a 12px backdrop blur. Text and icons stay sharp."
       ]
     }
   ]

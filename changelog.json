@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.190.0",
+    "date": "1405/10/09",
+    "notes": [
+      "در گروه همکاران و گفتگوی خصوصی، مانند دستیار، متن تمام عرض کادر را می‌گیرد و دکمه‌های پیوست و ارسال در ردیف پایین همان کادر قرار دارند.",
+      "در دستیار، دکمه‌ها و نمادهای کادر تایپ به اندازهٔ پیش‌فرض برگشتند. توقف و ارسال هم‌ارتفاع شدند و شمار توکن‌ها پایین ردیف قرار گرفت.",
+      "پس‌زمینهٔ پنل سیستم‌های اطلاعاتی (روبیک) مانند نوار بالا ۱۲٪ شفاف است و محتوای پشت آن به اندازهٔ ۱۲ پیکسل محو می‌شود. متن و نمادها واضح می‌مانند."
+    ],
+    "en": [
+      "Team and private chats now match the assistant: full-width text with Attach and Send below it inside the composer.",
+      "Assistant buttons and icons are back to their default size. Stop and Send have equal heights, and token counts align to the bottom of the row.",
+      "The systems panel (Rubik) matches the top bar with 12% transparency and a 12px backdrop blur. Text and icons stay sharp."
+    ]
+  },
+  {
     "version": "1.189.0",
     "date": "1405/10/09",
     "notes": [
@@ -159,26 +173,6 @@
       "Improvement suggestions: bottlenecks, rework, missed due times, single-person roles, unused steps and processes that have slowed down are shown with numbers and a remedy. The AI assistant's opinion can be added with one button.",
       "Weekly or monthly periodic report compared with the previous period, announced in the notification center, with print or PDF.",
       "The AI assistant answers statistical questions about processes in chat."
-    ]
-  },
-  {
-    "version": "1.182.0",
-    "date": "1405/10/07",
-    "notes": [
-      "نقشهٔ حرارتی فرایند: در «عملکرد فرایندها» دکمهٔ «نقشه و مسیرها» نمودار مدل را با رنگ زمان، انتظار، زمان انجام، کار باز، دیرکرده یا دوباره‌کاری نشان می‌دهد و با زدن هر مرحله کارهای آن باز می‌شود.",
-      "شمار گذر پرونده‌ها روی خط‌های نمودار: خط پرتردد ضخیم‌تر است و مسیری که هیچ پرونده‌ای از آن نگذشته خط‌چین دیده می‌شود. برای هر نسخهٔ مدل نقشهٔ جدا هست.",
-      "مسیرهای واقعی: پرونده‌های پایان‌یافته بر پایهٔ ترتیب مرحله‌هایشان گروه می‌شوند، با سهم، میانهٔ زمان، نشان روی نقشه و فهرست پرونده‌ها.",
-      "دوباره‌کاری: برای هر مرحله شمار پرونده‌های دارای تکرار، تکرارهای اضافه و زمان صرف‌شده در آن‌ها.",
-      "مقایسهٔ دو بازهٔ زمانی یا دو نسخهٔ مدل، و روند ماهانهٔ پرونده‌های شروع‌شده و پایان‌یافته.",
-      "رفع خطا: در پرونده‌های تجمیعی یک وظیفه دو بار در گزارش بار کاری شمرده می‌شد."
-    ],
-    "en": [
-      "Process heat map: in “Process performance” the “Map and paths” button colors the model diagram by time, wait, work time, open tasks, overdue tasks or rework; tap a step to open its tasks.",
-      "Case counts on the diagram lines: busy lines are thicker, and a path no case has taken is dashed. Each model version has its own map.",
-      "Actual paths: finished cases are grouped by the order of their steps, with share, median time, highlight on the map and a list of cases.",
-      "Rework: for each step, the number of cases with repeats, extra repeats and the time spent on them.",
-      "Comparison of two time ranges or two model versions, and the monthly trend of started and finished cases.",
-      "Fix: in merged cases a task was counted twice in the workload report."
     ]
   }
 ]
