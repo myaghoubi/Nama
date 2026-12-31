@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.192.0",
+    "date": "1405/10/10",
+    "notes": [
+      "ERD: سر فلش را می‌توان کشید و روی هر لبه و هر نقطهٔ جدول مقصد رها کرد",
+      "ERD: ابتدای فلش روی ردیف فیلد قفل است و قطعه‌های افقی و عمودی مانند بوم فرایند جابه‌جا می‌شوند",
+      "ERD: فاصلهٔ ستون‌ها بیشتر شد و سر فلش‌های یک جدول روی هم نمی‌افتند"
+    ],
+    "en": [
+      "ERD: drag an arrow head to any side or point of its target table",
+      "ERD: arrow start stays on its field row; horizontal and vertical segments drag as on the process canvas",
+      "ERD: wider column spacing, arrow heads on the same table no longer overlap"
+    ]
+  },
+  {
     "version": "1.191.0",
     "date": "1405/10/10",
     "notes": [
@@ -153,26 +167,6 @@
       "Improvement suggestions: bottlenecks, rework, missed due times, single-person roles, unused steps and processes that have slowed down are shown with numbers and a remedy. The AI assistant's opinion can be added with one button.",
       "Weekly or monthly periodic report compared with the previous period, announced in the notification center, with print or PDF.",
       "The AI assistant answers statistical questions about processes in chat."
-    ]
-  },
-  {
-    "version": "1.182.0",
-    "date": "1405/10/07",
-    "notes": [
-      "نقشهٔ حرارتی فرایند: در «عملکرد فرایندها» دکمهٔ «نقشه و مسیرها» نمودار مدل را با رنگ زمان، انتظار، زمان انجام، کار باز، دیرکرده یا دوباره‌کاری نشان می‌دهد و با زدن هر مرحله کارهای آن باز می‌شود.",
-      "شمار گذر پرونده‌ها روی خط‌های نمودار: خط پرتردد ضخیم‌تر است و مسیری که هیچ پرونده‌ای از آن نگذشته خط‌چین دیده می‌شود. برای هر نسخهٔ مدل نقشهٔ جدا هست.",
-      "مسیرهای واقعی: پرونده‌های پایان‌یافته بر پایهٔ ترتیب مرحله‌هایشان گروه می‌شوند، با سهم، میانهٔ زمان، نشان روی نقشه و فهرست پرونده‌ها.",
-      "دوباره‌کاری: برای هر مرحله شمار پرونده‌های دارای تکرار، تکرارهای اضافه و زمان صرف‌شده در آن‌ها.",
-      "مقایسهٔ دو بازهٔ زمانی یا دو نسخهٔ مدل، و روند ماهانهٔ پرونده‌های شروع‌شده و پایان‌یافته.",
-      "رفع خطا: در پرونده‌های تجمیعی یک وظیفه دو بار در گزارش بار کاری شمرده می‌شد."
-    ],
-    "en": [
-      "Process heat map: in “Process performance” the “Map and paths” button colors the model diagram by time, wait, work time, open tasks, overdue tasks or rework; tap a step to open its tasks.",
-      "Case counts on the diagram lines: busy lines are thicker, and a path no case has taken is dashed. Each model version has its own map.",
-      "Actual paths: finished cases are grouped by the order of their steps, with share, median time, highlight on the map and a list of cases.",
-      "Rework: for each step, the number of cases with repeats, extra repeats and the time spent on them.",
-      "Comparison of two time ranges or two model versions, and the monthly trend of started and finished cases.",
-      "Fix: in merged cases a task was counted twice in the workload report."
     ]
   }
 ]

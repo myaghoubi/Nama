@@ -25,8 +25,9 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  const a=await rect('erdT1'),p0=await pathOf('erdE0');await drag(a.x+a.width/2,a.y+a.height-12,60,220);
  const a1=await rect('erdT1');ok(Math.abs(a1.y-a.y-220)<12&&Math.abs(a1.x-a.x-60)<12,'table moves by dragging anywhere '+JSON.stringify([a1.x-a.x,a1.y-a.y]));
  ok(await pathOf('erdE0')!==p0,'relation follows the table');await shot(2);
- // دو سر فلش روی لبهٔ جدول‌ها
- const ends=()=>pg.evaluate(()=>[...document.querySelectorAll('.erd-canvas .djs-connection')].map(g=>{const reg=window.__erd.get('elementRegistry'),c=reg.get(g.dataset.elementId),w=c.waypoints,on=(p,s)=>(Math.abs(p.x-s.x)<1.5||Math.abs(p.x-s.x-s.width)<1.5)&&p.y>s.y&&p.y<s.y+s.height;return on(w[0],c.source)&&on(w[w.length-1],c.target);}));
+ // ابتدای فلش روی لبهٔ کناری مبدأ، سر آن روی یکی از چهار لبهٔ مقصد
+ const ends=()=>pg.evaluate(()=>[...document.querySelectorAll('.erd-canvas .djs-connection')].map(g=>{const reg=window.__erd.get('elementRegistry'),c=reg.get(g.dataset.elementId),w=c.waypoints,near=(a,b)=>Math.abs(a-b)<1.5,a=c.source,b=c.target,p=w[0],q=w[w.length-1],within=(v,l,h)=>v>l-1&&v<h+1;
+   return (near(p.x,a.x)||near(p.x,a.x+a.width))&&within(p.y,a.y,a.y+a.height)&&(((near(q.x,b.x)||near(q.x,b.x+b.width))&&within(q.y,b.y,b.y+b.height))||((near(q.y,b.y)||near(q.y,b.y+b.height))&&within(q.x,b.x,b.x+b.width)));}));
  ok((await ends()).every(Boolean),'arrow ends stay on the table borders');
  await pg.keyboard.press('Control+z');await pg.waitForTimeout(250);ok(Math.abs((await rect('erdT1')).y-a.y)<2,'undo restores the move');
  await pg.click('.dlg button:has-text("بازگردانی")');await pg.waitForTimeout(250);ok(Math.abs((await rect('erdT1')).y-a1.y)<2,'redo');
@@ -36,9 +37,41 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  // حذف و اتصال مجاز نیست
  const t=await rect('erdT0');await pg.mouse.click(t.x+t.width/2,t.y+t.height-8);await pg.keyboard.press('Delete');await pg.waitForTimeout(200);ok(await n('.erd-canvas .djs-shape[data-element-id^="erdT"]')===4,'Delete does not remove a table');
  ok((await pg.textContent('.dlg .erd-panel')).includes('کد'),'row click shows details');
- // دستگیرهٔ قطعهٔ فلش و ذخیرهٔ چیدمان
- const mid=await pg.evaluate(()=>{const c=window.__erd.get('elementRegistry').get('erdE0'),w=c.waypoints,v=window.__erd.get('canvas').viewbox(),r=document.querySelector('.erd-canvas .djs-container').getBoundingClientRect();let i=1;for(let k=0;k<w.length-1;k++)if(Math.abs(w[k].x-w[k+1].x)<1){i=k;break;}return {x:(w[i].x-v.x)*v.scale+r.left,y:((w[i].y+w[i+1].y)/2-v.y)*v.scale+r.top};});
- const q0=await pathOf('erdE0');await pg.mouse.move(mid.x,mid.y);await pg.waitForTimeout(200);await drag(mid.x,mid.y,50,0);ok(await pathOf('erdE0')!==q0,'relation segment can be dragged');ok((await ends()).every(Boolean),'ends still attached');await shot(3);
+ // کشیدن قطعه‌های افقی و عمودی و سر فلش
+ const fresh=async()=>{await pg.click('.dlg button:has-text("چیدمان خودکار")');await pg.waitForTimeout(500);};
+ const info=id=>pg.evaluate(id=>{const reg=window.__erd.get('elementRegistry'),c=reg.get(id),R=s=>({x:s.x,y:s.y,width:s.width,height:s.height});return {w:c.waypoints.map(p=>({x:p.x,y:p.y})),s:R(c.source),t:R(c.target)};},id);
+ const scr=p=>pg.evaluate(p=>{const v=window.__erd.get('canvas').viewbox(),r=document.querySelector('.erd-canvas .djs-container').getBoundingClientRect();return {x:(p.x-v.x)*v.scale+r.left,y:(p.y-v.y)*v.scale+r.top,k:v.scale};},p);
+ // فلش انتخاب می‌شود تا دستگیره‌هایش روی خط‌های هم‌پوشان قرار بگیرند
+ const pull=async(id,p,dx,dy)=>{await pg.evaluate(id=>window.__erd.get('selection').select(window.__erd.get('elementRegistry').get(id)),id);const q=await scr(p);await pg.mouse.move(q.x,q.y);await pg.waitForTimeout(200);await drag(q.x,q.y,dx*q.k,dy*q.k);return info(id);};
+ const orth=w=>w.slice(1).every((p,i)=>Math.abs(p.x-w[i].x)<1.5||Math.abs(p.y-w[i].y)<1.5);
+ const locked=(r,y)=>Math.abs(r.w[0].y-y)<1.5&&(Math.abs(r.w[0].x-r.s.x)<1.5||Math.abs(r.w[0].x-r.s.x-r.s.width)<1.5);
+ for(const id of ['erdE0','erdE1','erdE2']){
+  await fresh();let r=await info(id);const y0=r.w[0].y,N=r.w.length;
+  for(let k=0;k<N-1;k++){
+   await fresh();r=await info(id);const a=r.w[k],b=r.w[k+1],hor=Math.abs(a.y-b.y)<1,m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+   if(Math.hypot(a.x-b.x,a.y-b.y)<24)continue;
+   const z=await pull(id,m,hor?0:45,hor?45:0),moved=z.w.slice(1).some((p,i)=>hor?Math.abs(p.y-z.w[i].y)<1&&Math.abs(p.y-m.y-45)<8:Math.abs(p.x-z.w[i].x)<1&&Math.abs(p.x-m.x-45)<8);
+   // قطعهٔ عمودی وارد خود جدول نمی‌شود
+   const inside=!hor&&[z.s,z.t].some(t=>m.x+45>t.x-22&&m.x+45<t.x+t.width+22);
+   ok((moved||inside)&&orth(z.w)&&locked(z,y0)&&(await ends()).every(Boolean),id+' '+(hor?'horizontal':'vertical')+' segment '+k+' drags '+(hor?'vertically':'horizontally')+' '+JSON.stringify([[m.x,m.y],z.w.map(p=>[Math.round(p.x),Math.round(p.y)])]));
+  }
+ }
+ // سر فلش: هر جای جدول مقصد
+ for(const [name,fx,fy] of [['top',.5,.03],['bottom',.4,.97],['left',.03,.7],['right',.97,.6]]){
+  await fresh();let r=await info('erdE0');const e=r.w[r.w.length-1],to={x:r.t.x+r.t.width*fx,y:r.t.y+r.t.height*fy};
+  const q=await scr(e);await pg.mouse.click(q.x-30*q.k,q.y);await pg.waitForTimeout(250);
+  r=await info('erdE0');const q2=await scr(r.w[r.w.length-1]),q3=await scr(to);
+  await pg.mouse.move(q2.x,q2.y);await pg.waitForTimeout(250);await drag(q2.x,q2.y,q3.x-q2.x,q3.y-q2.y);
+  const z=await info('erdE0'),g=z.w[z.w.length-1],T=z.t;
+  const hit=name==='top'?Math.abs(g.y-T.y)<1.5&&Math.abs(g.x-to.x)<8:name==='bottom'?Math.abs(g.y-T.y-T.height)<1.5&&Math.abs(g.x-to.x)<8:name==='left'?Math.abs(g.x-T.x)<1.5&&Math.abs(g.y-to.y)<8:Math.abs(g.x-T.x-T.width)<1.5&&Math.abs(g.y-to.y)<8;
+  ok(hit&&orth(z.w)&&locked(z,r.w[0].y),'arrow head goes to the '+name+' side '+JSON.stringify(z.w.map(p=>[Math.round(p.x),Math.round(p.y)])));
+  ok(await n('.erd-canvas .djs-connection')===3&&await n('.erd-canvas .djs-updating, .erd-canvas .djs-dragger, .erd-canvas .djs-connection-preview, .erd-canvas .djs-element.djs-dragging')===0,'no leftover drag preview after '+name);
+  await shot('head-'+name);
+  ok(z.w.slice(1).every((p,i)=>{const o=z.w[i],x=(o.x+p.x)/2,y=(o.y+p.y)/2;return !(x>T.x+2&&x<T.x+T.width-2&&y>T.y+2&&y<T.y+T.height-2);}),'path does not cross the target table ('+name+')');
+  if(name==='top'){const b0=g.x-T.x,b=await rect('erdT0');await drag(b.x+b.width/2,b.y+b.height-10,-30,50);const y=await info('erdE0'),h=y.w[y.w.length-1];ok(Math.abs(h.y-y.t.y)<1.5&&Math.abs(h.x-y.t.x-b0)<3&&orth(y.w),'head keeps its place when the target table moves');}
+ }
+ // ابتدای فلش قفل است
+ await fresh();{let r=await info('erdE0');const y0=r.w[0].y,q=await scr(r.w[0]);await pg.mouse.click(q.x+20*(r.w[1].x>r.w[0].x?1:-1)*q.k,q.y);await pg.waitForTimeout(250);await drag(q.x,q.y,60,90);r=await info('erdE0');ok(locked(r,y0),'arrow start stays on its field row');}
  const kept=await rect('erdT1'),keptPath=await pathOf('erdE0');await pg.click('.dlg button:has-text("ذخیرهٔ چیدمان")');
  await pg.click('.dlg .dlg-head .icon-btn');await pg.click('.erd-open');await pg.waitForSelector('.erd-canvas .djs-connection');await pg.waitForTimeout(400);
  ok(await pathOf('erdE0')===keptPath,'saved layout restores relation path');

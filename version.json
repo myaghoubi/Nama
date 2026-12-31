@@ -1,19 +1,19 @@
 {
-  "version": "1.191.0",
+  "version": "1.192.0",
   "date": "1405/10/10",
   "changelog": [
     {
-      "version": "1.191.0",
+      "version": "1.192.0",
       "date": "1405/10/10",
       "notes": [
-        "نمودار ERD فرم‌ها روی همان موتور بوم طراحی فرایند بازنویسی شد: جدول از هر نقطه جابه‌جا می‌شود و به شبکه و خط‌های هم‌ترازی می‌چسبد، ابزار دست، انتخاب گروهی، ایجاد/حذف فضا، واگرد و بازگردانی و کلیدهای جهت مانند بوم فرایند است.",
-        "فلش‌ها از ردیف فیلد به سربرگ جدول مقصد وصل می‌مانند و با دستگیرهٔ قطعه و نقطه تنظیم می‌شوند. چیدمان ذخیره‌شدهٔ نسخهٔ قبلی ERD دوباره باید ذخیره شود.",
-        "کلیک روی ردیف جزئیات ستون را نشان می‌دهد و پنهان کردن جدول، فیلتر سیستم اطلاعاتی، تمام‌صفحه و ذخیرهٔ چیدمان مانند قبل کار می‌کنند."
+        "ERD: سر فلش را می‌توان کشید و روی هر لبه و هر نقطهٔ جدول مقصد رها کرد",
+        "ERD: ابتدای فلش روی ردیف فیلد قفل است و قطعه‌های افقی و عمودی مانند بوم فرایند جابه‌جا می‌شوند",
+        "ERD: فاصلهٔ ستون‌ها بیشتر شد و سر فلش‌های یک جدول روی هم نمی‌افتند"
       ],
       "en": [
-        "The forms ERD was rewritten on the same engine as the process design canvas: tables drag from anywhere and snap to the grid and alignment guides; hand, lasso and space tools, undo/redo and arrow keys work as in the process canvas.",
-        "Arrows stay attached from the field row to the target table header and are adjusted with segment and bend handles. Layouts saved by the previous ERD must be saved again.",
-        "Clicking a row shows column details; hiding tables, the system filter, full screen and saving the layout work as before."
+        "ERD: drag an arrow head to any side or point of its target table",
+        "ERD: arrow start stays on its field row; horizontal and vertical segments drag as on the process canvas",
+        "ERD: wider column spacing, arrow heads on the same table no longer overlap"
       ]
     }
   ]

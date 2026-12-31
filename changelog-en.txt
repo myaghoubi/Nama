@@ -1,5 +1,11 @@
 Change history of all versions (versions before 1.176.0 are in Persian)
 
+Version 1.192.0 — 1405/10/10
+------------------------------
+• ERD: drag an arrow head to any side or point of its target table
+• ERD: arrow start stays on its field row; horizontal and vertical segments drag as on the process canvas
+• ERD: wider column spacing, arrow heads on the same table no longer overlap
+
 Version 1.191.0 — 1405/10/10
 ------------------------------
 • The forms ERD was rewritten on the same engine as the process design canvas: tables drag from anywhere and snap to the grid and alignment guides; hand, lasso and space tools, undo/redo and arrow keys work as in the process canvas.
