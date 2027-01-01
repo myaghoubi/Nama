@@ -1,19 +1,15 @@
 {
-  "version": "1.193.0",
-  "date": "1405/10/10",
+  "version": "1.194.0",
+  "date": "1405/10/11",
   "changelog": [
     {
-      "version": "1.193.0",
-      "date": "1405/10/10",
+      "version": "1.194.0",
+      "date": "1405/10/11",
       "notes": [
-        "پورتال: رنگ اصلی ثابت بر همهٔ بخش‌های صفحه‌های پورتال (پنجره‌ها، سبد شناور، نوار مرورگر) حاکم است و از پلت برنامه گرفته نمی‌شود",
-        "پورتال: تغییر تنظیمات رسیده از دستگاه دیگر، آینهٔ عمومی را روی دستگاه مدیر تازه می‌کند",
-        "پورتال: رنگ دوم و سایه‌های رنگ اصلی هم از رنگ اصلی پورتال ساخته می‌شوند"
+        "بازسازی شی‌گرای هسته: فیلدها، دسترسی به داده، پرونده و گره‌های فرایند، بلوک‌های پورتال، ستون‌های گزارش، فراهم‌کننده‌های هوش مصنوعی، درایورها و گویش‌های پایگاه‌داده و همگام‌سازی. قالب داده و رفتار برنامه تغییری نکرده است."
       ],
       "en": [
-        "Portal: the fixed primary color now covers dialogs, floating cart and browser bar, not the app palette",
-        "Portal: settings synced from another device refresh the public copy on the admin device",
-        "Portal: secondary and shade colors derive from the portal primary color"
+        "Object-oriented restructuring of the core: fields, data access, cases and process nodes, portal blocks, report columns, AI providers, database drivers and dialects, and sync. Data format and behaviour are unchanged."
       ]
     }
   ]

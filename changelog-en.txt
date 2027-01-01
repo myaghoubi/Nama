@@ -1,5 +1,9 @@
 Change history of all versions (versions before 1.176.0 are in Persian)
 
+Version 1.194.0 — 1405/10/11
+------------------------------
+• Object-oriented restructuring of the core: fields, data access, cases and process nodes, portal blocks, report columns, AI providers, database drivers and dialects, and sync. Data format and behaviour are unchanged.
+
 Version 1.193.0 — 1405/10/10
 ------------------------------
 • Portal: the fixed primary color now covers dialogs, floating cart and browser bar, not the app palette

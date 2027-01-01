@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.194.0",
+    "date": "1405/10/11",
+    "notes": [
+      "بازسازی شی‌گرای هسته: فیلدها، دسترسی به داده، پرونده و گره‌های فرایند، بلوک‌های پورتال، ستون‌های گزارش، فراهم‌کننده‌های هوش مصنوعی، درایورها و گویش‌های پایگاه‌داده و همگام‌سازی. قالب داده و رفتار برنامه تغییری نکرده است."
+    ],
+    "en": [
+      "Object-oriented restructuring of the core: fields, data access, cases and process nodes, portal blocks, report columns, AI providers, database drivers and dialects, and sync. Data format and behaviour are unchanged."
+    ]
+  },
+  {
     "version": "1.193.0",
     "date": "1405/10/10",
     "notes": [
@@ -147,20 +157,6 @@
       "Drop-down lists look the same in both languages: the arrow has proper spacing from the edge, and the open list follows the direction of its box. Multi-select lists that did not open when their arrow was clicked were fixed.",
       "Numbers in parentheses in tabs and headings (such as the organization portal tabs) became colored badges.",
       "Clearing the history of the colleagues' chat and private chats on this device only; the messages stay for others and return with “Show again”."
-    ]
-  },
-  {
-    "version": "1.183.1",
-    "date": "1405/10/08",
-    "notes": [
-      "زبانه‌های صفحهٔ «تحلیل فرایندها» هم‌شکل زبانه‌های صفحهٔ سازمان‌ها و دسترسی نقش‌ها شد: خط زیر زبانهٔ فعال به جای دکمهٔ رنگی.",
-      "هر زبانه آیکون خود را دارد: فرایندها، بار کاری، پیش‌بینی، پیشنهاد و گزارش، و تقویم کاری.",
-      "در گوشی، زبانهٔ فعال خودکار به میدان دید می‌آید تا برچسب آن بریده نشود."
-    ],
-    "en": [
-      "The tabs of the “Process analytics” page now look like the tabs of the Organizations and role access pages: a line under the active tab instead of a colored button.",
-      "Each tab has its own icon: processes, workload, forecast, suggestions and report, and work calendar.",
-      "On phones the active tab scrolls into view automatically so that its label is not cut."
     ]
   }
 ]
