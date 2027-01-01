@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.193.0",
+    "date": "1405/10/10",
+    "notes": [
+      "پورتال: رنگ اصلی ثابت بر همهٔ بخش‌های صفحه‌های پورتال (پنجره‌ها، سبد شناور، نوار مرورگر) حاکم است و از پلت برنامه گرفته نمی‌شود",
+      "پورتال: تغییر تنظیمات رسیده از دستگاه دیگر، آینهٔ عمومی را روی دستگاه مدیر تازه می‌کند",
+      "پورتال: رنگ دوم و سایه‌های رنگ اصلی هم از رنگ اصلی پورتال ساخته می‌شوند"
+    ],
+    "en": [
+      "Portal: the fixed primary color now covers dialogs, floating cart and browser bar, not the app palette",
+      "Portal: settings synced from another device refresh the public copy on the admin device",
+      "Portal: secondary and shade colors derive from the portal primary color"
+    ]
+  },
+  {
     "version": "1.192.0",
     "date": "1405/10/10",
     "notes": [
@@ -147,26 +161,6 @@
       "The tabs of the “Process analytics” page now look like the tabs of the Organizations and role access pages: a line under the active tab instead of a colored button.",
       "Each tab has its own icon: processes, workload, forecast, suggestions and report, and work calendar.",
       "On phones the active tab scrolls into view automatically so that its label is not cut."
-    ]
-  },
-  {
-    "version": "1.183.0",
-    "date": "1405/10/08",
-    "notes": [
-      "پیش‌بینی پایان پرونده‌ها: زبانهٔ «پیش‌بینی» در تحلیل فرایندها زمان احتمالی پایان هر پروندهٔ باز و خطر گذشتن از هدف یا مهلت را نشان می‌دهد. همین پیش‌بینی در صفحهٔ پرونده هم دیده می‌شود.",
-      "هدف زمان برای هر فرایند قابل تعیین است و خطای پیش‌بینی روی پرونده‌های گذشته نمایش داده می‌شود. با نمونهٔ کم پیش‌بینی داده نمی‌شود.",
-      "شبیه‌سازی تغییر: اثر تغییر حجم پرونده‌ها، تعداد افراد هر نقش، زمان انجام یا حذف یک مرحله بر زمان پرونده، بدون تغییر در مدل و داده‌ها.",
-      "پیشنهادهای بهبود: گلوگاه، دوباره‌کاری، مهلت‌های رعایت‌نشده، نقش تک‌نفره، مرحلهٔ بی‌استفاده و کند شدن فرایند با عدد و راهکار نشان داده می‌شود. نظر دستیار هوشمند هم با یک دکمه افزوده می‌شود.",
-      "گزارش دوره‌ای هفتگی یا ماهانه با مقایسه با دورهٔ قبل، خبر در مرکز اعلان‌ها و چاپ یا PDF.",
-      "دستیار هوشمند در گفتگو به پرسش‌های آماری دربارهٔ فرایندها پاسخ می‌دهد."
-    ],
-    "en": [
-      "Case completion forecast: the “Forecast” tab in process analytics shows the likely finish time of every open case and the risk of missing the target or due time. The same forecast is shown on the case page.",
-      "A time target can be set for each process, and the forecast error on past cases is shown. No forecast is given when there are too few samples.",
-      "Change simulation: the effect of case volume, people per role, work time or removing a step on case time, without changing the model or data.",
-      "Improvement suggestions: bottlenecks, rework, missed due times, single-person roles, unused steps and processes that have slowed down are shown with numbers and a remedy. The AI assistant's opinion can be added with one button.",
-      "Weekly or monthly periodic report compared with the previous period, announced in the notification center, with print or PDF.",
-      "The AI assistant answers statistical questions about processes in chat."
     ]
   }
 ]

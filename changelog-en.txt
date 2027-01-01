@@ -1,5 +1,11 @@
 Change history of all versions (versions before 1.176.0 are in Persian)
 
+Version 1.193.0 — 1405/10/10
+------------------------------
+• Portal: the fixed primary color now covers dialogs, floating cart and browser bar, not the app palette
+• Portal: settings synced from another device refresh the public copy on the admin device
+• Portal: secondary and shade colors derive from the portal primary color
+
 Version 1.192.0 — 1405/10/10
 ------------------------------
 • ERD: drag an arrow head to any side or point of its target table

@@ -1,19 +1,19 @@
 {
-  "version": "1.192.0",
+  "version": "1.193.0",
   "date": "1405/10/10",
   "changelog": [
     {
-      "version": "1.192.0",
+      "version": "1.193.0",
       "date": "1405/10/10",
       "notes": [
-        "ERD: سر فلش را می‌توان کشید و روی هر لبه و هر نقطهٔ جدول مقصد رها کرد",
-        "ERD: ابتدای فلش روی ردیف فیلد قفل است و قطعه‌های افقی و عمودی مانند بوم فرایند جابه‌جا می‌شوند",
-        "ERD: فاصلهٔ ستون‌ها بیشتر شد و سر فلش‌های یک جدول روی هم نمی‌افتند"
+        "پورتال: رنگ اصلی ثابت بر همهٔ بخش‌های صفحه‌های پورتال (پنجره‌ها، سبد شناور، نوار مرورگر) حاکم است و از پلت برنامه گرفته نمی‌شود",
+        "پورتال: تغییر تنظیمات رسیده از دستگاه دیگر، آینهٔ عمومی را روی دستگاه مدیر تازه می‌کند",
+        "پورتال: رنگ دوم و سایه‌های رنگ اصلی هم از رنگ اصلی پورتال ساخته می‌شوند"
       ],
       "en": [
-        "ERD: drag an arrow head to any side or point of its target table",
-        "ERD: arrow start stays on its field row; horizontal and vertical segments drag as on the process canvas",
-        "ERD: wider column spacing, arrow heads on the same table no longer overlap"
+        "Portal: the fixed primary color now covers dialogs, floating cart and browser bar, not the app palette",
+        "Portal: settings synced from another device refresh the public copy on the admin device",
+        "Portal: secondary and shade colors derive from the portal primary color"
       ]
     }
   ]
