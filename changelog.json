@@ -1,5 +1,33 @@
 [
   {
+    "version": "1.196.2",
+    "date": "1405/10/12",
+    "notes": [
+      "پیام‌های صفحهٔ ورود به‌جای Supabase از «حساب سرور» نام می‌برند",
+      "پیام خطای اتصال و نشانی تنظیم‌نشده برای سرور خودتان هم درست است",
+      "ترجمهٔ انگلیسی این پیام‌ها به‌روز شد"
+    ],
+    "en": [
+      "Login page messages say \"server account\" instead of Supabase",
+      "Connection and missing-address errors also fit your own server",
+      "English translations of these messages were updated"
+    ]
+  },
+  {
+    "version": "1.196.1",
+    "date": "1405/10/12",
+    "notes": [
+      "با تنظیم پایگاه در config.js، دستگاه‌هایی که با پیش‌فرض برنامه همگام بودند خودکار به سرور شما منتقل می‌شوند",
+      "وضعیت همگام‌سازی پیشین کنار می‌رود تا داده‌های دستگاه دوباره فرستاده شوند",
+      "برای پیش‌فرض کردن سرور، ویرایش یک‌بارهٔ config.js کافی است"
+    ],
+    "en": [
+      "With the database set in config.js, devices that synced with the built-in default move to your server automatically",
+      "The old sync state is discarded so device data is uploaded again",
+      "Editing config.js once is enough to make your server the default"
+    ]
+  },
+  {
     "version": "1.196.0",
     "date": "1405/10/12",
     "notes": [
@@ -109,44 +137,6 @@
       "The forms ERD was rewritten on the same engine as the process design canvas: tables drag from anywhere and snap to the grid and alignment guides; hand, lasso and space tools, undo/redo and arrow keys work as in the process canvas.",
       "Arrows stay attached from the field row to the target table header and are adjusted with segment and bend handles. Layouts saved by the previous ERD must be saved again.",
       "Clicking a row shows column details; hiding tables, the system filter, full screen and saving the layout work as before."
-    ]
-  },
-  {
-    "version": "1.188.0",
-    "date": "1405/10/09",
-    "notes": [
-      "فیلد کلید از نوع عدد یا متن کوتاه می‌تواند «افزایش خودکار» داشته باشد: در ویژگی‌های فیلد ← «کلید، شاخص و نوع ستون پایگاه داده»، با امکان تعیین شمارهٔ شروع.",
-      "شماره هنگام ثبت رکورد داده می‌شود (بزرگ‌ترین شمارهٔ موجود + ۱) و فیلد در فرم فقط خواندنی است؛ در فرم، ربات، پورتال، فرایند، اکسل، کانکتور، دستیار و افزونه یکسان عمل می‌کند.",
-      "اگر فیلد کلید عبارت باقاعده داشته باشد (مانند ^ST-\\d{4}$)، فقط بخش عددی آن خودکار زیاد می‌شود (ST-0001، ST-0002 …) و در ویژگی‌های فیلد شمارهٔ رکورد بعدی دیده می‌شود؛ الگو باید متن ثابت و یک بخش عددی داشته باشد.",
-      "رکوردهای قبلیِ بدون شماره تغییر نمی‌کنند؛ ردیف‌های زیرفرم شماره نمی‌گیرند؛ شمارهٔ حذف‌شدهٔ آخرین رکورد دوباره استفاده می‌شود و ثبت آفلاین هم‌زمان دو دستگاه ممکن است شمارهٔ تکراری بسازد."
-    ],
-    "en": [
-      "A number or short-text key field can now auto-increment: field properties → key, index and database column type, with an optional starting number.",
-      "The number is assigned when the record is saved (highest existing number + 1) and the field is read-only in the form; this applies to forms, bots, the portal, processes, Excel import, connectors, the assistant and plugins.",
-      "If the key field has a regular expression (such as ^ST-\\d{4}$), only its numeric part is incremented (ST-0001, ST-0002, …) and the field properties show the next number; the pattern needs fixed text and one numeric part.",
-      "Existing records without a number are not changed; subform rows are not numbered; the number of a deleted last record is reused, and two devices saving offline at the same time may produce a duplicate."
-    ]
-  },
-  {
-    "version": "1.187.0",
-    "date": "1405/10/08",
-    "notes": [
-      "در زیرفرم‌ها و فیلدهای Lookup چندموردی، کنار عنوان فیلد دکمه‌های کوچک آیکونی هست که نمایش را هنگام کار بین دیالوگی، جدولی و اسلایدی عوض می‌کند؛ داده‌های واردشده با تغییر نمایش می‌مانند.",
-      "انتخاب نمایش برای هر کاربر و هر فیلد روی همان دستگاه به خاطر سپرده می‌شود و در مشاهدهٔ رکورد و پنجرهٔ انتخاب Lookup هم کار می‌کند.",
-      "موردهای انتخاب‌شدهٔ Lookup در نمایش جدولی به شکل جدول با ستون‌های فیلد دیده می‌شوند.",
-      "جهت دکمه‌های قبلی و بعدی اسلاید در زیرفرم و Lookup برای چینش فارسی درست شد.",
-      "چند هماهنگ‌کننده تعریف‌شدنی است و دستگاه به همه هم‌زمان وصل می‌شود؛ با قطع یکی، گفتگو و پیام زندهٔ تغییرات از بقیه ادامه دارد.",
-      "هماهنگ‌کننده‌ای که مدیر سازمان می‌افزاید روی همهٔ دستگاه‌های سازمان تنظیم می‌شود و فقط مدیر می‌تواند آن را حذف کند؛ هر کاربر هم می‌تواند نشانی شخصی روی دستگاه خودش بیفزاید و حذف کند.",
-      "صفحهٔ همگام‌سازی برای همهٔ کاربران در منو هست و وضعیت هر هماهنگ‌کننده را جدا نشان می‌دهد."
-    ],
-    "en": [
-      "Subforms and multi-item Lookup fields have small icon buttons beside the field title that switch between dialog, table and slide views while you work; entered data is kept when the view changes.",
-      "The chosen view is remembered per user and field on that device, and also works when viewing a record and in the Lookup picker window.",
-      "Chosen Lookup records appear as a table with the field's columns in table view.",
-      "The direction of the previous and next slide buttons in subforms and Lookup fields is now correct for right-to-left layout.",
-      "Several coordinators can be defined and the device connects to all of them at once; if one goes down, chat and live change messages continue through the others.",
-      "A coordinator added by the organization administrator is set on all devices of the organization and only the administrator can remove it; every user can also add and remove a personal address on their own device.",
-      "The Sync page is in the menu for all users and shows the status of each coordinator separately."
     ]
   }
 ]

@@ -30,6 +30,8 @@ const app=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
   await p.reload();await ready(p);ok(!(await p.$('.cfg-gate')),'بار بعد گذرواژه پرسیده نمی‌شود');
   CONFIG=plain;const p2=await open();await ready(p2);
   ok(await p2.evaluate(u=>SB_DEFAULT.url===u&&!document.querySelector('.cfg-gate'),O.url),'حالت بدون گذرواژه خودکار باز می‌شود');
+  CONFIG=`self.FB_CONFIG={mainDb:{url:'${O.url}',anon:'${O.anon}'},hub:null};`;const p3=await open();await ready(p3);
+  ok(await p3.evaluate(u=>{DB.set('supabase',{url:SB_BUILTIN.url,base:{'forms/x':'1'},lastPull:'2020'});const c=sbCfg();return mainDbSource()==='config'&&c.url===u&&!c.base&&!c.lastPull;},O.url),'config.js ساده: بدون هیچ تنظیمی پیش‌فرض است و وضعیت مانده از پیش‌فرض برنامه کنار می‌رود');
   ok(!errs.length,'بدون خطای صفحه '+errs.join(' | '));
   await b.close();app.close();
 })();

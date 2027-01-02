@@ -1,5 +1,17 @@
 Change history of all versions (versions before 1.176.0 are in Persian)
 
+Version 1.196.2 — 1405/10/12
+------------------------------
+• Login page messages say "server account" instead of Supabase
+• Connection and missing-address errors also fit your own server
+• English translations of these messages were updated
+
+Version 1.196.1 — 1405/10/12
+------------------------------
+• With the database set in config.js, devices that synced with the built-in default move to your server automatically
+• The old sync state is discarded so device data is uploaded again
+• Editing config.js once is enough to make your server the default
+
 Version 1.196.0 — 1405/10/12
 ------------------------------
 • Encrypted main-database settings in config.js (with or without a passphrase) and a button that builds the server config.js
