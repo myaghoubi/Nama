@@ -1,5 +1,17 @@
 Change history of all versions (versions before 1.176.0 are in Persian)
 
+Version 1.196.0 — 1405/10/12
+------------------------------
+• Encrypted main-database settings in config.js (with or without a passphrase) and a button that builds the server config.js
+• Changing the main database now discards the old sync state so device data is uploaded to the new server
+• Self-hosted Supabase installation guide in supabase/SELFHOST.md
+
+Version 1.195.2 — 1405/10/12
+------------------------------
+• Messenger bot: the signed-in user's domain values now apply when filling forms.
+• Options and selectable records are limited to allowed values, and the domain field becomes required.
+• The one-tap answer button opens the full form for a restricted field. Update the bot file on your server.
+
 Version 1.195.1 — 1405/10/12
 ------------------------------
 • Domain values: restricting an organisation unit now covers its sub-units too.

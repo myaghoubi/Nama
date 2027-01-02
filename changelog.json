@@ -1,5 +1,33 @@
 [
   {
+    "version": "1.196.0",
+    "date": "1405/10/12",
+    "notes": [
+      "تنظیم رمزشدهٔ پایگاه اصلی در config.js (با گذرواژه یا بدون آن) و دکمهٔ ساخت فایل config.js سرور",
+      "با عوض شدن پایگاه اصلی، وضعیت همگام‌سازی پیشین کنار می‌رود و داده‌های دستگاه به سرور تازه فرستاده می‌شود",
+      "راهنمای نصب Supabase روی سرور خودتان در supabase/SELFHOST.md"
+    ],
+    "en": [
+      "Encrypted main-database settings in config.js (with or without a passphrase) and a button that builds the server config.js",
+      "Changing the main database now discards the old sync state so device data is uploaded to the new server",
+      "Self-hosted Supabase installation guide in supabase/SELFHOST.md"
+    ]
+  },
+  {
+    "version": "1.195.2",
+    "date": "1405/10/12",
+    "notes": [
+      "ربات پیام‌رسان: «مقادیر دامنه»ی کاربر واردشده در پر کردن فرم‌ها اعمال می‌شود.",
+      "فهرست گزینه‌ها و رکوردهای قابل انتخاب فقط موارد مجاز را نشان می‌دهند و فیلد دامنه الزامی می‌شود.",
+      "دکمهٔ تأیید سریع برای فیلد محدودشده، فرم کامل را باز می‌کند. برای اعمال، فایل ربات را روی سرور به‌روز کنید."
+    ],
+    "en": [
+      "Messenger bot: the signed-in user's domain values now apply when filling forms.",
+      "Options and selectable records are limited to allowed values, and the domain field becomes required.",
+      "The one-tap answer button opens the full form for a restricted field. Update the bot file on your server."
+    ]
+  },
+  {
     "version": "1.195.1",
     "date": "1405/10/12",
     "notes": [
@@ -119,38 +147,6 @@
       "Several coordinators can be defined and the device connects to all of them at once; if one goes down, chat and live change messages continue through the others.",
       "A coordinator added by the organization administrator is set on all devices of the organization and only the administrator can remove it; every user can also add and remove a personal address on their own device.",
       "The Sync page is in the menu for all users and shows the status of each coordinator separately."
-    ]
-  },
-  {
-    "version": "1.186.1",
-    "date": "1405/10/08",
-    "notes": [
-      "در پیش‌نمایش فرم و پیش‌نمایش صفحهٔ پورتال، دکمه‌های دسکتاپ، تبلت و موبایل به سر پنجره و کنار دکمهٔ بستن منتقل شدند و با پیمایش صفحه یا پنجره از دید خارج نمی‌شوند.",
-      "عنوان‌های بلند در سر پیش‌نمایش کوتاه نمایش داده می‌شوند تا دکمه‌ها در گوشی هم همیشه جا داشته باشند.",
-      "آیکون تبلت و موبایل در این دکمه‌ها اندازهٔ متفاوت گرفت و نام هر دکمه با نگه داشتن نشانگر دیده می‌شود."
-    ],
-    "en": [
-      "In the form preview and the portal page preview, the desktop, tablet and mobile buttons moved to the window header beside the close button and no longer scroll out of view.",
-      "Long titles in the preview header are shortened so that the buttons always fit on phones too.",
-      "The tablet and mobile icons on these buttons now differ in size, and the name of each button appears on hover."
-    ]
-  },
-  {
-    "version": "1.186.0",
-    "date": "1405/10/08",
-    "notes": [
-      "اشتراک صفحه در مرورگر اندروید: چون مرورگرهای گوشی امکان اشتراک صفحه ندارند، خود برنامه تصویر زندهٔ صفحه‌هایش را می‌سازد و برای همکار می‌فرستد؛ صدا و کنترل برنامه با اجازه هم مانند رایانه کار می‌کند.",
-      "در اشتراک از گوشی فقط همین برنامه دیده می‌شود، نه برنامه‌های دیگر گوشی. گذرواژه‌ها در تصویر نمی‌آیند، پنل خودکار کنار می‌رود و صفحهٔ گوشی تا پایان اشتراک روشن می‌ماند. درخواست اشتراک صفحه از همکارِ با گوشی هم ممکن شد.",
-      "پنل دستیار: دستیار، گروه همکاران و هر همکار زبانهٔ خود را دارند؛ همکاران آنلاین با نقطهٔ سبز دیده می‌شوند و گفتگوی تازه با دکمهٔ + کنار زبانه‌ها آغاز می‌شود.",
-      "شمار پیام‌های تازه کنار نام هر زبانه می‌آید، حتی هنگام گفتگو با دستیار؛ نوشتهٔ نیمه‌کارهٔ هر زبانه با رفتن به زبانهٔ دیگر می‌ماند.",
-      "«خودترمیمی و توسعه» و «تنظیمات هوش مصنوعی» از پنل برداشته شد و به جای آن‌ها یک آیکون تنظیمات کنار دکمهٔ بستن آمد؛ خودترمیمی از زبانه‌های همان صفحهٔ تنظیمات باز می‌شود."
-    ],
-    "en": [
-      "Screen sharing in Android browsers: mobile browsers have no screen sharing, so the app itself produces a live picture of its pages and sends it to the colleague; voice and control of the app with permission work as on a computer.",
-      "Sharing from a phone shows only this app, not other apps on the phone. Passwords never appear in the picture, the panel moves aside automatically and the phone screen stays on until sharing ends. A colleague on a phone can now be asked to share too.",
-      "Assistant panel: the assistant, the colleagues group and each colleague have their own tab; online colleagues have a green dot, and a new chat starts with the + button beside the tabs.",
-      "The number of new messages appears beside the name of each tab, even while chatting with the assistant; unfinished text in each tab is kept when you switch to another tab.",
-      "“Self-repair and development” and “AI settings” were removed from the panel and replaced by one settings icon beside the close button; self-repair opens from the tabs of that settings page."
     ]
   }
 ]
