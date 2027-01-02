@@ -1,15 +1,19 @@
 {
-  "version": "1.194.0",
-  "date": "1405/10/11",
+  "version": "1.195.0",
+  "date": "1405/10/12",
   "changelog": [
     {
-      "version": "1.194.0",
-      "date": "1405/10/11",
+      "version": "1.195.0",
+      "date": "1405/10/12",
       "notes": [
-        "بازسازی شی‌گرای هسته: فیلدها، دسترسی به داده، پرونده و گره‌های فرایند، بلوک‌های پورتال، ستون‌های گزارش، فراهم‌کننده‌های هوش مصنوعی، درایورها و گویش‌های پایگاه‌داده و همگام‌سازی. قالب داده و رفتار برنامه تغییری نکرده است."
+        "دسترسی کاربران: زبانهٔ تازهٔ «مقادیر دامنه» برای انتخاب مقدارهای مجاز هر دامنه برای هر کاربر (پیش‌فرض: همه).",
+        "رکوردها، گزارش‌ها و پرونده‌ها فقط موارد دارای همان مقدارها را نشان می‌دهند؛ شرط دامنه‌های مختلف با هم برقرار است.",
+        "فهرست‌های کشویی فقط مقدارهای مجاز را دارند و کاربر محدود باید فیلد دامنه را پر کند."
       ],
       "en": [
-        "Object-oriented restructuring of the core: fields, data access, cases and process nodes, portal blocks, report columns, AI providers, database drivers and dialects, and sync. Data format and behaviour are unchanged."
+        "User access: new \"Domain values\" tab to pick each user's allowed values per domain (default: all).",
+        "Records, reports and cases show only matching entries; conditions of different domains all apply.",
+        "Drop-down lists offer only allowed values, and a restricted user must fill the domain field."
       ]
     }
   ]

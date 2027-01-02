@@ -1,12 +1,30 @@
 [
   {
+    "version": "1.195.0",
+    "date": "1405/10/12",
+    "notes": [
+      "دسترسی کاربران: زبانهٔ تازهٔ «مقادیر دامنه» برای انتخاب مقدارهای مجاز هر دامنه برای هر کاربر (پیش‌فرض: همه).",
+      "رکوردها، گزارش‌ها و پرونده‌ها فقط موارد دارای همان مقدارها را نشان می‌دهند؛ شرط دامنه‌های مختلف با هم برقرار است.",
+      "فهرست‌های کشویی فقط مقدارهای مجاز را دارند و کاربر محدود باید فیلد دامنه را پر کند."
+    ],
+    "en": [
+      "User access: new \"Domain values\" tab to pick each user's allowed values per domain (default: all).",
+      "Records, reports and cases show only matching entries; conditions of different domains all apply.",
+      "Drop-down lists offer only allowed values, and a restricted user must fill the domain field."
+    ]
+  },
+  {
     "version": "1.194.0",
     "date": "1405/10/11",
     "notes": [
-      "بازسازی شی‌گرای هسته: فیلدها، دسترسی به داده، پرونده و گره‌های فرایند، بلوک‌های پورتال، ستون‌های گزارش، فراهم‌کننده‌های هوش مصنوعی، درایورها و گویش‌های پایگاه‌داده و همگام‌سازی. قالب داده و رفتار برنامه تغییری نکرده است."
+      "بازسازی شی‌گرای هسته: فیلدها، دسترسی به داده، پرونده و گره‌های فرایند به صورت کلاس درآمدند.",
+      "بلوک‌های پورتال، ستون‌های گزارش، فراهم‌کننده‌های هوش مصنوعی، درایورهای پایگاه‌داده و همگام‌سازی کلاس‌بندی شدند.",
+      "قالب داده و رفتار برنامه تغییری نکرده است."
     ],
     "en": [
-      "Object-oriented restructuring of the core: fields, data access, cases and process nodes, portal blocks, report columns, AI providers, database drivers and dialects, and sync. Data format and behaviour are unchanged."
+      "Object-oriented restructuring: fields, data access, cases and process nodes are now classes.",
+      "Portal blocks, report columns, AI providers, database drivers and sync are classes too.",
+      "Data format and behaviour are unchanged."
     ]
   },
   {
@@ -137,26 +155,6 @@
       "Pools, lanes, subprocesses, timers on tasks, annotations and attached data are arranged correctly too, and the model itself, its conditions and forms do not change.",
       "Assistant help: the assistant identifies the main path of the process so that it sits on a straight line. Processes created by the assistant are tidied automatically too.",
       "In the information systems menu the “Main menu” row was removed and the system title stays docked under the app title. Return to the main menu with the systems button in the top bar."
-    ]
-  },
-  {
-    "version": "1.184.0",
-    "date": "1405/10/08",
-    "notes": [
-      "چیدمان انگلیسی قرینهٔ فارسی شد: پنل ویژگی و پالت طراحی فرایند، جعبه‌ابزار طراح فرم، صفحهٔ پورتال و کارت، و نوشته‌های روی وظیفه‌ها اکنون در سمت درست هر زبان هستند.",
-      "حدود ۱۹۰۰ متن ترجمه‌نشده به انگلیسی برگردانده شد: راهنمای پنل ویژگی فرایند، طراح پورتال و اسلایدر، سازمان‌ها، کانکتورها، اجرای آزمایشی، آموزش‌های فرایند و پیام‌های خطا.",
-      "تاریخچهٔ تغییرات در صفحهٔ بروزرسانی به زبان برنامه نمایش داده می‌شود و فایل دریافتی انگلیسی هم دارد.",
-      "فهرست‌های کشویی در هر دو زبان یک‌شکل شدند: پیکان با فاصلهٔ درست از لبه، و جهت فهرست بازشده برابر جهت همان کادر. باز نشدن فهرست چندانتخابی با کلیک روی پیکان هم رفع شد.",
-      "شمارهای درون پرانتز در زبانه‌ها و عنوان‌ها (مانند زبانه‌های پورتال سازمان) به نشان رنگی تبدیل شدند.",
-      "پاک کردن سابقهٔ گفتگوی همکاران و گفتگوی خصوصی فقط از همین دستگاه؛ پیام‌ها برای دیگران می‌ماند و با «نمایش دوباره» برمی‌گردد."
-    ],
-    "en": [
-      "The English layout now mirrors the Persian one: the properties panel and palette of the process designer, the toolbox of the form, portal page and card designers, and the labels on tasks are on the correct side for each language.",
-      "About 1,900 untranslated texts are now in English: help in the process properties panel, the portal and slider designer, organizations, connectors, test run, process training and error messages.",
-      "The change history on the Update page is shown in the app language, and an English download file is available.",
-      "Drop-down lists look the same in both languages: the arrow has proper spacing from the edge, and the open list follows the direction of its box. Multi-select lists that did not open when their arrow was clicked were fixed.",
-      "Numbers in parentheses in tabs and headings (such as the organization portal tabs) became colored badges.",
-      "Clearing the history of the colleagues' chat and private chats on this device only; the messages stay for others and return with “Show again”."
     ]
   }
 ]

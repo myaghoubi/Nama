@@ -1,0 +1,33 @@
+// دسترسی کاربران ← «مقادیر دامنه»: محدود شدن گزینه‌ها، رکوردها، گزارش‌ها و ثبت
+const http=require('http'),fs=require('fs'),path=require('path'),{chromium}=require('playwright');
+const ROOT=process.env.ROOT||path.resolve(__dirname,'../..'),SHOTS=process.env.SHOTS||require('os').tmpdir();
+const app=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';fs.readFile(path.join(ROOT,p),(e,b)=>{if(e){r.writeHead(404);r.end();}else{r.writeHead(200,{'content-type':{'.js':'text/javascript','.html':'text/html','.css':'text/css','.xml':'application/xml'}[path.extname(p)]||'application/octet-stream'});r.end(b);}});});
+const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
+(async()=>{await new Promise(r=>app.listen(0,r));const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1300,height:950}});
+ const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(String(e)));pg.on('dialog',d=>d.accept());
+ await pg.goto(`http://localhost:${app.address().port}/`);await pg.evaluate(()=>{localStorage.setItem('fb.sample','1');DB.set('auth',{on:false});});await pg.reload();await pg.waitForTimeout(500);
+ await pg.evaluate(()=>{
+  DB.set('domains',[{id:'dm',name:'مقطع',items:[{key:'1',value:'کارشناسی'},{key:'2',value:'ارشد'}]},{id:'dg',name:'وضعیت',items:[{key:'1',value:'فعال'},{key:'2',value:'غیرفعال'}]}]);
+  Store.forms=[{id:'st',title:'دانشجو',fields:[{id:'n',label:'نام',type:'text'},{id:'m',label:'مقطع',type:'select',domainId:'dm'},{id:'g',label:'وضعیت',type:'checkboxes',domainId:'dg'}]}];
+  const R=(id,m,g)=>({id,createdAt:1,data:{n:id,m,g}});
+  Store.records={st:[R('a','کارشناسی',['فعال','غیرفعال']),R('b','ارشد',['فعال']),R('c','کارشناسی',['غیرفعال']),R('d','',['فعال'])]};
+  DB.set('roles',[{id:'rm',name:'مدیر',perms:['forms','records','reports','users','process','settings']}]);
+  DB.set('users',[{id:'ua',name:'مدیر',username:'admin',roles:['مدیر'],active:true,hash:'h'},{id:'ub',name:'علی',username:'ali',roles:['مدیر'],active:true,hash:'h'}]);
+  DB.set('auth',{on:true});setSession('ua');buildDrawer();});
+ await pg.reload();await pg.waitForTimeout(700);
+ await pg.evaluate(()=>{location.hash='#/uacl/ub';});await pg.waitForTimeout(600);
+ await pg.click('.acc-tabs .fl-tab[data-tab=dom]');await pg.waitForTimeout(200);
+ ok(await pg.locator('.dom-acc').count()===2&&await pg.locator('.dom-all:checked').count()===2,'domain tab lists domains, «all» by default');
+ await pg.check('.dom-acc[data-dom=dm] input[data-key="1"]');await pg.check('.dom-acc[data-dom=dg] input[data-key="1"]');await pg.waitForTimeout(200);
+ ok(await pg.evaluate(()=>JSON.stringify(DB.get('users',[]).find(u=>u.id==='ub').dom))==='{"dm":["1"],"dg":["1"]}','selection saved on the user');
+ await pg.screenshot({path:SHOTS+'/domscope.png'});
+ const look=()=>pg.evaluate(()=>{const f=getForm('st'),rep={id:'r',v:2,base:'st',joins:[],filters:[],dims:[],measures:[]};
+   return {ids:recordsVisible('st').map(r=>r.id).join(),opts:fOpts(f.fields[1]).join(),rows:rbRun(rep).rows.length};});
+ const all=await look();ok(all.ids==='a,b,c,d'&&all.opts==='کارشناسی,ارشد','unrestricted admin sees everything');
+ await pg.evaluate(()=>{setSession('ub');});await pg.reload();await pg.waitForTimeout(700);
+ const r=await look();ok(r.ids==='a'&&r.opts==='کارشناسی'&&r.rows===1,'restricted user: records, options and report filtered (domains ANDed) '+JSON.stringify(r));
+ const v=await pg.evaluate(()=>{const f=getForm('st'),ui=buildFormUI(f,{n:'x'},0);document.querySelector('#app').append(ui.el);const empty=ui.validate();
+   const u2=buildFormUI(f,Store.records.st[0].data,0);document.querySelector('#app').append(u2.el);return {empty,full:u2.validate(),g:u2.get().g.join()};});
+ ok(v.empty===false&&v.full===true&&v.g==='فعال,غیرفعال','domain field required for restricted user; hidden values kept on edit '+JSON.stringify(v));
+ ok(!errs.length,'no page errors '+errs.join());
+ await b.close();app.close();})();

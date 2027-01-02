@@ -1,8 +1,16 @@
 Change history of all versions (versions before 1.176.0 are in Persian)
 
+Version 1.195.0 — 1405/10/12
+------------------------------
+• User access: new "Domain values" tab to pick each user's allowed values per domain (default: all).
+• Records, reports and cases show only matching entries; conditions of different domains all apply.
+• Drop-down lists offer only allowed values, and a restricted user must fill the domain field.
+
 Version 1.194.0 — 1405/10/11
 ------------------------------
-• Object-oriented restructuring of the core: fields, data access, cases and process nodes, portal blocks, report columns, AI providers, database drivers and dialects, and sync. Data format and behaviour are unchanged.
+• Object-oriented restructuring: fields, data access, cases and process nodes are now classes.
+• Portal blocks, report columns, AI providers, database drivers and sync are classes too.
+• Data format and behaviour are unchanged.
 
 Version 1.193.0 — 1405/10/10
 ------------------------------
