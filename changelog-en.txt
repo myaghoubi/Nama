@@ -1,5 +1,11 @@
 Change history of all versions (versions before 1.176.0 are in Persian)
 
+Version 1.195.1 — 1405/10/12
+------------------------------
+• Domain values: restricting an organisation unit now covers its sub-units too.
+• For example, choosing one faculty hides other faculties' departments from lists and records.
+• If a sub-unit also has its own selection, both conditions apply.
+
 Version 1.195.0 — 1405/10/12
 ------------------------------
 • User access: new "Domain values" tab to pick each user's allowed values per domain (default: all).

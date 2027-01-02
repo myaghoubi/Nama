@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.195.1",
+    "date": "1405/10/12",
+    "notes": [
+      "مقادیر دامنه: در ساختار سازمانی، محدود کردن یک واحد زیرمجموعه‌هایش را هم محدود می‌کند.",
+      "مثلاً با انتخاب یک دانشکده، فهرست‌ها و رکوردهای گروه‌های دیگر دانشکده‌ها نمایش داده نمی‌شوند.",
+      "اگر برای زیرمجموعه هم مقدار جداگانه برگزیده شود، هر دو شرط با هم اعمال می‌شوند."
+    ],
+    "en": [
+      "Domain values: restricting an organisation unit now covers its sub-units too.",
+      "For example, choosing one faculty hides other faculties' departments from lists and records.",
+      "If a sub-unit also has its own selection, both conditions apply."
+    ]
+  },
+  {
     "version": "1.195.0",
     "date": "1405/10/12",
     "notes": [
@@ -137,24 +151,6 @@
       "Assistant panel: the assistant, the colleagues group and each colleague have their own tab; online colleagues have a green dot, and a new chat starts with the + button beside the tabs.",
       "The number of new messages appears beside the name of each tab, even while chatting with the assistant; unfinished text in each tab is kept when you switch to another tab.",
       "“Self-repair and development” and “AI settings” were removed from the panel and replaced by one settings icon beside the close button; self-repair opens from the tabs of that settings page."
-    ]
-  },
-  {
-    "version": "1.185.0",
-    "date": "1405/10/08",
-    "notes": [
-      "مرتب کردن ظاهر فرایند: دکمهٔ تازه در طراح فرایند نمودار را خودکار می‌چیند؛ وظیفه‌ها روی هم نمی‌افتند و فاصلهٔ کافی دارند، خط‌ها از روی هیچ شکلی رد نمی‌شوند و نوشته‌ها روی خط نمی‌نشینند.",
-      "کادر کل نمودار متوازن می‌ماند: فرایند دراز به چند ردیف شکسته می‌شود. فاصله‌ها (کم، معمولی، زیاد) و شکل کلی (متوازن، جمع‌وجورتر، یک ردیف) قابل انتخاب است و با یک کلیک برمی‌گردد.",
-      "استخر، مسیر، زیرفرایند، تایمر روی وظیفه، یادداشت و دادهٔ پیوست هم درست چیده می‌شوند و خود مدل، شرط‌ها و فرم‌ها تغییری نمی‌کند.",
-      "کمک دستیار: دستیار مسیر اصلی فرایند را تشخیص می‌دهد تا در یک خط راست قرار گیرد. فرایندهایی که دستیار می‌سازد هم خودکار مرتب می‌شوند.",
-      "در منوی سیستم‌های اطلاعاتی ردیف «منوی اصلی» حذف شد و عنوان سیستم زیر عنوان برنامه چسبیده می‌ماند. بازگشت به منوی اصلی از دکمهٔ سیستم‌ها در نوار بالاست."
-    ],
-    "en": [
-      "Tidy layout: a new button in the process designer arranges the diagram automatically; tasks do not overlap and have enough space, lines do not cross any shape, and texts do not sit on lines.",
-      "The overall frame of the diagram stays balanced: a long process is broken into several rows. Spacing (small, normal, large) and overall shape (balanced, more compact, one row) can be chosen, and one click reverts it.",
-      "Pools, lanes, subprocesses, timers on tasks, annotations and attached data are arranged correctly too, and the model itself, its conditions and forms do not change.",
-      "Assistant help: the assistant identifies the main path of the process so that it sits on a straight line. Processes created by the assistant are tidied automatically too.",
-      "In the information systems menu the “Main menu” row was removed and the system title stays docked under the app title. Return to the main menu with the systems button in the top bar."
     ]
   }
 ]

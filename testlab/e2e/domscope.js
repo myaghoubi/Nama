@@ -29,5 +29,12 @@ const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1;};
  const v=await pg.evaluate(()=>{const f=getForm('st'),ui=buildFormUI(f,{n:'x'},0);document.querySelector('#app').append(ui.el);const empty=ui.validate();
    const u2=buildFormUI(f,Store.records.st[0].data,0);document.querySelector('#app').append(u2.el);return {empty,full:u2.validate(),g:u2.get().g.join()};});
  ok(v.empty===false&&v.full===true&&v.g==='فعال,غیرفعال','domain field required for restricted user; hidden values kept on edit '+JSON.stringify(v));
+ const o=await pg.evaluate(()=>{
+  DB.set('domains',[{id:'fac',name:'دانشکده',org:true,items:[{key:'1',value:'مهندسی'},{key:'2',value:'علوم'}]},{id:'dep',name:'گروه',parent:'fac',items:[{key:'1',value:'برق',parents:['1']},{key:'2',value:'فیزیک',parents:['2']}]},{id:'lab',name:'آزمایشگاه',parent:'dep',items:[{key:'1',value:'مدار',parents:['1']},{key:'2',value:'نور',parents:['2']}]}]);
+  Store.forms=[{id:'x',title:'x',fields:[{id:'l',label:'آزمایشگاه',type:'select',domainId:'lab'}]}];DB.set('forms',Store.forms);
+  Store.records={x:[{id:'p',data:{l:'مدار'}},{id:'q',data:{l:'نور'}}]};
+  DB.set('users',DB.get('users',[]).map(u=>u.id==='ub'?{...u,dom:{fac:['1']}}:u));
+  return [recordsVisible('x').map(r=>r.id).join(),fOpts(getForm('x').fields[0]).join()];});
+ ok(o[0]==='p'&&o[1]==='مدار','org restriction reaches sub-units (two levels) '+JSON.stringify(o));
  ok(!errs.length,'no page errors '+errs.join());
  await b.close();app.close();})();

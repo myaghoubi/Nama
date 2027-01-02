@@ -1,19 +1,19 @@
 {
-  "version": "1.195.0",
+  "version": "1.195.1",
   "date": "1405/10/12",
   "changelog": [
     {
-      "version": "1.195.0",
+      "version": "1.195.1",
       "date": "1405/10/12",
       "notes": [
-        "دسترسی کاربران: زبانهٔ تازهٔ «مقادیر دامنه» برای انتخاب مقدارهای مجاز هر دامنه برای هر کاربر (پیش‌فرض: همه).",
-        "رکوردها، گزارش‌ها و پرونده‌ها فقط موارد دارای همان مقدارها را نشان می‌دهند؛ شرط دامنه‌های مختلف با هم برقرار است.",
-        "فهرست‌های کشویی فقط مقدارهای مجاز را دارند و کاربر محدود باید فیلد دامنه را پر کند."
+        "مقادیر دامنه: در ساختار سازمانی، محدود کردن یک واحد زیرمجموعه‌هایش را هم محدود می‌کند.",
+        "مثلاً با انتخاب یک دانشکده، فهرست‌ها و رکوردهای گروه‌های دیگر دانشکده‌ها نمایش داده نمی‌شوند.",
+        "اگر برای زیرمجموعه هم مقدار جداگانه برگزیده شود، هر دو شرط با هم اعمال می‌شوند."
       ],
       "en": [
-        "User access: new \"Domain values\" tab to pick each user's allowed values per domain (default: all).",
-        "Records, reports and cases show only matching entries; conditions of different domains all apply.",
-        "Drop-down lists offer only allowed values, and a restricted user must fill the domain field."
+        "Domain values: restricting an organisation unit now covers its sub-units too.",
+        "For example, choosing one faculty hides other faculties' departments from lists and records.",
+        "If a sub-unit also has its own selection, both conditions apply."
       ]
     }
   ]
